@@ -1,3 +1,4 @@
+/* globals process */
 // Verifica se aggiungere `sideEffects: true` alla rule dei CSS Modules in
 // dev-tools/starter-kit/source_files/root/webpack-config-modules/css-rules.mjs riesuma il problema
 // (già risolto in passato) per cui importare un solo componente da index.js
@@ -107,13 +108,13 @@ function check(variant, css) {
   return results.every(r => r.pass);
 }
 
-// Verifica che un side-effect import di dev-tools/layout-tools (nessun binding
-// usato) non venga eliminato dal tree-shaking: dipende dal pattern
-// "**/layout-tools/**/*" in `sideEffects` di package.json.
+// Verifica che JS e CSS di dev-tools/layout-tools arrivino nel bundle quando
+// `layoutTools()` viene importata e chiamata (il CSS module dipende anche dal
+// pattern "**/layout-tools/**/*" in `sideEffects` di package.json).
 function checkLayoutTools(css) {
   const js = readFileSync(path.resolve(__dirname, './dist/layout-tools/bundle.js'), 'utf-8');
   const results = [
-    { label: 'layout-tools: JS incluso (crea il div mediaMonitor)', pass: js.includes('insertAdjacentElement') },
+    { label: 'layout-tools: JS incluso (crea il div #minimo-layout-tools)', pass: js.includes('minimo-layout-tools') },
     { label: 'layout-tools: CSS incluso', pass: css.trim().length > 0 },
   ];
 

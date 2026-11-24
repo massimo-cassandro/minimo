@@ -1,5 +1,6 @@
 import { defaults, mergedParams } from './defaults.js';
 import { colDefaults } from './parse-cols.js';
+import { isDevEnv, warnUnknown as sharedWarnUnknown } from '../../../components-utilities/check-params.js';
 
 /** @typedef {import('./defaults.js').JsonTableParams} JsonTableParams */
 
@@ -26,71 +27,8 @@ const checkedObjects = mergedParams.filter(name => name !== 'dataTypes');
 /** Chiavi ammesse nelle definizioni delle colonne */
 const colKeys = new Set([...Object.keys(colDefaults), 'type', 'sortValue', 'searchValue']);
 
-/** Avvisi già emessi, per non ripeterli (es. a ogni istanza per `setDefaults()`, o a ogni `reload()`) */
-const warned = new Set();
-
-
-/**
- * True in ambiente di sviluppo (`process.env.NODE_ENV === 'development'`, sostituito da webpack in build).
- * Il try/catch evita il ReferenceError se `process` non è definito (es. script usato senza bundler).
- * @returns {boolean}
- */
-export function isDevEnv() {
-  try {
-    // eslint-disable-next-line no-undef
-    return process.env.NODE_ENV === 'development';
-  } catch {
-    return false;
-  }
-}
-
-
-/**
- * Distanza di Levenshtein tra due stringhe (senza distinzione tra maiuscole e minuscole).
- * @param {string} a
- * @param {string} b
- * @returns {number}
- */
-function distance(a, b) {
-  a = a.toLowerCase();
-  b = b.toLowerCase();
-  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= a.length; i++) {
-    const curr = [i];
-    for (let j = 1; j <= b.length; j++) {
-      curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-    }
-    prev = curr;
-  }
-  return prev[b.length];
-}
-
-
-/**
- * Nome più simile a `name` tra quelli ammessi, se abbastanza vicino da essere un probabile errore di digitazione.
- *
- * @param {string} name - Nome non riconosciuto
- * @param {Iterable<string>} known - Nomi ammessi
- * @returns {string|null}
- *
- * @example
- * suggest('perpage', ['perPage', 'search']);    // → 'perPage'
- * suggest('serach', ['perPage', 'search']);     // → 'search'
- * suggest('foo', ['perPage', 'search']);        // → null
- */
-export function suggest(name, known) {
-  let best = null;
-  let bestDist = Infinity;
-  for (const candidate of known) {
-    const d = distance(name, candidate);
-    if (d < bestDist) {
-      best = candidate;
-      bestDist = d;
-    }
-  }
-  const maxDist = name.length <= 4 ? 1 : 2;
-  return bestDist <= maxDist ? best : null;
-}
+/** Prefisso dei messaggi in console */
+const PREFIX = 'json-table';
 
 
 /**
@@ -103,14 +41,7 @@ export function suggest(name, known) {
  * @returns {void}
  */
 function warnUnknown(where, name, known, el) {
-  const hint = suggest(name, known);
-  const message = `[json-table] ${where}: \`${name}\` non riconosciuto, ignorato${hint ? ` (forse \`${hint}\`?)` : ''}`;
-  if (warned.has(message)) {
-    return;
-  }
-  warned.add(message);
-  // eslint-disable-next-line no-console
-  console.warn(message, el);
+  sharedWarnUnknown(PREFIX, where, name, known, el);
 }
 
 

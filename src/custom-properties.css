@@ -382,6 +382,24 @@
   --overlay-color: color-mix(in srgb, var(--text-color) 20%, transparent);
   --overlay-z-index: var(--z-index-overlay);
 
+  --ppo-background-color: light-dark(#000, #fff);
+  --ppo-border-color: light-dark(#000, #fff);
+  --ppo-border-width: 0px;
+  --ppo-color: light-dark(#fff, #000);
+  --ppo-error-color: light-dark(#ff8a80, var(--status-danger-color));
+  --ppo-font-size: 14px;
+  --ppo-line-height: 1.4;
+  --ppo-max-width: 20rem;
+  --ppo-offset: 8px;
+  --ppo-padding-block: 6px;
+  --ppo-padding-inline: 10px;
+  --ppo-radius: var(--radius-xs);
+  --ppo-shadow: var(--box-shadow-base);
+  --ppo-spinner-color: currentColor;
+  --ppo-spinner-size: 1.5rem;
+  --ppo-spinner-stroke-width: 2px;
+  --ppo-transition-duration: .15s;
+
   --radius-xxs: var(--size-xxs);
   --radius-xs: var(--size-xs);
   --radius-sm: var(--size-sm);

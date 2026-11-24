@@ -34,6 +34,7 @@ export { innerNav } from './components/inner-nav/inner-nav.js';
 export { modalAlert } from './components/modal-alert/modal-alert.js';
 export { modalPopup } from './components/modal-popup/modal-popup.js';
 export { overlay, removeOverlay } from './components/overlay/overlay.js';
+export { mPopover } from './components/m-popover/m-popover.js';
 export { sf_macro } from './components/sf-macro/sf-macro.js';
 export { slideToggle, slideUp, slideDown } from './components/slide-up-down-toggle/slide-up-down-toggle.js';
 export { snackbar } from './components/snackbar/snackbar.js';

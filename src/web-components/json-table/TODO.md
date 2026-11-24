@@ -1,7 +1,6 @@
 # json-table TODO
 
 ## Da sistemare
-  * `npm run "test sideEffects tree-shaking"` ancora rotto: la build si ferma su `Can't resolve '@minimoCss/spinner-wrapper.css'` (alias `@minimoCss` non definito in `test/sideEffects-tree-shaking/webpack.config.mjs`)
 
 ## Punti aperti
   * `stateSave` (17/11/2026): da verificare nel browser e in ADA (ripristino con `filterForm`, autocomplete tramite `jt:stateload`/`jt:statesave`, navigazione indietro)

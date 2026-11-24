@@ -1,4 +1,4 @@
-import '@minimoCss/spinner-wrapper.css';
+import '../../css/spinner-wrapper.css';
 import { classnames } from '../../utilities/classnames.js';
 
 /** @typedef {import('../../utilities/dom-builder/dom-builder.js').DomBuilderItem} DomBuilderItem */

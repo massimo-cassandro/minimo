@@ -41,6 +41,7 @@ minimo/
 │   │   ├── enable-submit-btns.js
 │   │   ├── sentence-case.js, title-case.js
 │   │   └── validation-error-class.js
+│   ├── components-utilities/       # utilità ad uso interno dei componenti (non esportate né documentate come API): check-params.js (avvisi per parametri non riconosciuti, usato da json-table e popover)
 │   ├── components/                 # componenti JS (+CSS)
 │   │   ├── autocomplete/           # wrapper di @tarekraafat/autocomplete.js
 │   │   ├── dismiss-alerts.js
@@ -49,6 +50,7 @@ minimo/
 │   │   ├── modal-alert/            # dialog modale (usa HTMLDialogElement)
 │   │   ├── modal-popup/            # popup — nuova versione in produzione
 │   │   ├── overlay/
+│   │   ├── m-popover/              # mPopover: tooltip e popup (Popover API + CSS anchor positioning), token --ppo-*; docs in m-popover-docs.md, export `@massimo-cassandro/minimo/m-popover` (24/11/2026, verificato nel browser)
 │   │   ├── sf-macro/               # integrazione form Symfony
 │   │   ├── snackbar/               # usa Popover API
 │   │   ├── spinner/                # solo CSS
@@ -228,7 +230,7 @@ Ogni componente/web-component con CSS (`src/components/*`, `src/web-components/*
 
 A questo scopo ogni cartella componente/web-component ha un proprio file `<nome-componente>.minimo.tokens.mjs` colocato al suo interno (accanto al CSS/JS). Il file token del componente può referenziare token generici di minimo (es. `{status.success.background.color}`) — la risoluzione avviene in fase di build tramite `build-tokens` — ma il CSS del componente vede solo l'output namespaced, non la catena di riferimenti. Questo rende più semplice portare il componente in framework diversi da minimo (basta il proprio file token, non l'intero `custom-properties.css`).
 
-**Stato:** fatto per `modal-alert`, `inner-nav` e `vanilla-cookie-consent` (quest'ultimo con prefisso `--vcc-*`, per non entrare in conflitto con le variabili `--cc-*` della libreria). Per lo stato degli altri componenti vedi i `TODO.md` nelle rispettive cartelle.
+**Stato:** fatto per `modal-alert`, `inner-nav`, `m-popover` (prefisso `--ppo-*`) e `vanilla-cookie-consent` (quest'ultimo con prefisso `--vcc-*`, per non entrare in conflitto con le variabili `--cc-*` della libreria). Per lo stato degli altri componenti vedi i `TODO.md` nelle rispettive cartelle.
 
 ---
 

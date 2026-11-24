@@ -1,0 +1,82 @@
+.section {
+  margin-block: 2rem;
+}
+
+.btns {
+  display: flex;
+  flex-flow: row wrap;
+  gap: .75rem;
+  align-items: center;
+}
+
+/* griglia delle 12 posizioni */
+.placements {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  gap: .75rem;
+  justify-content: center;
+  padding: 4rem 1rem;
+  border: 1px dashed #ccc;
+}
+
+/* contenitore con scroll: verifica di fallback e `position-visibility` */
+.scroller {
+  block-size: 12rem;
+  padding: 1rem;
+  overflow: auto;
+  border: 1px solid #ccc;
+
+  /* spaziatura maggiore dell'altezza del contenitore: il pulsante può uscire del tutto dall'area visibile, sopra e sotto */
+  > div {
+    padding-block: 16rem;
+  }
+}
+
+.edge {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.log {
+  max-block-size: 10rem;
+  padding: .5rem;
+  overflow: auto;
+  font-family: monospace;
+  font-size: .8rem;
+  background-color: #f4f4f4;
+}
+
+/* personalizzazione per tipo con l'attributo data-ppo-type (aspetto "chiaro con bordo" per i popup) */
+.lightPopups :global([data-ppo-type='popup']) {
+  --ppo-background-color: #fff;
+  --ppo-color: #222;
+  --ppo-border-width: 1px;
+  --ppo-border-color: #ccc;
+  --ppo-max-width: 24rem;
+}
+
+/* personalizzazione con extraClass */
+.custom {
+  --ppo-background-color: #1d4ed8;
+  --ppo-color: #fff;
+  --ppo-radius: 0;
+  --ppo-font-size: 16px;
+  --ppo-padding-block: 1rem;
+  --ppo-padding-inline: 1rem;
+
+  font-style: italic;
+}
+
+.menu {
+  display: grid;
+  gap: .25rem;
+  min-inline-size: 10rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+
+  button {
+    inline-size: 100%;
+    text-align: start;
+  }
+}

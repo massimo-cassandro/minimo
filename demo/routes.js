@@ -35,6 +35,10 @@ export const routes = [
     callback: () => import('./demo-files/modal-alert-demo/modal-alert-demo.js').then(m => m.modalAlertDemo())
   },
   {
+    key: 'm-popover',
+    callback: () => import('./demo-files/m-popover/m-popover-demo.js').then(m => m.mPopoverDemo())
+  },
+  {
     key: 'json-table',
     callback: () => import('./demo-files/json-table/json-table-demo.js').then(m => m.jsonTableDemo())
   },

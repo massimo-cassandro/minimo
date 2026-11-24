@@ -1,0 +1,193 @@
+/*! minimo - Popover */
+/*
+* CSS Module per m-popover.js
+*
+* Il popover usa la Popover API (top layer: nessuno z-index necessario) e il CSS anchor positioning:
+* - `position-anchor` (impostato inline dal JS) collega il popover al trigger attivo (`anchor-name` sul trigger)
+* - `data-ppo-placement` seleziona `position-area` e il margine verso il trigger (la distanza, `--ppo-offset`)
+* - `position-try-fallbacks` (impostato inline dal JS) indica le alternative quando manca spazio: con `flip`
+*   anche i margini vengono ribaltati; le posizioni esplicite usano le regole `@position-try --ppo-*` qui sotto
+*
+* Senza supporto dell'anchor positioning il JS posiziona il popover con top/left (vedi `src/positioning.js`),
+* leggendo la distanza dal margine impostato qui.
+*
+* Aspetto: interamente da custom properties `--ppo-*` (vedi `m-popover.minimo.tokens.mjs` e
+* `m-popover.minimo.tokens-dark.mjs`, la variante scura segue `prefers-color-scheme`). Le custom properties si possono
+* ridefinire per tipo con l'attributo `data-ppo-type`, es. `[data-ppo-type='popup'] { --ppo-background-color: #fff; }`,
+* oppure tramite la classe aggiuntiva (`extraClass`).
+*/
+
+/* purgecss start ignore */
+
+.popover {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  max-inline-size: var(--ppo-max-width);
+  padding: var(--ppo-padding-block) var(--ppo-padding-inline);
+  margin: 0;
+  /* stylelint-disable-next-line declaration-property-value-no-unknown */
+  position-visibility: anchors-visible;
+  overflow: visible;
+  font-size: var(--ppo-font-size);
+  line-height: var(--ppo-line-height);
+  color: var(--ppo-color);
+  overflow-wrap: break-word;
+  background-color: var(--ppo-background-color);
+  border: var(--ppo-border-width) solid var(--ppo-border-color);
+  border-radius: var(--ppo-radius);
+  box-shadow: var(--ppo-shadow);
+  opacity: 0;
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity var(--ppo-transition-duration) ease,
+      display var(--ppo-transition-duration) allow-discrete,
+      overlay var(--ppo-transition-duration) allow-discrete;
+  }
+
+  &:popover-open {
+    opacity: 1;
+  }
+
+  &::backdrop {
+    display: none;
+  }
+
+  /* posizioni: `position-area` + margine sul lato rivolto verso il trigger */
+  &[data-ppo-placement='top'] {
+    margin-block-end: var(--ppo-offset);
+    position-area: top;
+  }
+  &[data-ppo-placement='top-start'] {
+    margin-block-end: var(--ppo-offset);
+    position-area: top span-right;
+  }
+  &[data-ppo-placement='top-end'] {
+    margin-block-end: var(--ppo-offset);
+    position-area: top span-left;
+  }
+  &[data-ppo-placement='bottom'] {
+    margin-block-start: var(--ppo-offset);
+    position-area: bottom;
+  }
+  &[data-ppo-placement='bottom-start'] {
+    margin-block-start: var(--ppo-offset);
+    position-area: bottom span-right;
+  }
+  &[data-ppo-placement='bottom-end'] {
+    margin-block-start: var(--ppo-offset);
+    position-area: bottom span-left;
+  }
+  &[data-ppo-placement='left'] {
+    margin-inline-end: var(--ppo-offset);
+    position-area: left;
+  }
+  &[data-ppo-placement='left-start'] {
+    margin-inline-end: var(--ppo-offset);
+    position-area: left span-bottom;
+  }
+  &[data-ppo-placement='left-end'] {
+    margin-inline-end: var(--ppo-offset);
+    position-area: left span-top;
+  }
+  &[data-ppo-placement='right'] {
+    margin-inline-start: var(--ppo-offset);
+    position-area: right;
+  }
+  &[data-ppo-placement='right-start'] {
+    margin-inline-start: var(--ppo-offset);
+    position-area: right span-bottom;
+  }
+  &[data-ppo-placement='right-end'] {
+    margin-inline-start: var(--ppo-offset);
+    position-area: right span-top;
+  }
+}
+
+@starting-style {
+  .popover:popover-open {
+    opacity: 0;
+  }
+}
+
+/* alternative esplicite (`fallbacks: ['left', ...]`): ogni regola reimposta anche i margini */
+@position-try --ppo-top {
+  margin: 0 0 var(--ppo-offset);
+  position-area: top;
+}
+@position-try --ppo-top-start {
+  margin: 0 0 var(--ppo-offset);
+  position-area: top span-right;
+}
+@position-try --ppo-top-end {
+  margin: 0 0 var(--ppo-offset);
+  position-area: top span-left;
+}
+@position-try --ppo-bottom {
+  margin: var(--ppo-offset) 0 0;
+  position-area: bottom;
+}
+@position-try --ppo-bottom-start {
+  margin: var(--ppo-offset) 0 0;
+  position-area: bottom span-right;
+}
+@position-try --ppo-bottom-end {
+  margin: var(--ppo-offset) 0 0;
+  position-area: bottom span-left;
+}
+@position-try --ppo-left {
+  margin: 0 var(--ppo-offset) 0 0;
+  position-area: left;
+}
+@position-try --ppo-left-start {
+  margin: 0 var(--ppo-offset) 0 0;
+  position-area: left span-bottom;
+}
+@position-try --ppo-left-end {
+  margin: 0 var(--ppo-offset) 0 0;
+  position-area: left span-top;
+}
+@position-try --ppo-right {
+  margin: 0 0 0 var(--ppo-offset);
+  position-area: right;
+}
+@position-try --ppo-right-start {
+  margin: 0 0 0 var(--ppo-offset);
+  position-area: right span-bottom;
+}
+@position-try --ppo-right-end {
+  margin: 0 0 0 var(--ppo-offset);
+  position-area: right span-top;
+}
+
+/* contenitore del contenuto */
+.content {
+  > :first-child { margin-block-start: 0; }
+  > :last-child { margin-block-end: 0; }
+}
+
+/* caricamento del contenuto asincrono (span.spinner di minimo, src/css/spinner-circle-basic.css) */
+.loading {
+  --spinner-size: var(--ppo-spinner-size);
+  --spinner-color: var(--ppo-spinner-color);
+  --spinner-stroke-width: var(--ppo-spinner-stroke-width);
+}
+
+.error {
+  color: var(--ppo-error-color);
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip-path: inset(50%);
+}
+
+/* purgecss end ignore */

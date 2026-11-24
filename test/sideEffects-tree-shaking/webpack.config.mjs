@@ -1,3 +1,4 @@
+/* globals process */
 // Config minimale usata da run-test.mjs per verificare che aggiungere
 // `sideEffects: true` alla rule dei CSS Modules in
 // dev-tools/starter-kit/webpack-modules/css-rules.mjs non riesumi il vecchio
