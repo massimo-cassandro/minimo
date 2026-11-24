@@ -52,3 +52,4 @@
 * 1.73 (18 nov 2026) - json-table dt-legacy on demand
 * 1.74 (20 nov 2026) - json-table pagination upd
 * 1.75 (24 nov 2026) - json-table miniNav
+* 1.76 (24 nov 2026) - Charts tooltips

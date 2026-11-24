@@ -87,6 +87,9 @@ export async function linesTest(chartInstance, nodeCfg = null) {
     min_value: min,
     container: '#lines',
 
+    // tooltip su punti ed etichette di categoria (usa xLabels)
+    tooltip: true,
+
     ...(nodeCfg??{})
   });
 

@@ -66,6 +66,10 @@ export async function hBarsTest(chartInstance, nodeCfg = null) {
     ...opts,
     container: '#hbars',
 
+    // tooltip su barre ed etichette di categoria (nomi dei mesi per esteso)
+    tooltip: true,
+    tooltipXLabels: ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'],
+
     ...(nodeCfg??{})
   });
 

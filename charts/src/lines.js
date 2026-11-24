@@ -2,6 +2,7 @@ import { parseStdAxisOpts } from './helpers/parse-std-axis-opts.js';
 import { normalizeLegacyLabelParams, parseContainer, waitForContainerSize } from './helpers/chart-utils.js';
 import { cartesianAxis } from './helpers/cartesian-axis.js';
 import { legenda } from './helpers/legenda.js';
+import { default_tooltip_params, parseTooltipAttrs, createTooltipLayer, addValueTooltip, getCategoryTooltipText, addCategoryTooltip } from './helpers/tooltips.js';
 
 
 const default_lines_attrs = {
@@ -162,6 +163,9 @@ const default_params = {
   // TODO[epic=charts] `addValuesTitle` al momento non ha effetto: l'attributo `data-title` è commentato nel ciclo dei punti (vedi sotto)
   addValuesTitle: true,
 
+  /** tooltip su punti ed etichette di categoria (vedi `helpers/tooltips.js`) */
+  ...default_tooltip_params,
+
   /**
     Funzione per formattare le etichette dei valori dell'asse Y.
     Null per nessuna eleborazione.
@@ -203,6 +207,10 @@ const default_params = {
  *   svgAttrs: {}, // attributi svg, FAC
  *   ticksAttrs: { stroke: '#999', 'stroke-width': 1 }, // attributi ticks, FAC
  *   ticksLength: 8, // lunghezza ticks, FAC
+ *   tooltip: false, // tooltip su punti ed etichette di categoria, FAC
+ *   tooltipAttrs: {}, // attributi tooltip, FAC
+ *   tooltipValueFormatter: value => value.toLocaleString('it-IT'), // formattazione valore nel tooltip, FAC
+ *   tooltipXLabels: null, // etichette di categoria nel tooltip (anche su hover dell'etichetta), null = xLabels, FAC
  *   values: [[10, 20, 30]], // una serie per ogni linea, OBBL
  *   width: null, // larghezza, null = container, FAC
  *   xAxisLabelHeight: 50, // altezza etichette in basso, FAC
@@ -259,6 +267,10 @@ const default_params = {
  * @param {Array<number|null>|null} [params.data_lines_widths] - Spessori delle linee: array in cui ogni valore si applica alla linea con lo stesso indice; i valori null o undefined, o l'intero parametro null, corrispondono a `data_lines_attrs['stroke-width']` (in sua mancanza a 1) (default: null)
  * @param {boolean} [params.addValuesTitle] - Aggiunge un attributo `data-title` in corrispondenza dei punti (al momento non attivo, vedi TODO nel codice) (default: true)
  * @param {(value: number) => string|number} [params.yLabelFormatter] - Funzione per formattare le etichette dell'asse Y; quella di default assume che il valore sia numerico (default: migliaia arrotondate per eccesso, con suffisso K)
+ * @param {boolean} [params.tooltip] - Se true, al passaggio del puntatore sui punti vengono mostrati un tooltip con il valore e uno con l'etichetta di categoria, sovrapposto a quella sull'asse X. Realizzati solo con SVG e CSS, funzionano anche con il codice SVG restituito come stringa (non con un svg caricato tramite `<img>`) (default: false)
+ * @param {Array<string|number>|null|false} [params.tooltipXLabels] - Etichette di categoria mostrate nel tooltip (es. nomi dei mesi per esteso quando `xLabels` contiene solo le iniziali); se è un array, il tooltip compare sia al passaggio del puntatore sull'etichetta dell'asse (anche con `tooltip: false`), sia su uno dei valori collegati; se null vengono usate quelle di `xLabels` (solo sui valori), con false il tooltip di categoria non viene mostrato (default: null)
+ * @param {(value: number, seriesIdx: number, categoryIdx: number) => string|number|null} [params.tooltipValueFormatter] - Funzione per formattare il valore nel tooltip; se restituisce null o una stringa vuota il tooltip del valore non viene mostrato (default: `value.toLocaleString('it-IT')`)
+ * @param {import('./helpers/tooltips.js').TooltipAttrs} [params.tooltipAttrs] - Attributi dei tooltip, uniti a quelli di default: `fill` ("#111", sfondo), `radius` (4), `paddingX` (8), `paddingY` (4), `offset` (8, distanza dal punto o dalla barra), `fontAttrs` ({ size: 14, weight: 400, fill: "#fff" }), `fontFilePath` (null) (default: {})
  * @returns {Promise<string|undefined>} Il codice SVG se `container` è null, altrimenti `undefined` (il grafico viene aggiunto al container)
  */
 export function linesChart(chartInstance, params) {
@@ -512,6 +524,68 @@ export async function lines(userParams) {
 
 
     });
+
+
+    // =>> tooltip
+    // aggiunti dopo linee e assi, perché siano in primo piano
+    // con `tooltipXLabels` impostato i tooltip sulle etichette dell'asse sono attivi anche con `tooltip: false`
+    if(params.tooltip || Array.isArray(params.tooltipXLabels)) {
+      const tooltipAttrs = parseTooltipAttrs(params.tooltipAttrs),
+        tooltipLayer = createTooltipLayer(svgCanvas, params.debug),
+        bounds = { left: 0, top: 0, right: params.width, bottom: params.height },
+        // coordinata y delle etichette di categoria (vedi cartesianAxis)
+        categoryLabelY = chart_area.bottom + params.ticksLength + 2;
+
+      // tooltip sulle etichette dell'asse X (centrate sui ticks)
+      if(Array.isArray(params.tooltipXLabels)) {
+        for (let i = 0; i < stepX_count; i++) {
+          const x = chart_area.left + stepX_size * i;
+
+          await addCategoryTooltip(chartInstance, {
+            layer: tooltipLayer,
+            text: params.tooltipXLabels[i],
+            // il testo del tooltip si sovrappone a quello dell'etichetta originale
+            anchor: { x, y: categoryLabelY - tooltipAttrs.paddingY, placement: 'bottom' },
+            hitArea: (g, box) => g.rect(stepX_size, box.height).move(x - stepX_size / 2, box.y),
+            bounds,
+            attrs: tooltipAttrs,
+            debug: params.debug
+          });
+        }
+      }
+
+      // tooltip sui punti (solo con `tooltip: true`)
+      for (let idx = 0; idx < (params.tooltip? params.values.length : 0); idx++) {
+        const radius = Number(Array.isArray(params.data_points_attrs.r)
+          ? params.data_points_attrs.r[idx]
+          : params.data_points_attrs.r) || 0;
+
+        for (let pointIdx = 0; pointIdx < params.values[idx].length; pointIdx++) {
+          const pointValue = params.values[idx][pointIdx];
+
+          if(pointValue != null) {
+            const x = chart_area.left + stepX_size * pointIdx,
+              y = chart_area.top + chart_area.height - (((pointValue - min_value) * chart_area.height) / (max_value - min_value));
+
+            await addValueTooltip(chartInstance, {
+              layer: tooltipLayer,
+              // area sensibile più ampia del punto, per facilitarne il puntamento
+              hitArea: g => g.circle(Math.max(radius + 4, 8) * 2).center(x, y),
+              valueText: params.tooltipValueFormatter? params.tooltipValueFormatter(pointValue, idx, pointIdx) : pointValue,
+              valueAnchor: { x, y: y - radius, placement: 'top' },
+              categoryText: getCategoryTooltipText(params.tooltipXLabels, params.xLabels, pointIdx),
+              // il testo del tooltip si sovrappone a quello dell'etichetta originale
+              categoryAnchor: { x, y: categoryLabelY - tooltipAttrs.paddingY, placement: 'bottom' },
+              bounds,
+              // il tooltip del valore resta nell'area del grafico, senza sovrapporsi alle etichette di categoria
+              valueBounds: { ...bounds, bottom: chart_area.bottom },
+              attrs: tooltipAttrs,
+              debug: params.debug
+            });
+          }
+        }
+      }
+    }
 
 
     // =>> Legenda

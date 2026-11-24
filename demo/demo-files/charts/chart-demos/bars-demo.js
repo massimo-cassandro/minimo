@@ -91,6 +91,10 @@ export async function barsTest(chartInstance, nodeCfg = null) {
     // min_value: null, // calcolato automaticamente da bars.js (0, o il minimo reale se sono presenti valori negativi)
     container: '#bars',
 
+    // tooltip su barre ed etichette di categoria (nomi dei mesi per esteso)
+    tooltip: true,
+    tooltipXLabels: ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'],
+
     ...(nodeCfg??{})
   });
 

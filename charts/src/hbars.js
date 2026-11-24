@@ -5,6 +5,7 @@ import { parseStdAxisOpts } from './helpers/parse-std-axis-opts.js';
 import { normalizeLegacyLabelParams, parseContainer, waitForContainerSize } from './helpers/chart-utils.js';
 import { cartesianAxis } from './helpers/cartesian-axis.js';
 import { legenda } from './helpers/legenda.js';
+import { default_tooltip_params, parseTooltipAttrs, createTooltipLayer, addValueTooltip, getCategoryTooltipText, addCategoryTooltip } from './helpers/tooltips.js';
 
 const default_lines_attrs = {
   stroke: '#999',
@@ -145,6 +146,9 @@ const default_params = {
   data_colors: null,
 
 
+  /** tooltip su barre ed etichette di categoria (vedi `helpers/tooltips.js`) */
+  ...default_tooltip_params,
+
   /**
     Funzione per formattare le etichette dell'asse dei valori (in basso).
     Null per nessuna eleborazione.
@@ -188,6 +192,10 @@ const default_params = {
  *   svgAttrs: {}, // attributi svg, FAC
  *   ticksAttrs: { stroke: '#999', 'stroke-width': 1 }, // attributi ticks, FAC
  *   ticksLength: 8, // lunghezza ticks, FAC
+ *   tooltip: false, // tooltip su barre ed etichette di categoria, FAC
+ *   tooltipAttrs: {}, // attributi tooltip, FAC
+ *   tooltipValueFormatter: value => value.toLocaleString('it-IT'), // formattazione valore nel tooltip, FAC
+ *   tooltipXLabels: null, // etichette di categoria nel tooltip (anche su hover dell'etichetta), null = xLabels, FAC
  *   values: [[10, 20, 30]], // una serie per ogni sub-array, OBBL
  *   width: null, // larghezza, null = container, FAC
  *   xAxisLabelHeight: 50, // altezza etichette in basso, FAC
@@ -243,6 +251,10 @@ const default_params = {
  * @param {string|null} [params.yLabelFontFilePath] - Percorso del file del font delle etichette dell'asse dei valori (in basso) (solo textToPath) (default: null)
  * @param {string[]|null} [params.data_colors] - Colori delle serie di barre; se null vengono usati i colori di default dell'istanza (`chartInstance.defaults.colors`) (default: null)
  * @param {(value: number) => string|number} [params.yLabelFormatter] - Funzione per formattare le etichette dell'asse dei valori (in basso); quella di default assume che il valore sia numerico (default: migliaia arrotondate per eccesso, con suffisso K)
+ * @param {boolean} [params.tooltip] - Se true, al passaggio del puntatore sui barre vengono mostrati un tooltip con il valore e uno con l'etichetta di categoria, sovrapposto a quella sull'asse verticale, a sinistra. Realizzati solo con SVG e CSS, funzionano anche con il codice SVG restituito come stringa (non con un svg caricato tramite `<img>`) (default: false)
+ * @param {Array<string|number>|null|false} [params.tooltipXLabels] - Etichette di categoria mostrate nel tooltip (es. nomi dei mesi per esteso quando `xLabels` contiene solo le iniziali); se è un array, il tooltip compare sia al passaggio del puntatore sull'etichetta dell'asse (anche con `tooltip: false`), sia su uno dei valori collegati; se null vengono usate quelle di `xLabels` (solo sui valori), con false il tooltip di categoria non viene mostrato (default: null)
+ * @param {(value: number, seriesIdx: number, categoryIdx: number) => string|number|null} [params.tooltipValueFormatter] - Funzione per formattare il valore nel tooltip; se restituisce null o una stringa vuota il tooltip del valore non viene mostrato (default: `value.toLocaleString('it-IT')`)
+ * @param {import('./helpers/tooltips.js').TooltipAttrs} [params.tooltipAttrs] - Attributi dei tooltip, uniti a quelli di default: `fill` ("#111", sfondo), `radius` (4), `paddingX` (8), `paddingY` (4), `offset` (8, distanza dal punto o dalla barra), `fontAttrs` ({ size: 14, weight: 400, fill: "#fff" }), `fontFilePath` (null) (default: {})
  * @returns {Promise<string|undefined>} Il codice SVG se `container` è null, altrimenti `undefined` (il grafico viene aggiunto al container)
  */
 export function hBarsChart(chartInstance, params) {
@@ -430,6 +442,9 @@ export async function hbars(userParams) {
 
     let barY = chart_area.top + params.seriesGap / 2;
 
+    /** @type {Array<Object<string, any>>} dati delle barre per i tooltip */
+    const tooltipItems = [];
+
     for (let thisStepIdx = 0; thisStepIdx < stepX_count; thisStepIdx++) {
 
       const thisStepValues = params.values.reduce((result, curr) => {
@@ -499,6 +514,11 @@ export async function hbars(userParams) {
                 'data-debug-info': params.debug? `value: ${itemValue}` : null
               });
           }
+
+          // dati per i tooltip, aggiunti dopo aver disegnato tutte le barre
+          if(params.tooltip && barsHeight > 0) {
+            tooltipItems.push({ itemValue, isNegative, seriesIdx: idx, stepIdx: thisStepIdx, barY, barLeft, barRight });
+          }
         }
 
         barY += barsHeight + (isLast ? 0 : params.barsGap);
@@ -507,6 +527,67 @@ export async function hbars(userParams) {
       barY += params.seriesGap;
     }
 
+
+
+    // *********************************
+    // =>> tooltip
+    // *********************************
+    // aggiunti dopo barre e assi, perché siano in primo piano
+    // con `tooltipXLabels` impostato i tooltip sulle etichette dell'asse sono attivi anche con `tooltip: false`
+    if(params.tooltip || Array.isArray(params.tooltipXLabels)) {
+      const tooltipAttrs = parseTooltipAttrs(params.tooltipAttrs),
+        tooltipLayer = createTooltipLayer(svgCanvas, params.debug),
+        bounds = { left: 0, top: 0, right: params.width, bottom: params.height },
+        // margine destro delle etichette di categoria (vedi cartesianAxis)
+        categoryLabelX = chart_area.left - params.ticksLength - 2;
+
+      // tooltip sulle etichette dell'asse delle categorie (a sinistra, centrate nello spazio di ogni categoria)
+      if(Array.isArray(params.tooltipXLabels)) {
+        for (let i = 0; i < stepX_count; i++) {
+          const y = chart_area.top + stepX_size * i + stepX_size / 2;
+
+          await addCategoryTooltip(chartInstance, {
+            layer: tooltipLayer,
+            text: params.tooltipXLabels[i],
+            // allineato a destra come le etichette; il testo del tooltip si sovrappone a quello dell'etichetta originale
+            anchor: { x: categoryLabelX + tooltipAttrs.paddingX, y, placement: 'left' },
+            // l'area sensibile va dal bordo sinistro dell'svg ai ticks
+            hitArea: g => g.rect(categoryLabelX + 2, stepX_size).move(0, y - stepX_size / 2),
+            bounds,
+            attrs: tooltipAttrs,
+            debug: params.debug
+          });
+        }
+      }
+
+      // tooltip sulle barre (`tooltipItems` è vuoto con `tooltip: false`)
+      for (const { itemValue, isNegative, seriesIdx, stepIdx, barY, barLeft, barRight } of tooltipItems) {
+        const barCenterY = barY + barsHeight / 2,
+          // larghezza minima dell'area sensibile, per le barre molto corte
+          hitW = Math.max(barRight - barLeft, 4);
+
+        await addValueTooltip(chartInstance, {
+          layer: tooltipLayer,
+          hitArea: g => g.rect(hitW, barsHeight).move(isNegative? barRight - hitW : barLeft, barY),
+          valueText: params.tooltipValueFormatter? params.tooltipValueFormatter(itemValue, seriesIdx, stepIdx) : itemValue,
+          valueAnchor: isNegative
+            ? { x: barLeft, y: barCenterY, placement: 'left' }
+            : { x: barRight, y: barCenterY, placement: 'right' },
+          categoryText: getCategoryTooltipText(params.tooltipXLabels, params.xLabels, stepIdx),
+          // allineato a destra come le etichette di categoria; il testo del tooltip si sovrappone a quello dell'etichetta originale
+          categoryAnchor: {
+            x: categoryLabelX + tooltipAttrs.paddingX,
+            y: chart_area.top + stepX_size * stepIdx + stepX_size / 2,
+            placement: 'left'
+          },
+          bounds,
+          // il tooltip del valore resta nell'area del grafico, senza sovrapporsi alle etichette di categoria
+          valueBounds: { ...bounds, left: chart_area.left },
+          attrs: tooltipAttrs,
+          debug: params.debug
+        });
+      }
+    }
 
 
     // *********************************

@@ -58,3 +58,5 @@ barsChart(chartInstance, { container: '#chart', values: [...] });
 
 * gen 2026: refactoring per rendere la classe tree-shakeable
 * lug-nov 2025: Versione alpha
+
+Documentazione completa (parametri ed esempi): [charts-docs.md](charts-docs.md)
