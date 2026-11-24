@@ -123,6 +123,9 @@ const emptyState = () => ({
  *   searchDebounce: 300,                // default: 300 (ms)
  *   perPage: 25,                        // default: 25 (0 = nessuna paginazione)
  *   paginationButtons: 10,              // default: 10
+ *   miniNav: true,                      // default: true (navigazione rapida nel blocco info)
+ *   miniNavInput: true,                 // default: true (numero di pagina con popover nella miniNav, con più di due pagine)
+ *   miniNavPopoverPosition: 'bottom',   // default: 'bottom' ('top' = popover aperto sopra il numero di pagina)
  *   serverSide: false,                  // default: false
  *   serverParams: { page: 'page', start: 'start', perPage: 'perPage', sort: 'sort', dir: 'dir', search: 'search', searchFields: 'searchFields' }, // default
  *   searchFields: null,                 // default: null (campi di ricerca aggiuntivi, anche non presenti in cols)
@@ -723,7 +726,7 @@ export class JsonTable extends HTMLElement {
 
   /**
    * Normalizza i parametri risolti che dipendono l'uno dall'altro, segnalando le incoerenze:
-   * `perPage` deve essere un numero non negativo, `paginationButtons` un numero positivo, `captionPosition` `'top'`, `'abovePagination'` o `'belowPagination'`, `serverSide` richiede `jsonUrl`
+   * `perPage` deve essere un numero non negativo, `paginationButtons` un numero positivo, `captionPosition` `'top'`, `'abovePagination'` o `'belowPagination'`, `miniNavPopoverPosition` `'bottom'` o `'top'`, `serverSide` richiede `jsonUrl`
    * (ignorato con `data` inline) e disattiva `tfoot` (gli aggregati verrebbero calcolati solo sulla
    * pagina corrente).
    * @param {JsonTableParams} params - Parametri risolti (modificati)
@@ -740,6 +743,11 @@ export class JsonTable extends HTMLElement {
     if (!['top', 'abovePagination', 'belowPagination'].includes(params.captionPosition)) {
       console.error(`[json-table] captionPosition: valore non valido (${params.captionPosition}), viene usato '${defaults.captionPosition}'`);
       params.captionPosition = defaults.captionPosition;
+    }
+
+    if (!['bottom', 'top'].includes(params.miniNavPopoverPosition)) {
+      console.error(`[json-table] miniNavPopoverPosition: valore non valido (${params.miniNavPopoverPosition}), viene usato '${defaults.miniNavPopoverPosition}'`);
+      params.miniNavPopoverPosition = defaults.miniNavPopoverPosition;
     }
 
     const hasFilterForm = params.filterForm != null && params.filterForm !== '';

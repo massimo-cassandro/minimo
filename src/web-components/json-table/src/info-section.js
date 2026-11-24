@@ -75,24 +75,24 @@ export function searchPart(params, elements) {
  * div.infoOuter[classes.infoOuter]
  *   div.info[classes.info]
  *     div.resultInfo                       ← resultInfoPart()
- *     div.infoPagination[role=group]       ← infoPaginationItem (infoPaginationPart()), solo se `params.perPage` > 0
+ *     div.miniNav[role=group]              ← miniNavItem (miniNavPart()), solo se `params.miniNav` e `params.perPage` > 0
  *     div.search > input[type=search]      ← searchPart(), solo se `params.search` è true
  * ```
  *
  * I riferimenti agli elementi generati vengono memorizzati in `elements`
- * (`infoOuter`, `info`, `resultInfo`, `infoPagination`, `searchInput`).
+ * (`infoOuter`, `info`, `resultInfo`, `miniNav`, `miniNavInput`, `miniNavPopover`, `searchInput`).
  *
  * @param {JsonTableParams} params - Parametri risolti
  * @param {JsonTableElements} elements - Oggetto che raccoglie gli elementi generati (modificato)
- * @param {DomBuilderItem|null} [infoPaginationItem=null] - Navigazione rapida tra le pagine (vedi `infoPaginationPart()`
- *   in `pagination.js`) (default: null)
+ * @param {DomBuilderItem|null} [miniNavItem=null] - miniNav, navigazione rapida tra le pagine (vedi `miniNavPart()`
+ *   in `mini-nav.js`) (default: null)
  * @returns {DomBuilderItem}
  *
  * @example
- * domBuilder([{ tag: 'section', children: [infoSectionPart(params, elements, infoPaginationPart(jt, elements))] }], host);
+ * domBuilder([{ tag: 'section', children: [infoSectionPart(params, elements, miniNavPart(jt, elements))] }], host);
  * elements.info; // → HTMLElement
  */
-export function infoSectionPart(params, elements, infoPaginationItem = null) {
+export function infoSectionPart(params, elements, miniNavItem = null) {
   return {
     className: classnames(styles.infoOuter, params.classes.infoOuter),
     callback: el => { elements.infoOuter = /** @type {HTMLElement} */ (el); },
@@ -102,7 +102,7 @@ export function infoSectionPart(params, elements, infoPaginationItem = null) {
         callback: el => { elements.info = /** @type {HTMLElement} */ (el); },
         children: [
           resultInfoPart(params, elements),
-          ...(infoPaginationItem ? [infoPaginationItem] : []),
+          ...(miniNavItem ? [miniNavItem] : []),
           searchPart(params, elements)
         ]
       }

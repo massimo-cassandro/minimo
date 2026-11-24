@@ -4,6 +4,7 @@ import * as styles from './pagination.module.css';
 import { domBuilder } from '../../../utilities/dom-builder/dom-builder.js';
 import { classnames } from '../../../utilities/classnames.js';
 import { iconContent } from './icons.js';
+import { renderMiniNav } from './mini-nav.js';
 
 /** @typedef {import('../json-table-component.js').JsonTable} JsonTable */
 /** @typedef {import('./main-builder.js').JsonTableElements} JsonTableElements */
@@ -281,121 +282,9 @@ export function paginationPart(jt, elements) {
 
 
 /**
- * Elemento domBuilder della navigazione rapida del blocco info (slot del template `infoPagination`, incluso
- * nella parte `infoSection` tra il testo informativo e la ricerca): due pulsanti, pagina precedente e successiva, con
- * le icone `paginationPrevIcon`/`paginationNextIcon`. Renderizzato solo quando `params.perPage` è > 0, nascosto quando
- * c'è una sola pagina; lo stato dei pulsanti viene aggiornato da `renderPagination()`.
- *
- * Struttura generata:
- * ```
- * div.infoPagination[classes.infoPagination][role=group][aria-label=labels.infoPaginationAriaLabel]
- *   ul.paginationList
- *     li.paginationItem > button.paginationBtn.paginationArrow[classes.paginationBtn][data-page=prev] > icon
- *     li.paginationItem > button.paginationBtn.paginationArrow[classes.paginationBtn][data-page=next] > icon
- * ```
- *
- * L'elemento viene memorizzato in `elements.infoPagination`.
- *
- * @param {JsonTable} jt - L'istanza del componente
- * @param {JsonTableElements} elements - Oggetto che raccoglie gli elementi generati (modificato)
- * @returns {DomBuilderItem}
- *
- * @example
- * domBuilder([infoPaginationPart(jt, elements)], host);
- * elements.infoPagination; // → HTMLElement, quando params.perPage > 0
- */
-export function infoPaginationPart(jt, elements) {
-
-  const { params } = jt;
-  const { labels } = params;
-  const btnClass = classnames(styles.paginationBtn, styles.paginationArrow, params.classes.paginationBtn);
-
-  /** @type {(target: string, label: string, icon: import('./defaults.js').IconDef) => DomBuilderItem} */
-  const arrowBtn = (target, label, icon) => ({
-    tag: 'li',
-    className: styles.paginationItem,
-    children: [
-      {
-        tag: 'button',
-        className: btnClass,
-        attrs: { type: 'button', 'data-page': target, 'aria-label': label, title: label },
-        content: iconContent(icon, params.iconFile, params.iconClass)
-      }
-    ]
-  });
-
-  return {
-    condition: params.perPage > 0,
-    className: classnames(styles.infoPagination, params.classes.infoPagination),
-    attrs: { role: 'group', 'aria-label': labels.infoPaginationAriaLabel, hidden: '' },
-    callback: el => {
-      const group = /** @type {HTMLElement} */ (el);
-      elements.infoPagination = group;
-
-      group.addEventListener('click', e => {
-        const btn = /** @type {HTMLElement|null} */ (
-          /** @type {HTMLElement} */ (e.target).closest('button[data-page]')
-        );
-        if (!btn || btn.hasAttribute('disabled')) {
-          return;
-        }
-        // nessun focusTarget: il focus resta su questo pulsante, non passa alla navigazione sotto la tabella
-        jt.goToPage(requestedPage(btn.dataset.page, jt.state.page));
-      });
-    },
-    children: [
-      {
-        tag: 'ul',
-        className: styles.paginationList,
-        children: [
-          arrowBtn('prev', labels.prevPage ?? '', params.paginationPrevIcon),
-          arrowBtn('next', labels.nextPage ?? '', params.paginationNextIcon)
-        ]
-      }
-    ]
-  };
-}
-
-
-/**
- * Aggiorna la navigazione rapida del blocco info (`elements.infoPagination`): nascosta con una sola pagina,
- * pulsanti disabilitati sulla prima/ultima pagina. Se il pulsante con il focus viene disabilitato, il focus passa all'altro.
- *
- * @param {JsonTable} jt - L'istanza del componente
- * @returns {void}
- */
-function renderInfoPagination(jt) {
-
-  const { elements, state } = jt;
-  const group = elements.infoPagination;
-
-  if (!group) {
-    return;
-  }
-
-  group.hidden = state.totPages <= 1;
-
-  const prev = /** @type {HTMLButtonElement|null} */ (group.querySelector('button[data-page="prev"]'));
-  const next = /** @type {HTMLButtonElement|null} */ (group.querySelector('button[data-page="next"]'));
-  const focused = [prev, next].find(btn => btn && btn === document.activeElement);
-
-  if (prev) {
-    prev.disabled = state.page <= 1;
-  }
-  if (next) {
-    next.disabled = state.page >= state.totPages;
-  }
-
-  if (focused?.disabled) {
-    [prev, next].find(btn => btn && !btn.disabled)?.focus();
-  }
-}
-
-
-/**
  * Renderizza l'elenco delle pagine dentro `elements.pagination` a partire dallo stato corrente (`page`, `totPages`) e
  * dalla finestra dei pulsanti (vedi `pageList()`), sostituendo il contenuto precedente; il `<nav>` è nascosto quando c'è
- * una sola pagina. Aggiorna anche la navigazione rapida del blocco info (`elements.infoPagination`).
+ * una sola pagina. Aggiorna anche la miniNav del blocco info (`elements.miniNav`, vedi `renderMiniNav()` in `mini-nav.js`).
  *
  * Quando `focusTarget` è indicato (il `data-page` del pulsante che ha causato il cambio: `'prev'`, `'next'` o un numero
  * di pagina, oppure `'jump-back'`/`'jump-forward'` per i pulsanti "…") il focus viene spostato sul corrispondente nuovo
@@ -412,7 +301,7 @@ function renderInfoPagination(jt) {
  */
 export function renderPagination(jt, focusTarget = null) {
 
-  renderInfoPagination(jt);
+  renderMiniNav(jt);
 
   const { params, elements, state } = jt;
   const nav = elements.pagination;

@@ -5,7 +5,8 @@ import { classnames } from '../../../utilities/classnames.js';
 import { defaults } from './defaults.js';
 import { infoSectionPart, resultInfoPart, searchPart } from './info-section.js';
 import { tablePart, tableFooterPart, captionPart, captionId } from './table-builder.js';
-import { paginationPart, infoPaginationPart } from './pagination.js';
+import { paginationPart } from './pagination.js';
+import { miniNavPart } from './mini-nav.js';
 
 /** @typedef {import('../json-table-component.js').JsonTable} JsonTable */
 /** @typedef {import('./defaults.js').TemplateItem} TemplateItem */
@@ -18,7 +19,9 @@ import { paginationPart, infoPaginationPart } from './pagination.js';
  * @property {HTMLElement} [infoOuter] - Contenitore esterno delle info
  * @property {HTMLElement} [info] - Contenitore delle info (testo informativo, navigazione rapida, ricerca)
  * @property {HTMLElement} [resultInfo] - Contenitore del testo informativo
- * @property {HTMLElement} [infoPagination] - Navigazione rapida (pagina precedente/successiva) del blocco info (solo quando `perPage` > 0)
+ * @property {HTMLElement} [miniNav] - miniNav: navigazione rapida (pagina precedente/successiva) del blocco info (solo quando `miniNav` è true e `perPage` > 0)
+ * @property {HTMLInputElement} [miniNavInput] - Numero di pagina modificabile della miniNav (solo quando è presente la miniNav e `miniNavInput` è true)
+ * @property {HTMLElement} [miniNavPopover] - Popover delle pagine suggerite della miniNav (idem)
  * @property {HTMLInputElement} [searchInput] - Input di ricerca (solo quando `search` è true)
  * @property {HTMLElement} [tableWrapper] - Div che racchiude la tabella (`table-responsive` di default)
  * @property {HTMLTableElement} [table] - L'elemento `<table>`
@@ -130,7 +133,7 @@ export function expandSlots(items, parts) {
  * Slot del template disponibili (vedi `TemplateItem`):
  * - `infoSection` → `infoSectionPart()` (testo informativo + navigazione rapida + input di ricerca)
  * - `resultInfo`  → `resultInfoPart()` (solo testo informativo)
- * - `infoPagination` → `infoPaginationPart()` (solo navigazione rapida: pagina precedente/successiva)
+ * - `miniNav`     → `miniNavPart()` (solo miniNav: pagina precedente/successiva e numero di pagina con popover)
  * - `search`      → `searchPart()` (solo input di ricerca)
  * - `table`       → `tablePart()` (wrapper della tabella + tabella con thead, tbody, tfoot, più la barra del footer)
  * - `caption`     → `captionPart()` (contenitore della caption; parte della barra del footer di `table` se non collocato esplicitamente)
@@ -143,7 +146,7 @@ export function expandSlots(items, parts) {
  *   div.infoOuter[classes.infoOuter]
  *     div.info[classes.info]
  *       div.resultInfo
- *       div.infoPagination[role=group]      (se `perPage` > 0)
+ *       div.miniNav[role=group]             (se `miniNav` e `perPage` > 0)
  *       div.search > input[type=search]     (se `search`)
  *   div.tableOuter
  *     div.tableWrapper[classes.tableWrapper]
@@ -199,9 +202,9 @@ export function mainBuilder(jt) {
 
   /** @type {Object<string, DomBuilderItem>} */
   const parts = {
-    infoSection: infoSectionPart(params, elements, infoPaginationPart(jt, elements)),
+    infoSection: infoSectionPart(params, elements, miniNavPart(jt, elements)),
     resultInfo: resultInfoPart(params, elements),
-    infoPagination: infoPaginationPart(jt, elements),
+    miniNav: miniNavPart(jt, elements),
     search: searchPart(params, elements),
     caption: captionItem,
     pagination: paginationItem,

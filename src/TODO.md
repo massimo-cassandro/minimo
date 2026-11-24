@@ -27,6 +27,8 @@ Interventi di carattere generale o che riguardano più parti di `src/`. I TODO s
 
   * analisi di `src/components` e `src/utilities` (esclusi i sotto-dir con prefisso `TODO` e `vanilla-cookie-consent`, non ancora in uno stato stabile)
 
+  * peer dependency opzionali importate staticamente da moduli esportati in `src/index.js`: `blurhash` è dichiarata opzionale, ma `components/unsplash-page/unsplash-page.js` (esportato dall'index) la importa staticamente, quindi chi importa da `@massimo-cassandro/minimo` deve averla installata, altrimenti webpack fallisce (`Can't resolve 'blurhash'`; emerso in ADA il 23/11/2026). Soluzioni: dichiararla dipendenza normale, oppure togliere `unsplashPage` dall'index (import dal percorso del componente) o caricarla con `import()` dinamico. Verificare lo stesso per le altre peer opzionali (`@svgdotjs/svg.js`, `vanilla-cookieconsent`)
+
   * inserire info per uso con html-css-class-completion: https://marketplace.visualstudio.com/items?itemName=Zignd.html-css-class-completion
 
 ## FORM

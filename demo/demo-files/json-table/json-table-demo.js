@@ -132,7 +132,7 @@ export function jsonTableDemo(){
     },
 
     'h3 Casi limite: 12 pagine (tutte visibili) e 13 pagine (pagina mostrata al posto del "…")',
-    'p Con al massimo <code>paginationButtons</code> + 2 pagine non ci sono pulsanti "…". Con 13 pagine il salto nasconderebbe una sola pagina, che viene quindi mostrata al suo posto. La prima tabella ha <code>captionPosition: \'top\'</code> (caption in cima, sopra il blocco info), la seconda <code>labels.infoPages: \'\'</code> (nessuna indicazione delle pagine nel testo info) e la classe <code>classes.infoPagination</code>.',
+    'p Con al massimo <code>paginationButtons</code> + 2 pagine non ci sono pulsanti "…". Con 13 pagine il salto nasconderebbe una sola pagina, che viene quindi mostrata al suo posto. La prima tabella ha <code>captionPosition: \'top\'</code> (caption in cima, sopra il blocco info), la seconda <code>labels.infoPages: \'\'</code> (nessuna indicazione delle pagine nel testo info) e la classe <code>classes.miniNav</code>.',
     {
       tag: 'json-table',
       id: 'jt-pagination-12',
@@ -152,8 +152,49 @@ export function jsonTableDemo(){
         perPage: 5,
         caption: '65 record, 13 pagine, senza infoPages',
         cols: paginationCols,
-        classes: { infoPagination: styles.demoInfoPagination },
+        classes: { miniNav: styles.demoMiniNav },
         labels: { infoPages: '' }
+      })
+    },
+
+    'h3 miniNav: numero di pagina e popover delle pagine suggerite',
+    'p Il numero di pagina della miniNav ("12 / 50") compare solo con più di due pagine (<code>miniNavInput</code>, default true): è modificabile e apre (click o frecce su/giù) un popover con al massimo 10 pagine suggerite. Tabelle: 2 pagine (nessun numero), 3 pagine (popover 1, 2, 3), 20 pagine (popover 1, 3, 5, 7, 9, 12, 14, 16, 18, 20), 200 pagine con <code>miniNavPopoverPosition: \'top\'</code> (popover sopra il numero), <code>miniNavInput: false</code> (solo pulsanti, da attributo), <code>miniNav: false</code> (nessuna miniNav).',
+    ...[
+      { id: 'jt-mininav-2', rows: 10, caption: '10 record, 2 pagine: nessun numero di pagina' },
+      { id: 'jt-mininav-3', rows: 15, caption: '15 record, 3 pagine: popover 1, 2, 3' },
+      { id: 'jt-mininav-20', rows: 100, caption: '100 record, 20 pagine: popover di 10 elementi' },
+      { id: 'jt-mininav-top', rows: 1000, position: 'top', caption: '1000 record, 200 pagine, miniNavPopoverPosition: top' }
+    ].map(({ id, rows, caption, position = 'bottom' }) => ({
+      tag: 'json-table',
+      id,
+      callback: el => /** @type {JsonTable} */ (el).init({
+        data: bigData(Math.ceil(rows / 30)).slice(0, rows),
+        perPage: 5,
+        miniNavPopoverPosition: position,
+        caption,
+        cols: paginationCols
+      })
+    })),
+    {
+      tag: 'json-table',
+      id: 'jt-mininav-noinput',
+      attrs: {
+        data: JSON.stringify(bigData(2)),
+        perpage: '5',
+        mininavinput: 'false',
+        caption: '60 record, 12 pagine, miniNavInput: false (da attributo)',
+        cols: JSON.stringify(paginationCols)
+      }
+    },
+    {
+      tag: 'json-table',
+      id: 'jt-mininav-off',
+      callback: el => /** @type {JsonTable} */ (el).init({
+        data: bigData(2),
+        perPage: 5,
+        miniNav: false,
+        caption: '60 record, 12 pagine, miniNav: false',
+        cols: paginationCols
       })
     },
 

@@ -236,12 +236,46 @@
   --jt-info-outer-padding-block-end: var(--size-xs);
   --jt-loader-backdrop-filter: none; /* Filtro applicato al contenuto sotto l'overlay, es. `blur(2px)` */
   --jt-loader-background-color: color-mix(in srgb, var(--body-background-color) 70%, transparent);
-  --jt-loader-justify-content: flex-start; /* Posizione verticale dello spinner nell'overlay: `flex-start` (in alto, sopra l'intestazione, visibile anche con tabelle lunghe), `center`, `flex-end` */
+  --jt-loader-justify-content: flex-start; /* Posizione verticale dello spinner nell'overlay quando la richiesta non nasce da un click nella tabella: `flex-start` (in alto, sopra l'intestazione, visibile anche con tabelle lunghe), `center`, `flex-end` */
   --jt-loader-padding-block: var(--size-md);
   --jt-loader-spinner-color: var(--primary-100);
   --jt-loader-spinner-size: var(--size-lg);
   --jt-loader-spinner-stroke-width: 2px;
   --jt-loader-z-index: 2;
+  --jt-mini-nav-input-border-color: currentColor;
+  --jt-mini-nav-input-border-style: dotted;
+  --jt-mini-nav-input-border-width: 1px; /* Spessore della sottolineatura del numero di pagina */
+  --jt-mini-nav-input-focus-border-style: solid; /* Stile della sottolineatura del numero di pagina con il focus (sostituisce l’outline) */
+  --jt-mini-nav-input-line-height: 1;
+  --jt-mini-nav-option-active-outline-color: var(--text-color);
+  --jt-mini-nav-option-active-outline-offset: -2px;
+  --jt-mini-nav-option-active-outline-width: 2px;
+  --jt-mini-nav-option-current-background-color: var(--jt-pagination-current-background-color);
+  --jt-mini-nav-option-current-font-weight: var(--jt-pagination-current-font-weight);
+  --jt-mini-nav-option-hover-background-color: var(--jt-pagination-hover-background-color);
+  --jt-mini-nav-option-min-width: var(--jt-pagination-btn-min-width);
+  --jt-mini-nav-option-padding-block: var(--jt-pagination-btn-padding-block);
+  --jt-mini-nav-option-padding-inline: var(--jt-pagination-btn-padding-inline);
+  --jt-mini-nav-option-radius: var(--jt-pagination-radius);
+  --jt-mini-nav-page-color: currentColor; /* Colore del numero di pagina e del totale (`currentColor` = quello ereditato) */
+  --jt-mini-nav-page-font-size: var(--jt-pagination-font-size);
+  --jt-mini-nav-page-gap: .25em; /* Spazio tra il numero di pagina e il totale */
+  --jt-mini-nav-page-hover-background-color: var(--jt-pagination-hover-background-color);
+  --jt-mini-nav-page-line-height: var(--jt-pagination-line-height);
+  --jt-mini-nav-page-padding-block: var(--jt-pagination-btn-padding-block);
+  --jt-mini-nav-page-padding-inline: var(--jt-pagination-btn-padding-inline);
+  --jt-mini-nav-popover-background-color: var(--body-background-color);
+  --jt-mini-nav-popover-border-color: var(--jt-pagination-border-color);
+  --jt-mini-nav-popover-border-width: var(--jt-pagination-border-width);
+  --jt-mini-nav-popover-box-shadow: var(--box-shadow-base);
+  --jt-mini-nav-popover-color: var(--text-color);
+  --jt-mini-nav-popover-columns: 5; /* Colonne della griglia delle pagine suggerite */
+  --jt-mini-nav-popover-font-size: var(--jt-pagination-font-size);
+  --jt-mini-nav-popover-gap: var(--size-xxs);
+  --jt-mini-nav-popover-line-height: var(--jt-pagination-line-height);
+  --jt-mini-nav-popover-offset: var(--size-xxs); /* Distanza del popover dal numero di pagina */
+  --jt-mini-nav-popover-padding: var(--size-xxs);
+  --jt-mini-nav-popover-radius: var(--jt-pagination-radius);
   --jt-pagination-border-color: var(--table-border-color);
   --jt-pagination-border-width: 1px;
   --jt-pagination-btn-min-width: 2.2em;

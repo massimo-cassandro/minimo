@@ -4,14 +4,25 @@ h2 {
   border-block: 1px solid #666;
 }
 
+/* spazio tra un esempio e l'altro */
+h3 {
+  margin-block-start: 4rem;
+}
+
+json-table + json-table {
+  padding-block-start: 2rem;
+  margin-block-start: 2rem;
+  border-block-start: 1px dashed #999;
+}
+
 /* demo template personalizzato: search + info sotto la tabella */
 .customInfo {
   align-items: center;
   justify-content: space-between;
 }
 
-/* demo classes.infoPagination */
-.demoInfoPagination {
+/* demo classes.miniNav */
+.demoMiniNav {
   outline: 1px dashed #999;
   outline-offset: 2px;
 }

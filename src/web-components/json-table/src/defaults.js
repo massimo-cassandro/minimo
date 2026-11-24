@@ -126,7 +126,9 @@ import {
  * @property {string|null} [infoOuter] - Contenitore esterno delle info (default: null)
  * @property {string|null} [info] - Contenitore delle info (testo informativo + ricerca) (default: null)
  * @property {string|null} [resultInfo] - Contenitore del testo informativo (default: null)
- * @property {string|null} [infoPagination] - Navigazione rapida (pagina precedente/successiva) del blocco info (default: null)
+ * @property {string|null} [miniNav] - miniNav: navigazione rapida (pagina precedente/successiva) del blocco info (default: null)
+ * @property {string|null} [miniNavInput] - Numero di pagina modificabile della miniNav (default: null)
+ * @property {string|null} [miniNavPopover] - Popover delle pagine suggerite della miniNav (default: null)
  * @property {string|null} [search] - Wrapper dell'input di ricerca (default: null)
  * @property {string|null} [searchInput] - Input di ricerca (default: 'form-control form-control-sm')
  * @property {string|null} [tableWrapper] - Div che racchiude la tabella (default: 'table-responsive')
@@ -134,7 +136,7 @@ import {
  * @property {string|null} [tableFooter] - Barra sotto la tabella che contiene caption e paginazione (default: null)
  * @property {string|null} [caption] - Contenitore della caption dentro la barra del footer della tabella (default: null)
  * @property {string|null} [pagination] - `<nav>` della paginazione (default: null)
- * @property {string|null} [paginationBtn] - Pulsanti di paginazione, anche della navigazione rapida del blocco info (default: 'btn-reset')
+ * @property {string|null} [paginationBtn] - Pulsanti di paginazione, anche della miniNav (default: 'btn-reset')
  * @property {string|null} [sortBtn] - Pulsanti di ordinamento dentro il `<th>` (default: 'btn-reset')
  * @property {string|null} [empty] - L'unica cella mostrata quando non ci sono righe (default: null)
  * @property {string|null} [textStart] - Classe di allineamento inline-start (default: null, le celle di minimo sono allineate all'inizio di default)
@@ -175,8 +177,10 @@ import {
  * @property {string} [prevPages] - `aria-label`/`title` del pulsante "…" che fa scorrere indietro i pulsanti di pagina
  *   (default: 'Mostra le pagine da {start} a {end}')
  * @property {string} [nextPages] - Come sopra, scorrimento in avanti (default: 'Mostra le pagine da {start} a {end}')
- * @property {string} [infoPaginationAriaLabel] - `aria-label` della navigazione rapida del blocco info
- *   (default: 'Pagina precedente o successiva')
+ * @property {string} [miniNavAriaLabel] - `aria-label` della miniNav (default: 'Navigazione rapida tra le pagine')
+ * @property {string} [miniNavInput] - `aria-label`/`title` del numero di pagina modificabile della miniNav (default: 'Vai alla pagina')
+ * @property {string} [miniNavPages] - `aria-label` dell'elenco delle pagine suggerite della miniNav (default: 'Pagine')
+ * @property {string} [miniNavTotPages] - Testo dopo il numero di pagina della miniNav, segnaposto `{totPages}` (default: '/ {totPages}')
  * @property {string} [pageTitle] - `aria-label`/`title` dei pulsanti di pagina (default: 'Vai a pagina {page}')
  * @property {string} [currentPage] - `aria-label`/`title` del pulsante della pagina corrente (default: 'Pagina {page}, corrente')
  */
@@ -195,7 +199,7 @@ import {
 
 /**
  * Nomi delle parti predefinite del template.
- * @typedef {'infoSection'|'resultInfo'|'infoPagination'|'search'|'table'|'caption'|'pagination'} TemplateSlot
+ * @typedef {'infoSection'|'resultInfo'|'miniNav'|'search'|'table'|'caption'|'pagination'} TemplateSlot
  */
 
 /**
@@ -302,6 +306,13 @@ import {
  * @property {number} paginationButtons - Numero di pulsanti di pagina consecutivi mostrati nella navigazione, oltre a quelli
  *   della prima e dell'ultima pagina (sempre visibili). Con più pagine, quelle omesse sono sostituite da un pulsante "…"
  *   che fa scorrere i pulsanti visibili di `paginationButtons` posizioni, senza cambiare pagina (default: 10)
+ * @property {boolean} miniNav - Se renderizzare la miniNav, la navigazione rapida (pagina precedente/successiva) del blocco info.
+ *   Sempre nascosta quando c'è una sola pagina (default: true)
+ * @property {boolean} miniNavInput - Se aggiungere alla miniNav, tra i due pulsanti, il numero di pagina (es. "12 / 50"),
+ *   modificabile per andare direttamente a una pagina e trigger di un popover con le pagine suggerite (tutte fino a 10 pagine,
+ *   altrimenti la prima, l'ultima e 8 intermedie). Mostrato solo con più di due pagine (default: true)
+ * @property {'bottom'|'top'} miniNavPopoverPosition - Apertura del popover delle pagine suggerite della miniNav: sotto
+ *   (`'bottom'`) o sopra (`'top'`) il numero di pagina; se non c'è spazio si apre dalla parte opposta (default: 'bottom')
  * @property {boolean} serverSide - Modalità server-side: paginazione, ordinamento e ricerca sono delegati al server.
  *   Ogni cambiamento attiva una nuova richiesta a `jsonUrl` (vedi `serverParams`) e si presume che il JSON contenga solo le
  *   righe della pagina richiesta, più `totRecField` e `filteredRecField`. Richiede `jsonUrl`; `tfoot` non è
@@ -418,6 +429,9 @@ export const mergedParams = ['classes', 'labels', 'dataTypes', 'serverParams'];
  *   searchDebounce: 300,
  *   perPage: 25,                       // 0 = nessuna paginazione
  *   paginationButtons: 10,
+ *   miniNav: true,
+ *   miniNavInput: true,
+ *   miniNavPopoverPosition: 'bottom', // oppure 'top'
  *   serverSide: false,
  *   serverParams: { page: 'page', start: 'start', perPage: 'perPage', sort: 'sort', dir: 'dir', search: 'search', searchFields: 'searchFields' },
  *   searchFields: null,                // es. ['note', 'owner.name'] (client-side), ['clienti.nome', 'comuni.nome'] (server-side)
@@ -480,6 +494,9 @@ export const defaults = {
 
   perPage: 25,
   paginationButtons: 10,
+  miniNav: true,
+  miniNavInput: true,
+  miniNavPopoverPosition: 'bottom',
   serverSide: false,
   serverParams: {
     page: 'page',
@@ -540,7 +557,9 @@ export const defaults = {
     infoOuter: null,
     info: null,
     resultInfo: null,
-    infoPagination: null,
+    miniNav: null,
+    miniNavInput: null,
+    miniNavPopover: null,
     search: null,
     searchInput: 'form-control form-control-sm',
     tableWrapper: 'table-responsive',
@@ -580,7 +599,10 @@ export const defaults = {
     nextPage: 'Pagina successiva',
     prevPages: 'Mostra le pagine da {start} a {end}',
     nextPages: 'Mostra le pagine da {start} a {end}',
-    infoPaginationAriaLabel: 'Pagina precedente o successiva',
+    miniNavAriaLabel: 'Navigazione rapida tra le pagine',
+    miniNavInput: 'Vai alla pagina',
+    miniNavPages: 'Pagine',
+    miniNavTotPages: '/ {totPages}',
     pageTitle: 'Vai a pagina {page}',
     currentPage: 'Pagina {page}, corrente'
   }

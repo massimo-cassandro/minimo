@@ -286,6 +286,203 @@ export default {
       }
     },
 
+    // miniNav: popover delle pagine suggerite
+    'mini-nav': {
+      // area del numero di pagina "12 / 50" (trigger del popover)
+      page: {
+        padding: {
+          block: {
+            $type: 'dimension',
+            $value: '{jt.pagination.btn.padding.block}'
+          },
+          inline: {
+            $type: 'dimension',
+            $value: '{jt.pagination.btn.padding.inline}'
+          }
+        },
+        gap: {
+          $type: 'dimension',
+          $value: '.25em',
+          $description: 'Spazio tra il numero di pagina e il totale'
+        },
+        font: {
+          size: {
+            $type: 'dimension',
+            $value: '{jt.pagination.font.size}'
+          }
+        },
+        'line-height': {
+          $type: 'number',
+          $value: '{jt.pagination.line-height}'
+        },
+        color: {
+          $type: 'color',
+          $value: 'currentColor',
+          $description: 'Colore del numero di pagina e del totale (`currentColor` = quello ereditato)'
+        },
+        hover: {
+          background: {
+            color: {
+              $type: 'color',
+              $value: '{jt.pagination.hover.background.color}'
+            }
+          }
+        }
+      },
+
+      // numero di pagina modificabile
+      input: {
+        'line-height': {
+          $type: 'number',
+          $value: '1'
+        },
+        border: {
+          width: {
+            $type: 'dimension',
+            $value: '1px',
+            $description: 'Spessore della sottolineatura del numero di pagina'
+          },
+          style: {
+            $type: 'strokeStyle',
+            $value: 'dotted'
+          },
+          color: {
+            $type: 'color',
+            $value: 'currentColor'
+          }
+        },
+        focus: {
+          border: {
+            style: {
+              $type: 'strokeStyle',
+              $value: 'solid',
+              $description: 'Stile della sottolineatura del numero di pagina con il focus (sostituisce l’outline)'
+            }
+          }
+        }
+      },
+
+      popover: {
+        background: {
+          color: {
+            $type: 'color',
+            $value: '{body.background.color}'
+          }
+        },
+        'box-shadow': {
+          $type: 'shadow',
+          $value: '{box-shadow.base}'
+        },
+        padding: {
+          $type: 'dimension',
+          $value: '{size.xxs}'
+        },
+        gap: {
+          $type: 'dimension',
+          $value: '{size.xxs}'
+        },
+        offset: {
+          $type: 'dimension',
+          $value: '{size.xxs}',
+          $description: 'Distanza del popover dal numero di pagina'
+        },
+        columns: {
+          $type: 'number',
+          $value: '5',
+          $description: 'Colonne della griglia delle pagine suggerite'
+        },
+        color: {
+          $type: 'color',
+          $value: '{text.color}'
+        },
+        border: {
+          width: {
+            $type: 'dimension',
+            $value: '{jt.pagination.border.width}'
+          },
+          color: {
+            $type: 'color',
+            $value: '{jt.pagination.border.color}'
+          }
+        },
+        radius: {
+          $type: 'dimension',
+          $value: '{jt.pagination.radius}'
+        },
+        font: {
+          size: {
+            $type: 'dimension',
+            $value: '{jt.pagination.font.size}'
+          }
+        },
+        'line-height': {
+          $type: 'number',
+          $value: '{jt.pagination.line-height}'
+        }
+      },
+
+      // pagine suggerite del popover
+      option: {
+        'min-width': {
+          $type: 'dimension',
+          $value: '{jt.pagination.btn.min-width}'
+        },
+        padding: {
+          block: {
+            $type: 'dimension',
+            $value: '{jt.pagination.btn.padding.block}'
+          },
+          inline: {
+            $type: 'dimension',
+            $value: '{jt.pagination.btn.padding.inline}'
+          }
+        },
+        radius: {
+          $type: 'dimension',
+          $value: '{jt.pagination.radius}'
+        },
+        hover: {
+          background: {
+            color: {
+              $type: 'color',
+              $value: '{jt.pagination.hover.background.color}'
+            }
+          }
+        },
+        current: {
+          background: {
+            color: {
+              $type: 'color',
+              $value: '{jt.pagination.current.background.color}'
+            }
+          },
+          font: {
+            weight: {
+              $type: 'fontWeight',
+              $value: '{jt.pagination.current.font.weight}'
+            }
+          }
+        },
+        // opzione attiva da tastiera (frecce)
+        active: {
+          outline: {
+            width: {
+              $type: 'dimension',
+              $value: '2px'
+            },
+            color: {
+              $type: 'color',
+              $value: '{text.color}'
+            },
+            offset: {
+              $type: 'dimension',
+              $value: '-2px'
+            }
+          }
+        }
+      }
+    },
+
     // "no rows" cell
     empty: {
       color: {

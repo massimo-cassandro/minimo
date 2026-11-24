@@ -57,7 +57,9 @@ echo -e "${DIM}Package manager: ${PKG_MANAGER}${NC}"
 # Porta da utilizzare: l'utente inserisce un numero da 0 a 99 (default 0), che
 # viene normalizzato a due cifre e usato come suffisso delle porte 80xx e 57xx.
 # I valori sostituiscono i segnaposto [[port8000]] e [[port5700]] presenti in
-# package-tpl.json, webpack.config.mjs e altri (vedi safe_cat_with_ports).
+# package-tpl.json, webpack.config.mjs, _sf/compose.override.yaml,
+# _non_sf/compose.yaml e in generale in tutti i file di source_files/root/
+# (copiati da install_tree con safe_cat_with_ports, vedi più sotto).
 read "PORT_INPUT?Porta da utilizzare (0-99) [0]: "
 PORT_INPUT=${PORT_INPUT:-0}
 if [[ ! "$PORT_INPUT" =~ '^[0-9]{1,2}$' ]]; then

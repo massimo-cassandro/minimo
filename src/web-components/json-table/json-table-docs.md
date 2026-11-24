@@ -534,6 +534,9 @@ Quando il nome sembra un errore di digitazione viene suggerito quello corretto, 
 | `loader` | boolean (`true`) | Spinner di caricamento: al primo caricamento, al posto della tabella non ancora costruita, e in modalità server-side come overlay che copre la tabella a ogni richiesta successiva. Vedi [Spinner di caricamento](#parametri-loader) |
 | `loaderDelay` | number (`0`) | Solo server-side: ritardo (ms) prima della comparsa dell'overlay: le richieste più rapide non lo mostrano; `0` = immediato |
 | `loaderIcon` | icona, vedi nota (`null`) | Contenuto al posto dello spinner predefinito di minimo (es. uno SVG animato); `null` = spinner predefinito |
+| `miniNav` | boolean (`true`) | Se mostrare la miniNav, la navigazione rapida (pagina precedente/successiva) della sezione info. Sempre nascosta con una sola pagina ([Paginazione](#paginazione-tabella)) |
+| `miniNavInput` | boolean (`true`) | Se aggiungere alla miniNav, tra i due pulsanti, il numero di pagina (es. "12 / 50"), modificabile per andare direttamente a una pagina e trigger di un popover con le pagine suggerite. Mostrato solo con più di due pagine ([Paginazione](#paginazione-tabella)) |
+| `miniNavPopoverPosition` | `'bottom'` o `'top'` (`'bottom'`) | Apertura del popover delle pagine suggerite della miniNav, sotto o sopra il numero di pagina; se non c'è spazio si apre dalla parte opposta ([Paginazione](#paginazione-tabella)) |
 | `numbersLocaleOpts` | Intl.NumberFormatOptions (`{ maximumFractionDigits: 2, useGrouping: 'always' }`) | Tipo `num` (per `useGrouping` vedi `currPercLocaleOpts`) |
 | `paginationButtons` | number (`10`) | Numero di pulsanti di pagina consecutivi mostrati nella navigazione sotto la tabella, oltre alla prima e all'ultima pagina (sempre visibili). Le pagine omesse sono sostituite da un pulsante "…" che fa scorrere i pulsanti visibili di `paginationButtons` posizioni, senza cambiare pagina ([Paginazione](#paginazione-tabella)) |
 | `paginationNextIcon` | icona, vedi nota (icona `caret-right`) | Icona del pulsante "pagina successiva" |
@@ -582,15 +585,17 @@ Nomi delle classi assegnate agli elementi generati. Le classi interne di layout 
 | `boolTrue` | `null` | classe aggiuntiva per le celle bool con valore true |
 | `caption` | `null` | contenitore della caption |
 | `empty` | `null` | cella unica mostrata in assenza di righe |
-| `info` | `null` | sezione info (testo + navigazione rapida + ricerca) |
+| `info` | `null` | sezione info (testo + miniNav + ricerca) |
 | `infoOuter` | `null` | contenitore esterno della sezione info |
-| `infoPagination` | `null` | navigazione rapida (pagina precedente/successiva) della sezione info |
 | `loader` | `null` | contenitore dello spinner di caricamento (iniziale e overlay) |
 | `loaderSpinner` | `null` | spinner di caricamento (aggiunta a `spinner`, o al contenitore di `loaderIcon`) |
+| `miniNav` | `null` | miniNav (navigazione rapida della sezione info) |
+| `miniNavInput` | `null` | numero di pagina modificabile della miniNav |
+| `miniNavPopover` | `null` | popover delle pagine suggerite della miniNav |
 | `nowrap` | `'text-nowrap'` | no-wrap |
 | `numeric` | `'text-numeric'` | cifre tabulari (tipi numerici) |
 | `pagination` | `null` | `<nav>` della paginazione |
-| `paginationBtn` | `'btn-reset'` | pulsanti della paginazione (anche della navigazione rapida della sezione info) |
+| `paginationBtn` | `'btn-reset'` | pulsanti della paginazione (anche della miniNav) |
 | `resultInfo` | `null` | contenitore del testo info |
 | `search` | `null` | wrapper dell'input di ricerca |
 | `searchInput` | `'form-control form-control-sm'` | input di ricerca |
@@ -619,8 +624,11 @@ tipi di dato predefiniti: modificandole si cambiano le classi di tutte le colonn
 | `currentPage` | `'Pagina {page}, corrente'` | `title`/`aria-label` del pulsante della pagina corrente |
 | `info` | `'Righe {start}–{end} di {filteredRec}'` | template del testo info (vedi `infoText`) |
 | `infoPages` | `' (pag. {page} di {totPages})'` | accodato a `info` quando c'è più di una pagina, con gli stessi segnaposto; `''` per non mostrarlo. Non viene accodato a un `infoText` personalizzato |
-| `infoPaginationAriaLabel` | `'Pagina precedente o successiva'` | `aria-label` della navigazione rapida della sezione info |
 | `loading` | `'Caricamento dati…'` | testo dello spinner di caricamento (nascosto visivamente) |
+| `miniNavAriaLabel` | `'Navigazione rapida tra le pagine'` | `aria-label` della miniNav |
+| `miniNavInput` | `'Vai alla pagina'` | `aria-label`/`title` del numero di pagina modificabile della miniNav |
+| `miniNavPages` | `'Pagine'` | `aria-label` dell'elenco delle pagine suggerite della miniNav |
+| `miniNavTotPages` | `'/ {totPages}'` | testo dopo il numero di pagina della miniNav |
 | `nextPage` | `'Pagina successiva'` | `title`/`aria-label` del pulsante successivo |
 | `nextPages` | `'Mostra le pagine da {start} a {end}'` | `title`/`aria-label` del pulsante "…" che fa scorrere in avanti i pulsanti di pagina; `{start}`/`{end}` = prima/ultima pagina che verrà mostrata |
 | `noResults` | `'Nessun risultato per la ricerca'` | testo info e cella unica con ricerca senza risultati |
@@ -2166,7 +2174,7 @@ Proprietà disponibili dopo il caricamento:
 | `cols` | colonne dopo il parsing (solo quelle visibili, con classi e tipo di dato risolti) |
 | `data` | righe grezze (array di oggetti; in modalità server-side solo quelle della pagina corrente) |
 | `dataTypes` | mappa dei tipi di dato (predefiniti + personalizzati) |
-| `elements` | elementi generati: `wrapper`, `infoOuter`, `info`, `resultInfo`, `infoPagination`, `searchInput`, `tableWrapper`, `table`, `thead`, `tbody`, `tfoot`, `tableFooter`, `caption`, `pagination` |
+| `elements` | elementi generati: `wrapper`, `infoOuter`, `info`, `resultInfo`, `miniNav`, `miniNavInput`, `miniNavPopover`, `searchInput`, `tableWrapper`, `table`, `thead`, `tbody`, `tfoot`, `tableFooter`, `caption`, `pagination` |
 | `params` | parametri risolti |
 | `state` | stato del rendering: `totRec`, `filteredRec`, `rows`, `filtered`, `pageRows`, `searchTerm`, `sort` (`{ key, dir }` o `null`), `page`, `totPages` |
 
@@ -2609,7 +2617,11 @@ Le pagine omesse tra la prima pagina e la finestra, e tra la finestra e l'ultima
 
 Al cambio di pagina la finestra si sposta solo se necessario: resta ferma se la nuova pagina è già visibile, si sposta del minimo indispensabile per includerla altrimenti, e si accosta all'estremo quando si va alla prima o all'ultima pagina. Al primo rendering, o quando cambia il numero di pagine (ricerca, filtri), viene centrata sulla pagina corrente.
 
-Nella sezione info, al centro tra il testo informativo e la ricerca, compaiono inoltre due pulsanti di navigazione rapida, pagina precedente e successiva (stesse icone), collocabili anche altrove con lo slot `infoPagination` del [template](#template). Il testo info riporta la pagina corrente e il numero di pagine (`labels.infoPages`).
+Nella sezione info, al centro tra il testo informativo e la ricerca, compare inoltre la **miniNav**, una navigazione rapida con due pulsanti, pagina precedente e successiva (stesse icone), collocabile anche altrove con lo slot `miniNav` del [template](#template) e disattivabile con `miniNav: false`. Il testo info riporta la pagina corrente e il numero di pagine (`labels.infoPages`).
+
+Con più di due pagine, tra i due pulsanti della miniNav compare il numero di pagina, nella forma "12 / 50" (`labels.miniNavTotPages`; disattivabile con `miniNavInput: false`). Il numero si allarga da solo in base alle cifre (`field-sizing: content`) ed è modificabile (solo cifre): con invio o alla perdita del focus si va alla pagina digitata, limitata alla prima o all'ultima pagina se fuori intervallo.
+
+Tutta l'area "12 / 50" fa anche da trigger di un popover con un elenco di al massimo 10 pagine suggerite: tutte fino a 10 pagine, altrimenti la prima, l'ultima e 8 intermedie distribuite in modo uniforme (es. con 20 pagine: 1, 3, 5, 7, 9, 12, 14, 16, 18, 20), con la pagina corrente evidenziata. Il popover si apre con un click su tutta l'area "12 / 50" oppure con le frecce (su/giù o sinistra/destra, con lo stesso comportamento): con le frecce si attiva la pagina corrente e le frecce successive spostano l'opzione attiva, l'unica evidenziata dal bordo (con il click la pagina corrente è indicata solo dallo sfondo). Invio va all'opzione attiva, Esc chiude il popover. Il popover si apre sotto il numero, oppure sopra con `miniNavPopoverPosition: 'top'`; se non c'è spazio, si apre dalla parte opposta (CSS anchor positioning). Il campo segue il pattern ARIA combobox (`role="combobox"` + `role="listbox"`, il focus resta sempre sul numero).
 
 Tutta la navigazione è nascosta quando c'è una sola pagina. `perPage: 0` disattiva la paginazione (tutte le righe in un'unica pagina).
 
@@ -2634,8 +2646,8 @@ elementi `{ slot: 'nome' }` vengono sostituiti dalle parti predefinite:
 | Slot | Contenuto |
 |---|---|
 | `caption` | solo la caption (se `caption` è impostata) |
-| `infoPagination` | solo la navigazione rapida pagina precedente/successiva (se `perPage` > 0) |
-| `infoSection` | sezione info completa (testo info + navigazione rapida + input di ricerca, in riga) |
+| `infoSection` | sezione info completa (testo info + miniNav + input di ricerca, in riga) |
+| `miniNav` | solo la miniNav, navigazione rapida pagina precedente/successiva e numero di pagina (se `miniNav` è true e `perPage` > 0) |
 | `pagination` | solo la navigazione delle pagine (se `perPage` > 0) |
 | `resultInfo` | solo il testo info |
 | `search` | solo l'input di ricerca (se `search` è true) |
@@ -2672,9 +2684,19 @@ riconosciuti vengono segnalati in console e ignorati.
     <div class="[infoOuter] [classes.infoOuter]">
       <div class="[info] [classes.info]">
         <div class="[resultInfo] [classes.resultInfo]" aria-live="polite">Righe 1–25 di 1.250 (pag. 1 di 50)</div>
-        <div class="[infoPagination] [classes.infoPagination]" role="group" aria-label="Pagina precedente o successiva">  <!-- solo se perPage > 0; hidden con una sola pagina -->
+        <div class="[miniNav] [classes.miniNav]" role="group" aria-label="Navigazione rapida tra le pagine">  <!-- solo se miniNav: true e perPage > 0; hidden con una sola pagina -->
           <ul class="[paginationList]">
             <li class="[paginationItem]"><button type="button" class="[paginationBtn] [paginationArrow] btn-reset" data-page="prev" aria-label="Pagina precedente" disabled><svg ...></svg></button></li>
+            <li class="[paginationItem] [miniNavPageItem]">  <!-- solo se miniNavInput: true; hidden con meno di tre pagine -->
+              <div class="[miniNavPage]" style="anchor-name: --jt-mini-nav-1">
+                <input type="text" class="[miniNavInput] [classes.miniNavInput]" inputmode="numeric" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="jt-mini-nav-pages-1" aria-label="Vai alla pagina" title="Vai alla pagina" value="12">
+                <span class="[miniNavTotPages]">/ 50</span>
+                <div class="[miniNavPopover] [classes.miniNavPopover]" id="jt-mini-nav-pages-1" popover="manual" role="listbox" aria-label="Pagine" data-position="bottom" style="position-anchor: --jt-mini-nav-1">
+                  <div class="[miniNavOption]" role="option" id="jt-mini-nav-pages-1-1" data-page="1" aria-selected="false">1</div>
+                  <!-- ... al massimo 10 opzioni -->
+                </div>
+              </div>
+            </li>
             <li class="[paginationItem]"><button type="button" class="[paginationBtn] [paginationArrow] btn-reset" data-page="next" aria-label="Pagina successiva"><svg ...></svg></button></li>
           </ul>
         </div>
@@ -2767,6 +2789,40 @@ Definite in `json-table.minimo.tokens.mjs` (namespace `--jt-*`):
 | `--jt-loader-spinner-size` | `{size.lg}` |
 | `--jt-loader-spinner-stroke-width` | `2px` |
 | `--jt-loader-z-index` | `2` (solo overlay) |
+| `--jt-mini-nav-input-border-color` | `currentColor` (sottolineatura del numero di pagina) |
+| `--jt-mini-nav-input-border-style` | `dotted` |
+| `--jt-mini-nav-input-border-width` | `1px` |
+| `--jt-mini-nav-input-focus-border-style` | `solid` (sottolineatura con il focus, al posto dell'outline) |
+| `--jt-mini-nav-input-line-height` | `1` |
+| `--jt-mini-nav-option-active-outline-color` | `{text.color}` (opzione attiva da tastiera) |
+| `--jt-mini-nav-option-active-outline-offset` | `-2px` |
+| `--jt-mini-nav-option-active-outline-width` | `2px` |
+| `--jt-mini-nav-option-current-background-color` | `{jt.pagination.current.background.color}` |
+| `--jt-mini-nav-option-current-font-weight` | `{jt.pagination.current.font.weight}` |
+| `--jt-mini-nav-option-hover-background-color` | `{jt.pagination.hover.background.color}` |
+| `--jt-mini-nav-option-min-width` | `{jt.pagination.btn.min-width}` |
+| `--jt-mini-nav-option-padding-block` | `{jt.pagination.btn.padding.block}` |
+| `--jt-mini-nav-option-padding-inline` | `{jt.pagination.btn.padding.inline}` |
+| `--jt-mini-nav-option-radius` | `{jt.pagination.radius}` |
+| `--jt-mini-nav-page-color` | `currentColor` (area del numero di pagina "12 / 50") |
+| `--jt-mini-nav-page-font-size` | `{jt.pagination.font.size}` |
+| `--jt-mini-nav-page-gap` | `.25em` (tra numero e totale) |
+| `--jt-mini-nav-page-hover-background-color` | `{jt.pagination.hover.background.color}` |
+| `--jt-mini-nav-page-line-height` | `{jt.pagination.line-height}` |
+| `--jt-mini-nav-page-padding-block` | `{jt.pagination.btn.padding.block}` |
+| `--jt-mini-nav-page-padding-inline` | `{jt.pagination.btn.padding.inline}` |
+| `--jt-mini-nav-popover-background-color` | `{body.background.color}` |
+| `--jt-mini-nav-popover-border-color` | `{jt.pagination.border.color}` |
+| `--jt-mini-nav-popover-border-width` | `{jt.pagination.border.width}` |
+| `--jt-mini-nav-popover-box-shadow` | `{box-shadow.base}` |
+| `--jt-mini-nav-popover-color` | `{text.color}` |
+| `--jt-mini-nav-popover-columns` | `5` (colonne della griglia delle pagine suggerite) |
+| `--jt-mini-nav-popover-font-size` | `{jt.pagination.font.size}` |
+| `--jt-mini-nav-popover-gap` | `{size.xxs}` |
+| `--jt-mini-nav-popover-line-height` | `{jt.pagination.line-height}` |
+| `--jt-mini-nav-popover-offset` | `{size.xxs}` (distanza dal numero di pagina) |
+| `--jt-mini-nav-popover-padding` | `{size.xxs}` |
+| `--jt-mini-nav-popover-radius` | `{jt.pagination.radius}` |
 | `--jt-pagination-border-color` | `{table.border.color}` |
 | `--jt-pagination-border-width` | `1px` |
 | `--jt-pagination-btn-min-width` | `2.2em` |

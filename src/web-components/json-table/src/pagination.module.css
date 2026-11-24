@@ -5,15 +5,6 @@
   justify-self: center;
 }
 
-/* navigazione rapida (precedente/successiva) del blocco info */
-.infoPagination {
-  justify-self: center;
-
-  &[hidden] {
-    display: none;
-  }
-}
-
 .paginationList {
   display: flex;
   flex-flow: row wrap;

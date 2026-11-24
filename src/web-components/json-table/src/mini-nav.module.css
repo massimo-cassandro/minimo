@@ -1,0 +1,128 @@
+/* purgecss start ignore */
+
+/* miniNav: navigazione rapida del blocco info (precedente/successiva + numero di pagina con popover).
+   Pulsanti ed elenco usano le classi di pagination.module.css */
+.miniNav {
+  justify-self: center;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.miniNavPageItem {
+  display: flex;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+/* numero di pagina "12 / 50": il numero è modificabile, tutta l'area apre il popover */
+.miniNavPage {
+  display: flex;
+  gap: var(--jt-mini-nav-page-gap);
+  align-items: baseline;
+  padding: var(--jt-mini-nav-page-padding-block) var(--jt-mini-nav-page-padding-inline);
+  font-size: var(--jt-mini-nav-page-font-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--jt-mini-nav-page-line-height);
+  color: var(--jt-mini-nav-page-color);
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--jt-mini-nav-page-hover-background-color);
+    }
+  }
+}
+
+.miniNavInput {
+  /* si allarga da solo in base alle cifre; fallback per i browser senza `field-sizing`: cifre dell'ultima pagina
+     (`--_digits`, impostata dal JS) × larghezza approssimativa di una cifra */
+  min-inline-size: .6em;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  line-height: var(--jt-mini-nav-input-line-height);
+  color: inherit;
+  text-align: end;
+  cursor: inherit;
+  field-sizing: content;
+  background: transparent;
+  border: 0;
+  border-block-end: var(--jt-mini-nav-input-border-width) var(--jt-mini-nav-input-border-style) var(--jt-mini-nav-input-border-color);
+  border-radius: 0;
+
+  @supports not (field-sizing: content) {
+    inline-size: calc(var(--_digits, 2) * .6em);
+  }
+
+  /* focus indicato dalla sottolineatura continua al posto dell'outline */
+  &:focus {
+    cursor: text;
+    outline: none;
+    border-block-end-style: var(--jt-mini-nav-input-focus-border-style);
+  }
+}
+
+/* totale delle pagine dopo il numero ("/ 50", `labels.miniNavTotPages`) */
+.miniNavTotPages {
+  white-space: nowrap;
+}
+
+/* popover delle pagine suggerite, posizionato rispetto al numero di pagina (anchor positioning) */
+.miniNavPopover {
+  inset: auto;
+  justify-self: anchor-center;
+  padding: var(--jt-mini-nav-popover-padding);
+  margin: var(--jt-mini-nav-popover-offset) 0 0;
+  position-area: bottom;
+  position-try-fallbacks: flip-block;
+  font-size: var(--jt-mini-nav-popover-font-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--jt-mini-nav-popover-line-height);
+  color: var(--jt-mini-nav-popover-color);
+  background-color: var(--jt-mini-nav-popover-background-color);
+  border: var(--jt-mini-nav-popover-border-width) solid var(--jt-mini-nav-popover-border-color);
+  border-radius: var(--jt-mini-nav-popover-radius);
+  box-shadow: var(--jt-mini-nav-popover-box-shadow);
+
+  &:popover-open {
+    display: grid;
+    grid-template-columns: repeat(var(--_cols, var(--jt-mini-nav-popover-columns)), auto);
+    gap: var(--jt-mini-nav-popover-gap);
+  }
+
+  &[data-position='top'] {
+    margin: 0 0 var(--jt-mini-nav-popover-offset);
+    position-area: top;
+  }
+}
+
+.miniNavOption {
+  min-width: var(--jt-mini-nav-option-min-width);
+  padding: var(--jt-mini-nav-option-padding-block) var(--jt-mini-nav-option-padding-inline);
+  text-align: center;
+  cursor: pointer;
+  border-radius: var(--jt-mini-nav-option-radius);
+
+  &[aria-selected='true'] {
+    font-weight: var(--jt-mini-nav-option-current-font-weight);
+    background-color: var(--jt-mini-nav-option-current-background-color);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--jt-mini-nav-option-hover-background-color);
+    }
+  }
+}
+
+/* opzione attiva da tastiera (frecce, `aria-activedescendant`) */
+.miniNavOptionActive {
+  outline: var(--jt-mini-nav-option-active-outline-width) solid var(--jt-mini-nav-option-active-outline-color);
+  outline-offset: var(--jt-mini-nav-option-active-outline-offset);
+}
+
+/* purgecss end ignore */

@@ -3,7 +3,7 @@
 # Webpack dev server (porta 5700) inoltra le chiamate /api a questo container (porta 8000).
 #
 # Avvio: npm run "docker up"  ·  stop: npm run "docker stop"
-name: orario-giulia
+name: xxxx
 
 services:
   php:
@@ -17,7 +17,7 @@ services:
     # Vedi ~/Sites/_config/docs/docker-quickstart.md, "Avvio automatico dei container".
     restart: "no"
     ports:
-      - "8000:8000"
+      - "[[port8000]]:[[port8000]]"
     # si monta l'intero progetto e non solo build_dev: "webpack DEV" cancella e ricrea
     # build_dev a ogni avvio, e un bind mount della sola cartella resterebbe agganciato
     # a quella eliminata
@@ -26,4 +26,4 @@ services:
     environment:
       # il server integrato gestisce una richiesta alla volta: più worker per le chiamate in parallelo
       PHP_CLI_SERVER_WORKERS: 4
-    command: sh -c "mkdir -p build_dev && php -S 0.0.0.0:8000 -t app app/router.php"
+    command: sh -c "mkdir -p build_dev && php -S 0.0.0.0:[[port8000]] -t build_dev"

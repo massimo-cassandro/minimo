@@ -51,7 +51,7 @@ json-table {
     text-align: start;
   }
 
-  /* navigazione rapida (`infoPagination`, classe di pagination.module.css) */
+  /* miniNav (classe di mini-nav.module.css) */
   .info > [role='group'] {
     grid-column: 2;
   }

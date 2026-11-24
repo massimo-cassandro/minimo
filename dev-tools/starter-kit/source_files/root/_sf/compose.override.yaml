@@ -1,0 +1,29 @@
+# Override locale (escluso da git): usa l'immagine condivisa php-dev (~/Sites/_config/docker/php-dev)
+# al posto della build del Dockerfile del progetto. Contiene già dev.ini e vhost.conf
+# (identici a quelli in ./docker).
+#
+# Versione PHP: 8.2 di default (come la produzione, 8.2.35), 8.3 al bisogno:
+#   PHP_DEV=8.3 docker compose up -d   # passa a 8.3
+#   docker compose up -d               # torna a 8.2
+services:
+  app:
+    image: php-dev:${PHP_DEV:-8.2}
+    # IMPORTANTE: altrimenti compose ricostruisce il Dockerfile del progetto
+    # e lo salva come php-dev, sovrascrivendo l'immagine condivisa
+    build: !reset null
+    # parte solo con `docker compose up -d`, mai da solo all'avvio di Docker
+    restart: "no"
+    # porta di questo ambiente (5704 / 8004, vedi ~/Sites/_config/docs/ambienti-sviluppo.md)
+    ports: !override
+      - "[[port8000]]:80"
+    volumes:
+      # cache Symfony in un volume Docker invece che nella cartella del Mac: più veloce e
+      # senza 500 intermittenti sui proxy Doctrine riscritti a ogni richiesta.
+      # La var/cache del Mac non viene più usata dal container
+      - symfony-cache:/var/www/html/var/cache
+    # il volume nasce di root: Apache (www-data) deve poterci scrivere. Il chown a ogni avvio
+    # sistema anche i file creati da `docker compose exec app php bin/console ...` (root)
+    command: sh -c "chown -R www-data:www-data var/cache && exec apache2-foreground"
+
+volumes:
+  symfony-cache:
