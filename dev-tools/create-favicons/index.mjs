@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 
 /* eslint-disable no-console */
-/* eslint-env node */
 
 
 import * as fs from 'fs';

@@ -1,6 +1,6 @@
 {
   "name": "@massimo-cassandro/minimo",
-  "version": "1.77.3",
+  "version": "1.78.0",
   "description": "Light css framework & utilities",
   "type": "module",
   "main": "./src/index.js",
@@ -39,6 +39,7 @@
     "upd@m": "dev-tools/upd@m/index.mjs",
     "svgIconsTools": "dev-tools/svg-icons-tools/index.mjs",
     "create-favicons": "dev-tools/create-favicons/index.mjs",
+    "ftp-sync": "dev-tools/ftp-sync/index.mjs",
     "custom-media-builder": "dev-tools/custom-media-builder/custom-media-builder.mjs",
     "starter-kit": "dev-tools/starter-kit/starter-install.sh"
   },
@@ -91,7 +92,9 @@
   ],
   "peerDependencies": {
     "@svgdotjs/svg.js": "^3.2.8",
+    "basic-ftp": "^6.2.6",
     "blurhash": "^2.0.5",
+    "ssh2-sftp-client": "^12.1.1",
     "style-dictionary": "^5.0.0",
     "vanilla-cookieconsent": "^3.3.0"
   },
@@ -99,7 +102,13 @@
     "@svgdotjs/svg.js": {
       "optional": true
     },
+    "basic-ftp": {
+      "optional": true
+    },
     "blurhash": {
+      "optional": true
+    },
+    "ssh2-sftp-client": {
       "optional": true
     },
     "style-dictionary": {

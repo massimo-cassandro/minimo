@@ -1,0 +1,176 @@
+#!/usr/bin/env node
+
+/*
+  ftp-sync: sincronizza una o più dir del progetto con un server remoto via FTP, FTPS o SFTP.
+  Documentazione nel README.md della dir.
+*/
+
+/* eslint-disable no-console */
+
+import process from 'node:process';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { parseArgs } from 'node:util';
+import { spawnSync } from 'node:child_process';
+
+import { loadConfig } from './src/load-config.mjs';
+import { configTemplate } from './src/config-template.mjs';
+import { createTransport } from './src/transports/index.mjs';
+import { STATE_DIRNAME } from './src/state-file.mjs';
+import { DRY_RUN_LOG_FILENAME } from './src/dry-run-log.mjs';
+import { runSync } from './src/sync.mjs';
+import { askKey } from './src/prompt.mjs';
+import { color, shortenHome } from './src/utils.mjs';
+
+
+const DEFAULT_CONFIG = './_private/ftp-config.mjs';
+
+const HELP = `
+Uso: npx ftp-sync [init] [opzioni]
+
+  init                 crea il file di configurazione di esempio
+
+Opzioni:
+  --config <path>      file di configurazione (default: ${DEFAULT_CONFIG})
+  --dry-run            simulazione: mostra le operazioni senza eseguirle e ne scrive il
+                       dettaglio in ${DRY_RUN_LOG_FILENAME} (accanto al file di configurazione)
+  --no-dry-run         esecuzione reale anche con dryRun: true nel file di configurazione
+  --only <nomi>        sincronizza solo le dir indicate (nomi separati da virgola)
+  --full               ignora il file di stato e ricarica tutti i file
+  -y, --yes            nessuna conferma (necessario senza terminale interattivo)
+  -v, --verbose        elenca ogni file
+  -h, --help           mostra questo aiuto
+`;
+
+
+/**
+ * Crea il file di configurazione di esempio.
+ * @param {string} configPath - Percorso assoluto
+ */
+function createTemplate(configPath) {
+  fs.mkdirSync(path.dirname(configPath), { recursive: true });
+  fs.writeFileSync(configPath, configTemplate);
+  console.log(color.green(`Creato ${shortenHome(configPath)}: completalo con i dati del server e le dir da sincronizzare.`));
+  checkGitIgnored(configPath);
+}
+
+
+/**
+ * Avvisa se il file di configurazione (che contiene credenziali) non è escluso da git.
+ * @param {string} configPath - Percorso assoluto
+ */
+function checkGitIgnored(configPath) {
+  const res = spawnSync('git', ['check-ignore', '-q', configPath], { cwd: path.dirname(configPath) });
+  if (res.status === 1) {
+    console.warn(color.yellow(`ATTENZIONE: ${shortenHome(configPath)} contiene credenziali ma non è escluso da git: aggiungi la sua dir a .gitignore`));
+  }
+}
+
+
+async function main() {
+  let args;
+  try {
+    args = parseArgs({
+      allowPositionals: true,
+      allowNegative: true,
+      options: {
+        config: { type: 'string', default: DEFAULT_CONFIG },
+        'dry-run': { type: 'boolean' },
+        only: { type: 'string' },
+        full: { type: 'boolean', default: false },
+        yes: { type: 'boolean', short: 'y', default: false },
+        verbose: { type: 'boolean', short: 'v', default: false },
+        help: { type: 'boolean', short: 'h', default: false },
+      },
+    });
+  } catch (err) {
+    console.error(color.red(err.message));
+    console.log(HELP);
+    return 1;
+  }
+
+  const { values, positionals } = args;
+
+  if (values.help) {
+    console.log(HELP);
+    return 0;
+  }
+
+  const configPath = path.resolve(process.cwd(), values.config);
+  const interactive = Boolean(process.stdin.isTTY);
+
+  // init
+  if (positionals[0] === 'init') {
+    if (fs.existsSync(configPath)) {
+      console.error(color.red(`${shortenHome(configPath)} esiste già`));
+      return 1;
+    }
+    createTemplate(configPath);
+    return 0;
+  }
+  if (positionals.length) {
+    console.error(color.red(`Argomento non riconosciuto: ${positionals.join(' ')}`));
+    console.log(HELP);
+    return 1;
+  }
+
+  // config assente
+  if (!fs.existsSync(configPath)) {
+    console.error(color.red(`File di configurazione non trovato: ${shortenHome(configPath)}`));
+    if (!interactive) {
+      return 1;
+    }
+    if ((await askKey('Creare un file di configurazione di esempio?')) === 'yes') {
+      createTemplate(configPath);
+    }
+    return 1;
+  }
+
+  const { config, errors } = await loadConfig(configPath);
+  if (!config) {
+    console.error(color.red(`Errori in ${shortenHome(configPath)}:`));
+    errors.forEach(e => console.error(color.red(`  - ${e}`)));
+    return 1;
+  }
+
+  checkGitIgnored(configPath);
+
+  // l'opzione da riga di comando ha la precedenza su quella del file di configurazione
+  const dryRun = values['dry-run'] ?? config.dryRun;
+
+  if (!interactive && !values.yes && !dryRun) {
+    console.error(color.red('Terminale non interattivo: usa --yes per procedere senza conferme (o --dry-run per una simulazione)'));
+    return 1;
+  }
+
+  let transport;
+  try {
+    transport = await createTransport(config);
+  } catch (err) {
+    console.error(color.red(err.message));
+    return 1;
+  }
+
+  return runSync({
+    config,
+    transport,
+    stateDir: path.join(path.dirname(configPath), STATE_DIRNAME),
+    dryRunLogFile: path.join(path.dirname(configPath), DRY_RUN_LOG_FILENAME),
+    options: {
+      dryRun,
+      full: values.full,
+      verbose: values.verbose,
+      yes: values.yes,
+      only: values.only ? values.only.split(',').map(s => s.trim()).filter(Boolean) : null,
+    },
+    ask: askKey,
+  });
+}
+
+
+main()
+  .then(code => process.exit(code))
+  .catch(err => {
+    console.error(color.red(err.stack ?? err.message));
+    process.exit(1);
+  });

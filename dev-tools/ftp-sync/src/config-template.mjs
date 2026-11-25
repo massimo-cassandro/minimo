@@ -1,0 +1,40 @@
+/*
+  Template del file di configurazione, creato con `npx ftp-sync init` o quando il file non viene trovato.
+*/
+
+export const configTemplate = `// Configurazione di ftp-sync (https://github.com/massimo-cassandro/minimo/tree/main/dev-tools/ftp-sync)
+// ATTENZIONE: questo file contiene credenziali, la sua dir deve essere esclusa da git (.gitignore)
+
+/** @type {import('@massimo-cassandro/minimo/dev-tools/ftp-sync/src/typedefs.mjs').FtpSyncConfig} */
+export default {
+  protocol: 'ftps', // 'ftp' | 'ftps' | 'sftp'
+  host: 'ftp.example.com',
+  // port: 21, // default: 21 (ftp/ftps), 22 (sftp)
+  user: 'utente',
+  password: '', // oppure process.env.FTP_PASSWORD
+  // privateKey: '~/.ssh/id_ed25519', // solo sftp, in alternativa alla password
+  // passphrase: '', // solo sftp, passphrase della chiave privata
+  // secure: true, // solo ftps: true (FTPS esplicito, default) | 'implicit'
+  // secureOptions: { rejectUnauthorized: false }, // solo ftps: opzioni TLS (es. certificato non valido per l'host)
+
+  remoteRoot: '/public_html', // dir remota di base
+  // projectRoot: '~/Sites/progetto', // default: prima dir con package.json risalendo da questo file
+
+  alwaysLoad: ['manifest.json', /\\.html$/], // file caricati sempre, dopo tutti gli altri
+  ignore: [/\\.map$/], // nomi esatti di file/dir o RegExp sul percorso relativo (.DS_Store e Thumbs.db sono sempre ignorati)
+  // deleteRemote: true, // cancella i file remoti non presenti in locale
+  // createRemote: false, // crea le dir remote mancanti invece di fermarsi con errore
+  // timeout: 30000, // ms
+  dryRun: true, // simulazione: nessuna modifica sul remoto, dettaglio in ftp-sync-dry-run.log (togliere dopo le verifiche)
+
+  paths: [
+    {
+      name: 'build', // nome per log e messaggi (default: local)
+      local: 'public/build', // relativo a projectRoot
+      remote: 'build', // relativo a remoteRoot (default: uguale a local)
+      uniqueName: true, // ogni file ha un hash nel nome: si confrontano solo i nomi (default: false)
+      // alwaysLoad, ignore, deleteRemote, createRemote: ridefinibili per singola dir
+    },
+  ],
+};
+`;

@@ -54,3 +54,4 @@
 * 1.75 (24 nov 2026) - json-table miniNav
 * 1.76 (24 nov 2026) - Charts tooltips
 * 1.77 (24 nov 2026) - m-popover
+* 1.78 (25 nov 2026) - ftp-sync

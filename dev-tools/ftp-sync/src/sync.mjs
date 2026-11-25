@@ -1,0 +1,368 @@
+/*
+  Motore di sincronizzazione: verifiche preliminari, calcolo delle differenze, conferme, esecuzione e report.
+
+  Ordine delle operazioni, comune a tutte le dir confermate:
+  1. creazione delle dir remote mancanti
+  2. caricamento dei file nuovi o modificati
+  3. caricamento dei file `alwaysLoad` (fanno riferimento ai file caricati al punto 2)
+  4. cancellazione dei file remoti obsoleti e delle dir rimaste vuote (saltata per le dir con errori)
+  5. aggiornamento dei file di stato
+*/
+
+import process from 'node:process';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+
+import { scanLocal, hashAll } from './local-files.mjs';
+import { scanRemote, emptyRemoteScan } from './remote-files.mjs';
+import { computeDiff } from './diff.mjs';
+import { stateFilePath, readState, writeState } from './state-file.mjs';
+import { printReport } from './report.mjs';
+import { writeDryRunLog } from './dry-run-log.mjs';
+import { color, consoleLogger, shortenHome, suggest } from './utils.mjs';
+
+
+/**
+ * @typedef {Object} SyncOptions
+ * @property {boolean} [dryRun] - Mostra le operazioni senza eseguirle (default: false)
+ * @property {boolean} [full] - Ricarica tutti i file (default: false)
+ * @property {boolean} [verbose] - Elenca ogni file (default: false)
+ * @property {boolean} [yes] - Salta le conferme (default: false)
+ * @property {string[]|null} [only] - Nomi delle dir da sincronizzare (default: null, tutte)
+ */
+
+/**
+ * @typedef {Object} Job
+ * @property {import('./load-config.mjs').ResolvedPath} path
+ * @property {import('./local-files.mjs').LocalScan} local
+ * @property {string} remoteAbs
+ * @property {boolean} remoteMissing
+ * @property {import('./diff.mjs').Diff} diff
+ * @property {string|null} stateFile
+ * @property {Object<string, {hash: string, size: number}>} nextState
+ * @property {'pending'|'skipped'|'done'} status
+ * @property {{uploaded: number, removed: number}} stats
+ * @property {Array<{rel: string, message: string}>} errors
+ */
+
+
+/**
+ * Numero di operazioni previste per una dir.
+ * @param {import('./diff.mjs').Diff} diff
+ * @returns {number}
+ */
+const opsCount = diff => diff.upload.length + diff.uploadLast.length + diff.remove.length + diff.removeDirs.length;
+
+
+/**
+ * Esegue la sincronizzazione.
+ *
+ * @param {Object} params
+ * @param {import('./load-config.mjs').FtpSyncResolvedConfig} params.config - Configurazione risolta
+ * @param {import('./transports/index.mjs').Transport} params.transport - Trasporto (non ancora connesso)
+ * @param {string} params.stateDir - Dir dei file di stato
+ * @param {string} params.dryRunLogFile - File di log della simulazione
+ * @param {SyncOptions} params.options - Opzioni da riga di comando (default: {})
+ * @param {(question: string) => Promise<'yes'|'no'|'abort'>} params.ask - Funzione di conferma
+ * @param {typeof consoleLogger} params.logger - Output (default: console)
+ * @returns {Promise<number>} Codice di uscita
+ *
+ * @example
+ * // Tutti i parametri (valori di default dove previsti):
+ * await runSync({
+ *   config: resolvedConfig, // configurazione risolta, OBBL
+ *   transport: await createTransport(resolvedConfig), // trasporto, OBBL
+ *   stateDir: '/path/to/_private/.ftp-sync-state', // dir dei file di stato, OBBL
+ *   dryRunLogFile: '/path/to/_private/ftp-sync-dry-run.log', // log della simulazione, OBBL
+ *   options: {}, // opzioni da riga di comando, FAC
+ *   ask: askKey, // funzione di conferma, OBBL salvo options.yes o options.dryRun
+ *   logger: consoleLogger, // output, FAC
+ * });
+ */
+export async function runSync({ config, transport, stateDir, dryRunLogFile, options = {}, ask, logger = consoleLogger }) {
+  const { dryRun = false, full = false, verbose = false, yes = false, only = null } = options;
+
+  // selezione delle dir
+  let selected = config.paths;
+  if (only) {
+    const names = config.paths.map(p => p.name);
+    const unknown = only.filter(n => !names.includes(n));
+    if (unknown.length) {
+      unknown.forEach(n => {
+        const hint = suggest(n, names);
+        logger.error(`--only: dir '${n}' non presente in paths${hint ? ` (forse '${hint}'?)` : ''}`);
+      });
+      logger.error(`Dir disponibili: ${names.join(', ')}`);
+      return 1;
+    }
+    selected = config.paths.filter(p => only.includes(p.name));
+  }
+
+  logger.info(color.bold(`\nftp-sync${dryRun ? color.yellow(' (simulazione: nessuna modifica sul remoto)') : ''}`));
+  logger.info(`${color.dim('remoto: ')} ${config.protocol}://${config.user}@${config.host}:${config.port}`);
+  logger.info(`${color.dim('progetto:')} ${shortenHome(config.projectRoot)}\n`);
+
+  // 1. verifiche locali
+  const errors = [];
+  const jobs = /** @type {Job[]} */ ([]);
+
+  for (const p of selected) {
+    if (!fs.existsSync(p.localAbs) || !fs.statSync(p.localAbs).isDirectory()) {
+      errors.push(`${p.name}: dir locale non trovata (${shortenHome(p.localAbs)})`);
+      continue;
+    }
+    const local = await scanLocal(p.localAbs, p.ignore);
+    if (!local.files.size && p.deleteRemote) {
+      errors.push(`${p.name}: la dir locale non contiene file (build non eseguita?): il sync cancellerebbe tutto il contenuto remoto`);
+      continue;
+    }
+    jobs.push({
+      path: p, local, remoteAbs: '', remoteMissing: false, diff: null, stateFile: null, nextState: {},
+      status: 'pending', stats: { uploaded: 0, removed: 0 }, errors: [],
+    });
+  }
+
+  if (errors.length) {
+    errors.forEach(e => logger.error(e));
+    return 1;
+  }
+
+  // 2. connessione e verifiche remote
+  try {
+    await transport.connect();
+  } catch (err) {
+    logger.error(`Connessione a ${config.host} non riuscita: ${err.message}`);
+    return 1;
+  }
+
+  let interrupted = false;
+  const saveStates = () => {
+    if (dryRun) {
+      return;
+    }
+    for (const job of jobs) {
+      if (job.stateFile && job.status !== 'skipped') {
+        writeState(job.stateFile, { host: config.host, remote: job.remoteAbs }, job.nextState);
+      }
+    }
+  };
+  const onSigint = () => {
+    if (interrupted) {
+      process.exit(130);
+    }
+    interrupted = true;
+    logger.progress(null);
+    logger.warn('\nInterruzione richiesta: salvataggio dei file di stato e chiusura della connessione...');
+  };
+
+  try {
+    const home = (await transport.home()).replace(/\/+$/, '') || '/';
+
+    for (const job of jobs) {
+      const joined = job.path.remoteJoined;
+      job.remoteAbs = joined.startsWith('/') ? joined : path.posix.join(home, joined);
+
+      if (job.remoteAbs === '/') {
+        errors.push(`${job.path.name}: la dir remota risultante è la root ('/'), non ammessa`);
+      } else if (!(await transport.isDir(job.remoteAbs))) {
+        if (job.path.createRemote) {
+          job.remoteMissing = true;
+        } else {
+          errors.push(`${job.path.name}: dir remota non trovata (${job.remoteAbs}); usa createRemote: true per crearla`);
+        }
+      }
+    }
+
+    if (errors.length) {
+      errors.forEach(e => logger.error(e));
+      return 1;
+    }
+
+    // 3. differenze e riepilogo
+    for (const job of jobs) {
+      const p = job.path;
+      const remote = job.remoteMissing ? emptyRemoteScan() : await scanRemote(transport, job.remoteAbs, p.ignore);
+
+      let state = null;
+      if (!p.uniqueName) {
+        await hashAll(job.local.files);
+        job.stateFile = stateFilePath(stateDir, config.host, job.remoteAbs);
+        state = full ? null : readState(job.stateFile);
+      }
+
+      job.diff = computeDiff({
+        local: job.local,
+        remote,
+        state,
+        uniqueName: p.uniqueName,
+        alwaysLoad: p.alwaysLoad,
+        deleteRemote: p.deleteRemote,
+        full,
+      });
+
+      // i file invariati entrano subito nel nuovo stato, quelli caricati solo a caricamento riuscito
+      if (!p.uniqueName) {
+        for (const rel of job.diff.unchanged) {
+          const { hash, size } = job.local.files.get(rel);
+          job.nextState[rel] = { hash, size };
+        }
+      }
+
+      printSummary(job, { verbose: verbose || dryRun, logger });
+    }
+
+    if (dryRun) {
+      printReport(jobs, { dryRun, logger });
+      writeDryRunLog(dryRunLogFile, config, jobs, { full });
+      logger.info(`Dettaglio delle operazioni in ${shortenHome(dryRunLogFile)}\n`);
+      return 0;
+    }
+
+    // 4. conferme
+    for (const job of jobs) {
+      if (!opsCount(job.diff) && !job.remoteMissing) {
+        job.status = 'done';
+        continue;
+      }
+      if (yes) {
+        continue;
+      }
+      const answer = await ask(`Sincronizzare ${color.bold(job.path.name)}?`);
+      if (answer === 'abort') {
+        logger.warn('Operazione annullata, nessuna modifica effettuata.');
+        return 0;
+      }
+      if (answer === 'no') {
+        job.status = 'skipped';
+      }
+    }
+
+    // 5. esecuzione
+    const active = jobs.filter(j => j.status === 'pending');
+    const total = active.reduce((sum, j) => sum + opsCount(j.diff), 0);
+    let count = 0;
+
+    process.on('SIGINT', onSigint);
+
+    const step = async (job, label, rel, fn) => {
+      count++;
+      if (verbose) {
+        logger.info(`  [${count}/${total}] ${label} ${job.path.name}/${rel}`);
+      } else {
+        logger.progress(`[${count}/${total}] ${label} ${job.path.name}/${rel}`);
+      }
+      try {
+        await fn();
+        return true;
+      } catch (err) {
+        job.errors.push({ rel, message: err.message });
+        return false;
+      }
+    };
+
+    // dir remote mancanti
+    for (const job of active) {
+      try {
+        if (job.remoteMissing) {
+          await transport.ensureDir(job.remoteAbs);
+        }
+        for (const dir of job.diff.createDirs) {
+          if (interrupted) {
+            break;
+          }
+          await transport.ensureDir(`${job.remoteAbs}/${dir}`);
+        }
+      } catch (err) {
+        job.errors.push({ rel: '(creazione dir)', message: err.message });
+      }
+    }
+
+    // caricamenti: prima i file nuovi o modificati di tutte le dir, poi gli alwaysLoad
+    for (const listName of ['upload', 'uploadLast']) {
+      for (const job of active) {
+        for (const rel of job.diff[listName]) {
+          if (interrupted) {
+            break;
+          }
+          const file = job.local.files.get(rel);
+          const ok = await step(job, color.green('+'), rel, () => transport.upload(file.abs, `${job.remoteAbs}/${rel}`));
+          if (ok) {
+            job.stats.uploaded++;
+            if (job.stateFile) {
+              job.nextState[rel] = { hash: file.hash, size: file.size };
+            }
+          }
+        }
+      }
+    }
+
+    // cancellazioni, solo per le dir senza errori
+    for (const job of active) {
+      if (job.errors.length || interrupted) {
+        continue;
+      }
+      for (const rel of job.diff.remove) {
+        if (interrupted) {
+          break;
+        }
+        if (await step(job, color.red('-'), rel, () => transport.remove(`${job.remoteAbs}/${rel}`))) {
+          job.stats.removed++;
+        }
+      }
+      for (const dir of job.diff.removeDirs) {
+        if (interrupted) {
+          break;
+        }
+        await step(job, color.red('-'), `${dir}/`, () => transport.removeEmptyDir(`${job.remoteAbs}/${dir}`));
+      }
+    }
+
+    logger.progress(null);
+    for (const job of active) {
+      job.status = 'done';
+    }
+    saveStates();
+
+    if (interrupted) {
+      logger.warn('Sincronizzazione interrotta.');
+      return 130;
+    }
+
+    printReport(jobs, { dryRun, logger });
+    return jobs.some(j => j.errors.length) ? 1 : 0;
+
+  } finally {
+    process.off('SIGINT', onSigint);
+    await transport.close().catch(() => {});
+  }
+}
+
+
+/**
+ * Riepilogo delle operazioni previste per una dir.
+ * @param {Job} job
+ * @param {{verbose: boolean, logger: typeof consoleLogger}} opts
+ */
+function printSummary(job, { verbose, logger }) {
+  const { diff, path: p } = job;
+
+  logger.info(`${color.bold(color.cyan(p.name))} ${color.dim(`${p.local} → ${job.remoteAbs}${job.remoteMissing ? ' (da creare)' : ''}${p.uniqueName ? ' · uniqueName' : ''}`)}`);
+
+  const parts = [
+    `${diff.upload.length} da caricare`,
+    diff.uploadLast.length ? `${diff.uploadLast.length} alwaysLoad` : null,
+    `${diff.remove.length} da cancellare`,
+    `${diff.unchanged.length} invariati`,
+    job.local.ignored ? `${job.local.ignored} ignorati` : null,
+  ].filter(Boolean);
+  logger.info(`  ${parts.join(', ')}`);
+
+  if (verbose) {
+    diff.createDirs.forEach(rel => logger.info(`    ${color.green('+')} ${rel}/`));
+    diff.upload.forEach(rel => logger.info(`    ${color.green('+')} ${rel}`));
+    diff.uploadLast.forEach(rel => logger.info(`    ${color.green('+')} ${rel} ${color.dim('(alwaysLoad)')}`));
+    diff.remove.forEach(rel => logger.info(`    ${color.red('-')} ${rel}`));
+    diff.removeDirs.forEach(rel => logger.info(`    ${color.red('-')} ${rel}/`));
+  }
+  logger.info('');
+}

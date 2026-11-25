@@ -75,6 +75,7 @@ minimo/
 │   └── tokens/                     # token compilati (JSONC, W3C DTCG format) — generati da build-tokens
 ├── dev-tools/
 │   ├── starter-kit/                # configurazione webpack starter + script d'installazione
+│   ├── ftp-sync/                   # CLI `ftp-sync`: sync di dir locali con server FTP/FTPS/SFTP (basic-ftp / ssh2-sftp-client, peer dep opzionali)
 │   └── design-tokens-builder/      # script Node.js per build token (Style Dictionary v5)
 │       ├── build-tokens.mjs            # → CLI: buildTokens
 │       └── check-unresolved-custom-props.mjs  # → CLI: checkUnresolvedProps
@@ -195,6 +196,7 @@ Esempi attuali/previsti:
 - `@svgdotjs/svg.js` — richiesto da `charts/` (già in `peerDependencies`/`peerDependenciesMeta` come opzionale)
 - `blurhash` — richiesto da `unsplash-page` (già in `peerDependencies`/`peerDependenciesMeta` come opzionale)
 - `vanilla-cookieconsent` — richiesto da `src/components/vanilla-cookie-consent/` (già in `peerDependencies`/`peerDependenciesMeta` come opzionale)
+- `basic-ftp` / `ssh2-sftp-client` — richiesti da `dev-tools/ftp-sync/` per ftp/ftps e sftp (già in `peerDependencies`/`peerDependenciesMeta` come opzionali)
 - `@tarekraafat/autocomplete.js` — richiesto da `src/components/autocomplete/` (TODO: aggiungere a `peerDependenciesMeta`)
 
 Ogni nuovo componente che introduce una dipendenza esterna deve seguire questa stessa logica: aggiungere la libreria a `peerDependencies` con `"optional": true` in `peerDependenciesMeta`, e documentare l'installazione richiesta.
@@ -208,6 +210,7 @@ Ogni nuovo componente che introduce una dipendenza esterna deve seguire questa s
 ```bash
 npx buildTokens --config ./design-tokens/tokens-config.mjs
 npx checkUnresolvedProps --config ./design-tokens/tokens-config.mjs
+npx ftp-sync [--config ./_private/ftp-config.mjs] [--dry-run]
 ```
 
 ---
