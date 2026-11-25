@@ -89,8 +89,8 @@
     position-area: bottom span-left;
   }
   &[data-ppo-placement='left'] {
-    margin-inline-end: var(--ppo-offset);
     margin-block: var(--ppo-viewport-margin);
+    margin-inline-end: var(--ppo-offset);
     position-area: left;
   }
   &[data-ppo-placement='left-start'] {
@@ -102,8 +102,8 @@
     position-area: left span-top;
   }
   &[data-ppo-placement='right'] {
-    margin-inline-start: var(--ppo-offset);
     margin-block: var(--ppo-viewport-margin);
+    margin-inline-start: var(--ppo-offset);
     position-area: right;
   }
   &[data-ppo-placement='right-start'] {
