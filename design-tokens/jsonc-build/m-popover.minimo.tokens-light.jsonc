@@ -10,6 +10,10 @@
       "$type": "dimension",
       "$value": "8px"
     },
+    "viewport-margin": {
+      "$type": "dimension",
+      "$value": "8px"
+    },
     "max-width": {
       "$type": "dimension",
       "$value": "20rem"

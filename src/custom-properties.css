@@ -399,6 +399,7 @@
   --ppo-spinner-size: 1.5rem;
   --ppo-spinner-stroke-width: 2px;
   --ppo-transition-duration: .15s;
+  --ppo-viewport-margin: 8px;
 
   --radius-xxs: var(--size-xxs);
   --radius-xs: var(--size-xs);

@@ -8,8 +8,9 @@
 * - `position-try-fallbacks` (impostato inline dal JS) indica le alternative quando manca spazio: con `flip`
 *   anche i margini vengono ribaltati; le posizioni esplicite usano le regole `@position-try --ppo-*` qui sotto
 *
-* Senza supporto dell'anchor positioning il JS posiziona il popover con top/left (vedi `src/positioning.js`),
-* leggendo la distanza dal margine impostato qui.
+* Senza supporto dell'anchor positioning (e con i trigger SVG) il JS posiziona il popover con top/left (vedi
+* `src/positioning.js`), leggendo la distanza dal margine impostato qui e la distanza dai bordi della finestra da
+* `--ppo-viewport-margin`.
 *
 * Aspetto: interamente da custom properties `--ppo-*` (vedi `m-popover.minimo.tokens.mjs` e
 * `m-popover.minimo.tokens-dark.mjs`, la variante scura segue `prefers-color-scheme`). Le custom properties si possono
@@ -54,9 +55,16 @@
     display: none;
   }
 
-  /* posizioni: `position-area` + margine sul lato rivolto verso il trigger */
+  /*
+    posizioni: `position-area` + margine sul lato rivolto verso il trigger (`--ppo-offset`).
+    Le posizioni centrate hanno anche un margine sui lati perpendicolari (`--ppo-viewport-margin`): quando il popover
+    viene spostato per restare nella finestra, rimane a quella distanza dal bordo. Margini simmetrici, quindi la
+    centratura sul trigger non cambia. Non si applica alle varianti -start/-end, dove sposterebbe l'allineamento
+    con il bordo del trigger.
+  */
   &[data-ppo-placement='top'] {
     margin-block-end: var(--ppo-offset);
+    margin-inline: var(--ppo-viewport-margin);
     position-area: top;
   }
   &[data-ppo-placement='top-start'] {
@@ -69,6 +77,7 @@
   }
   &[data-ppo-placement='bottom'] {
     margin-block-start: var(--ppo-offset);
+    margin-inline: var(--ppo-viewport-margin);
     position-area: bottom;
   }
   &[data-ppo-placement='bottom-start'] {
@@ -81,6 +90,7 @@
   }
   &[data-ppo-placement='left'] {
     margin-inline-end: var(--ppo-offset);
+    margin-block: var(--ppo-viewport-margin);
     position-area: left;
   }
   &[data-ppo-placement='left-start'] {
@@ -93,6 +103,7 @@
   }
   &[data-ppo-placement='right'] {
     margin-inline-start: var(--ppo-offset);
+    margin-block: var(--ppo-viewport-margin);
     position-area: right;
   }
   &[data-ppo-placement='right-start'] {
@@ -113,7 +124,7 @@
 
 /* alternative esplicite (`fallbacks: ['left', ...]`): ogni regola reimposta anche i margini */
 @position-try --ppo-top {
-  margin: 0 0 var(--ppo-offset);
+  margin: 0 var(--ppo-viewport-margin) var(--ppo-offset);
   position-area: top;
 }
 @position-try --ppo-top-start {
@@ -125,7 +136,7 @@
   position-area: top span-left;
 }
 @position-try --ppo-bottom {
-  margin: var(--ppo-offset) 0 0;
+  margin: var(--ppo-offset) var(--ppo-viewport-margin) 0;
   position-area: bottom;
 }
 @position-try --ppo-bottom-start {
@@ -137,7 +148,7 @@
   position-area: bottom span-left;
 }
 @position-try --ppo-left {
-  margin: 0 var(--ppo-offset) 0 0;
+  margin: var(--ppo-viewport-margin) var(--ppo-offset) var(--ppo-viewport-margin) 0;
   position-area: left;
 }
 @position-try --ppo-left-start {
@@ -149,7 +160,7 @@
   position-area: left span-top;
 }
 @position-try --ppo-right {
-  margin: 0 0 0 var(--ppo-offset);
+  margin: var(--ppo-viewport-margin) 0 var(--ppo-viewport-margin) var(--ppo-offset);
   position-area: right;
 }
 @position-try --ppo-right-start {

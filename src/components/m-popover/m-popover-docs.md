@@ -191,6 +191,8 @@ Senza alcun contenuto valido il popover non viene aperto e viene emesso un error
 - `'none'`: nessuna alternativa;
 - array di posizioni: provate nell'ordine indicato (es. `['left', 'bottom']`).
 
+Quando il popover non ci sta, il browser lo sposta per tenerlo dentro la finestra, a una distanza dai bordi pari a `--ppo-viewport-margin`. Con il CSS anchor positioning questa distanza vale per le posizioni centrate (`top`, `right`, `bottom`, `left`) ed è ottenuta con un margine sui lati perpendicolari alla posizione: nelle varianti `-start` / `-end` sposterebbe l'allineamento con il bordo del trigger, quindi non viene applicata. Con il posizionamento JS vale per tutte le posizioni.
+
 Con il CSS anchor positioning il popover segue il trigger anche con lo scroll e viene nascosto quando il trigger esce dall'area visibile del suo contenitore (`position-visibility: anchors-visible`). Vedi [Supporto browser](#supporto) per il posizionamento senza anchor positioning.
 
 [↑ indice](#indice)
@@ -253,6 +255,7 @@ L'aspetto è definito interamente da custom properties `--ppo-*` (file token `m-
 | `--ppo-padding-inline` | `10px` |
 | `--ppo-max-width` | `20rem` |
 | `--ppo-offset` | `8px` (distanza dal trigger) |
+| `--ppo-viewport-margin` | `8px` (distanza minima dai bordi della finestra, vedi [Posizione e fallback](#posizione)) |
 | `--ppo-transition-duration` | `.15s` (dissolvenza; nessuna animazione con `prefers-reduced-motion`) |
 | `--ppo-error-color` | `#ff8a80` / `var(--status-danger-color)` |
 | `--ppo-spinner-size` | `1.5rem` |
@@ -336,7 +339,7 @@ Il JSX viene montato solo mentre il popover è aperto. Con un contenuto che camb
 ## <a id="supporto"></a>Supporto browser
 
 - **Popover API**: tutti i browser principali dal 2024. È l'unico requisito obbligatorio.
-- **CSS anchor positioning**: Chrome/Edge 129+ (`position-area`), Safari 26+, Firefox: da verificare per la versione in uso. Senza supporto (`anchor-name` o `position-area` non supportati) il componente usa un posizionamento JS minimo: coordinate calcolate dal rettangolo del trigger, prova delle alternative indicate in `fallbacks` (con `'flip'`: il lato opposto) quando il popover esce dalla finestra, ricalcolo su scroll e resize mentre il popover è aperto; senza `position-visibility`. Nessun polyfill.
+- **CSS anchor positioning**: Chrome/Edge 129+ (`position-area`), Safari 26+, Firefox: da verificare per la versione in uso. Senza supporto (`anchor-name` o `position-area` non supportati) il componente usa un posizionamento JS minimo: coordinate calcolate dal rettangolo del trigger, prova delle alternative indicate in `fallbacks` (con `'flip'`: il lato opposto) quando il popover esce dalla finestra, distanza minima dai bordi pari a `--ppo-viewport-margin`, ricalcolo su scroll e resize mentre il popover è aperto; senza `position-visibility`. Nessun polyfill.
 - **`popover="hint"`** (tooltip che non chiudono i popup aperti): usato dove supportato; altrimenti i tooltip usano `popover="manual"`, con chiusura con Esc e clic esterno gestita dal componente.
 - **`showPopover({ source })`**: usato dove supportato (collega il popover al trigger), ignorato altrove.
 

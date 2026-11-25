@@ -20,8 +20,8 @@
 export const supportsAnchor = typeof CSS !== 'undefined'
   && CSS.supports('anchor-name: --a') && CSS.supports('position-area: top');
 
-/** Margine minimo dai bordi della finestra nel posizionamento JS, in px */
-const VIEWPORT_MARGIN = 4;
+/** Distanza minima dai bordi della finestra nel posizionamento JS, in px, se `--ppo-viewport-margin` non è definito */
+const DEFAULT_VIEWPORT_MARGIN = 4;
 
 /** Lato opposto */
 const OPPOSITE = /** @type {Record<string, string>} */ ({ top: 'bottom', bottom: 'top', left: 'right', right: 'left' });
@@ -93,16 +93,31 @@ function coords(anchor, w, h, placement, offset) {
 
 
 /**
- * Indica se il rettangolo è interamente contenuto nella finestra.
+ * Indica se il rettangolo è interamente contenuto nella finestra, alla distanza `margin` dai bordi.
  * @param {{ top: number, left: number }} pos
  * @param {number} w
  * @param {number} h
+ * @param {number} margin - Distanza minima dai bordi della finestra, in px
  * @returns {boolean}
  */
-function fits(pos, w, h) {
-  return pos.top >= VIEWPORT_MARGIN && pos.left >= VIEWPORT_MARGIN
-    && pos.top + h <= window.innerHeight - VIEWPORT_MARGIN
-    && pos.left + w <= window.innerWidth - VIEWPORT_MARGIN;
+function fits(pos, w, h, margin) {
+  return pos.top >= margin && pos.left >= margin
+    && pos.top + h <= window.innerHeight - margin
+    && pos.left + w <= window.innerWidth - margin;
+}
+
+
+/**
+ * Valore in px di `--ppo-viewport-margin` per l'elemento popover (qualsiasi unità di lunghezza), risolto tramite
+ * una proprietà di lunghezza impostata e tolta subito dopo.
+ * @param {HTMLElement} popoverEl
+ * @returns {number}
+ */
+function viewportMargin(popoverEl) {
+  popoverEl.style.setProperty('outline-offset', `var(--ppo-viewport-margin, ${DEFAULT_VIEWPORT_MARGIN}px)`);
+  const value = parseFloat(getComputedStyle(popoverEl).outlineOffset);
+  popoverEl.style.removeProperty('outline-offset');
+  return Number.isFinite(value) ? value : DEFAULT_VIEWPORT_MARGIN;
 }
 
 
@@ -114,9 +129,10 @@ function fits(pos, w, h) {
  * @param {HTMLElement} trigger - Trigger
  * @param {PopoverParams} params - Parametri risolti
  * @param {number} offset - Distanza dal trigger, in px
+ * @param {number} margin - Distanza minima dai bordi della finestra, in px
  * @returns {void}
  */
-function positionWithJs(popoverEl, trigger, params, offset) {
+function positionWithJs(popoverEl, trigger, params, offset, margin) {
 
   const anchor = trigger.getBoundingClientRect();
   const { width: w, height: h } = popoverEl.getBoundingClientRect();
@@ -133,17 +149,17 @@ function positionWithJs(popoverEl, trigger, params, offset) {
   let pos = coords(anchor, w, h, candidates[0], offset);
   for (const placement of candidates) {
     const p = coords(anchor, w, h, placement, offset);
-    if (fits(p, w, h)) {
+    if (fits(p, w, h, margin)) {
       pos = p;
       break;
     }
   }
 
   // entro i bordi della finestra
-  const maxLeft = window.innerWidth - w - VIEWPORT_MARGIN;
-  const maxTop = window.innerHeight - h - VIEWPORT_MARGIN;
-  popoverEl.style.left = `${Math.max(VIEWPORT_MARGIN, Math.min(pos.left, maxLeft))}px`;
-  popoverEl.style.top = `${Math.max(VIEWPORT_MARGIN, Math.min(pos.top, maxTop))}px`;
+  const maxLeft = window.innerWidth - w - margin;
+  const maxTop = window.innerHeight - h - margin;
+  popoverEl.style.left = `${Math.max(margin, Math.min(pos.left, maxLeft))}px`;
+  popoverEl.style.top = `${Math.max(margin, Math.min(pos.top, maxTop))}px`;
 }
 
 
@@ -164,16 +180,17 @@ export function startJsPositioning(popoverEl, trigger, params) {
   popoverEl.style.removeProperty('margin');
   const side = params.placement.split('-')[0];
   const offset = parseFloat(getComputedStyle(popoverEl).getPropertyValue(`margin-${OPPOSITE[side]}`)) || 0;
+  const margin = viewportMargin(popoverEl);
   popoverEl.style.margin = '0';
 
   let frame = 0;
   const update = () => {
     cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => positionWithJs(popoverEl, trigger, params, offset));
+    frame = requestAnimationFrame(() => positionWithJs(popoverEl, trigger, params, offset, margin));
   };
 
   // la posizione viene calcolata subito e ricalcolata dopo il primo frame (es. contenuto caricato nel frattempo)
-  positionWithJs(popoverEl, trigger, params, offset);
+  positionWithJs(popoverEl, trigger, params, offset, margin);
   update();
 
   window.addEventListener('scroll', update, { capture: true, passive: true });

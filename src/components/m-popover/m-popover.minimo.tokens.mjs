@@ -10,6 +10,11 @@ export default {
       $type: 'dimension',
       $value: '8px'
     },
+    // distanza minima dai bordi della finestra
+    'viewport-margin': {
+      $type: 'dimension',
+      $value: '8px'
+    },
     'max-width': {
       $type: 'dimension',
       $value: '20rem'
