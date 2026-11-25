@@ -225,7 +225,7 @@ Eventi emessi **sul trigger**, con bubbling (si possono quindi ascoltare su un c
 | `ppo:show` | `onShow` | Prima dell'apertura. Annullabile con `event.preventDefault()` o restituendo `false` dalla callback |
 | `ppo:shown` | `onShown` | Dopo l'apertura (con un contenuto asincrono, mentre il caricamento è in corso) |
 | `ppo:hide` | `onHide` | Prima della chiusura, anche per le chiusure native (clic esterno, Esc, apertura di un altro popup) |
-| `ppo:hidden` | `onHidden` | Dopo la chiusura |
+| `ppo:hidden` | `onHidden` | Dopo la chiusura (all'inizio della dissolvenza di chiusura, mentre il popover è ancora visibile) |
 
 Le callback ricevono `(instance, trigger)`.
 
@@ -310,8 +310,8 @@ export function useMinimoPopover(options) {
     const instance = mPopover(ref.current, {
       ...options,
       content: placeholder,
-      onShown: inst => setTarget(inst.contentEl.firstElementChild),
-      onHidden: () => setTarget(null),
+      // il contenuto resta montato dopo la chiusura (vedi sotto)
+      onShown: () => setTarget(placeholder),
     });
     return () => instance?.destroy();
     // le opzioni vengono lette solo al montaggio
@@ -332,7 +332,7 @@ export function Tooltip({ content, children, ...options }) {
 }
 ```
 
-Il JSX viene montato solo mentre il popover è aperto. Con un contenuto che cambia molto le dimensioni dopo l'apertura, il CSS anchor positioning aggiorna da solo la posizione.
+Il JSX viene montato alla prima apertura e resta montato fino allo smontaggio del componente. Non va smontato in `onHidden`: `ppo:hidden` viene emesso all'inizio della dissolvenza di chiusura (`--ppo-transition-duration`), e il popover, ancora visibile, resterebbe vuoto per un attimo. Con un contenuto che cambia molto le dimensioni dopo l'apertura, il CSS anchor positioning aggiorna da solo la posizione.
 
 [↑ indice](#indice)
 
