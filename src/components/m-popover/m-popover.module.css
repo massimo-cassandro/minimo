@@ -31,9 +31,15 @@
   position-visibility: anchors-visible;
   overflow: visible;
   font-size: var(--ppo-font-size);
+  /* il popover sta nel DOM accanto al trigger: gli stili di testo ereditati dal contesto vengono reimpostati
+     (es. grassetto e centratura di un `<th>`, corsivo, `white-space: nowrap` di un badge) */
+  font-style: normal;
+  font-weight: 400;
   line-height: var(--ppo-line-height);
   color: var(--ppo-color);
+  text-align: start;
   overflow-wrap: break-word;
+  white-space: normal;
   background-color: var(--ppo-background-color);
   border: var(--ppo-border-width) solid var(--ppo-border-color);
   border-radius: var(--ppo-radius);

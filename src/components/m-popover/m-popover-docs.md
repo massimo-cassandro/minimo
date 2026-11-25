@@ -279,7 +279,7 @@ Le custom properties si possono ridefinire:
 - per gruppo o per istanza, con `extraClass` (che consente anche personalizzazioni più profonde con regole CSS proprie), oppure con `offset` e `maxWidth`;
 - per le parti interne, con `classes.content`, `classes.loading`, `classes.error`.
 
-L'elemento popover viene inserito nel DOM subito dopo il trigger attivo, quindi eredita font e `color-scheme` dal contesto del trigger.
+L'elemento popover viene inserito nel DOM subito dopo il trigger attivo (dentro la cella, se il trigger è un `<td>` o un `<th>`), quindi eredita `font-family` e `color-scheme` dal contesto del trigger. Gli altri stili di testo che potrebbe ereditare (`font-style`, `font-weight`, `text-align`, `white-space`) vengono reimpostati; si possono cambiare con `extraClass`.
 
 [↑ indice](#indice)
 
@@ -287,7 +287,7 @@ L'elemento popover viene inserito nel DOM subito dopo il trigger attivo, quindi 
 
 - **tooltip**: il popover ha `role="tooltip"` e, mentre è aperto, il trigger ha `aria-describedby` con il suo id; si apre anche con il focus da tastiera (senza ritardo) e si chiude con Esc o alla perdita del focus. Non va usato per contenuto interattivo;
 - **popup**: il trigger ha `aria-expanded` (impostato a `false` già all'inizializzazione con `mPopover(el)`; con la modalità delegata dalla prima apertura) e, mentre è aperto, `aria-controls`; `haspopup` imposta `aria-haspopup`. Con `focusContent` il focus va nel popup all'apertura; chiudendo con il focus nel popup (es. con Esc) il focus torna al trigger;
-- il popover viene inserito subito dopo il trigger nel DOM: l'ordine di lettura e di tabulazione resta coerente (con Tab dal trigger si entra nel popup aperto);
+- il popover viene inserito subito dopo il trigger nel DOM (con una cella di tabella come trigger, come ultimo figlio della cella): l'ordine di lettura e di tabulazione resta coerente (con Tab dal trigger si entra nel popup aperto);
 - un trigger `<a>` con `trigger: 'click'` non segue il link (`preventDefault()`): per i popup sono preferibili i `<button type="button">`.
 
 [↑ indice](#indice)
@@ -355,7 +355,7 @@ Il JSX viene montato alla prima apertura e resta montato fino allo smontaggio de
 ## <a id="limiti"></a>Limiti noti
 
 - Un'istanza ha un solo popover aperto alla volta; i trigger che si trovano dentro il popover della stessa istanza vengono ignorati (per popover annidati usare istanze diverse, es. `mPopover.delegate()` sul contenuto del popup).
-- L'elemento popover viene spostato accanto al trigger attivo: regole CSS del progetto basate sulla posizione tra fratelli (`:last-child`, `+`, `~`) possono esserne influenzate.
+- L'elemento popover viene spostato accanto al trigger attivo (dentro la cella, per i `<td>` / `<th>`) e ci resta anche dopo la chiusura: regole CSS del progetto basate sulla posizione tra fratelli (`:last-child`, `+`, `~`) possono esserne influenzate.
 - Trigger SVG (`<path>`, `<rect>`, …): non funzionano come ancore del CSS anchor positioning e non sono accettati da `showPopover({ source })`, quindi vengono sempre posizionati con il posizionamento JS (vedi [Supporto browser](#supporto)), senza `position-visibility`. Non ricevono il focus da tastiera se non hanno `tabindex`.
 - Nessuna freccia (da valutare in futuro, eventualmente con le forme CSS native).
 

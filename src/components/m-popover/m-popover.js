@@ -649,8 +649,14 @@ class PopoverInstance {
       return false;
     }
 
-    // subito dopo il trigger, per l'ordine di lettura e di tabulazione (il top layer evita problemi di overflow/z-index)
-    if (popoverEl.previousElementSibling !== trigger) {
+    // subito dopo il trigger, per l'ordine di lettura e di tabulazione (il top layer evita problemi di overflow/z-index);
+    // con una cella di tabella come trigger, come suo ultimo figlio: un elemento dopo la cella finirebbe dentro il
+    // `<tr>` (contenuto non valido, colpito dalle regole per le celle, es. `.table > * > * > *` di Bootstrap)
+    if (trigger instanceof HTMLTableCellElement) {
+      if (popoverEl.parentElement !== trigger) {
+        trigger.append(popoverEl);
+      }
+    } else if (popoverEl.previousElementSibling !== trigger) {
       trigger.after(popoverEl);
     }
 
