@@ -50,7 +50,7 @@ minimo/
 │   │   ├── modal-alert/            # dialog modale (usa HTMLDialogElement)
 │   │   ├── modal-popup/            # popup — nuova versione in produzione
 │   │   ├── overlay/
-│   │   ├── m-popover/              # mPopover: tooltip e popup (Popover API + CSS anchor positioning), token --ppo-*; docs in m-popover-docs.md, export `@massimo-cassandro/minimo/m-popover` (24/11/2026, verificato nel browser)
+│   │   ├── m-popover/              # mPopover: tooltip e popup (Popover API + CSS anchor positioning), token --ppo-*; docs in m-popover-docs.md, export `@massimo-cassandro/minimo/m-popover` (24/11/2026, verificato nel browser; 1.77.1 del 25/11/2026: trigger SVG con posizionamento JS)
 │   │   ├── sf-macro/               # integrazione form Symfony
 │   │   ├── snackbar/               # usa Popover API
 │   │   ├── spinner/                # solo CSS

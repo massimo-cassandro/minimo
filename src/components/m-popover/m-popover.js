@@ -38,6 +38,13 @@ let openTooltip = null;
 /** @type {WeakMap<Element|Document, PopoverInstance>} */
 const autoInstances = new WeakMap();
 
+/**
+ * True se `el` può essere un trigger: elemento HTML o SVG (es. le aree di una mappa disegnata con `<path>`).
+ * @param {*} el
+ * @returns {el is HTMLElement}
+ */
+const isTriggerEl = el => el instanceof HTMLElement || el instanceof SVGElement;
+
 /** True se il browser supporta `popover="hint"` (attributo enumerato: un valore non supportato viene letto come `manual`) */
 const supportsHint = typeof document !== 'undefined' && (() => {
   const el = document.createElement('div');
@@ -594,7 +601,7 @@ class PopoverInstance {
    */
   show(trigger) {
     trigger ??= this.#elements?.[0];
-    if (!(trigger instanceof HTMLElement)) {
+    if (!isTriggerEl(trigger)) {
       consoleOnce('error', `[${PREFIX}] show(): trigger mancante o non valido`);
       return false;
     }
@@ -647,12 +654,31 @@ class PopoverInstance {
       trigger.after(popoverEl);
     }
 
-    if (supportsAnchor && this.#anchored?.trigger !== trigger) {
+    // gli elementi SVG non funzionano come ancore CSS (Chrome 158: il popover finisce nell'angolo in alto a sinistra
+    // del viewport): per questi trigger viene usato il posizionamento JS anche dove l'anchor positioning è supportato
+    const useAnchor = supportsAnchor && !(trigger instanceof SVGElement);
+
+    if (useAnchor && this.#anchored?.trigger !== trigger) {
       // un anchor-name deve appartenere a un solo elemento: viene tolto dal trigger precedente
       this.#releaseAnchor();
       this.#anchored = { trigger, prev: trigger.style.getPropertyValue('anchor-name') };
       trigger.style.setProperty('anchor-name', this.#anchorName);
       popoverEl.style.setProperty('position-anchor', this.#anchorName);
+    }
+    if (supportsAnchor) {
+      // posizionamento JS con un browser che supporta l'anchor positioning: niente ancora, `position-area` e fallback
+      // CSS disattivati (altrimenti l'ancora implicita creata da `showPopover({ source })` li riattiverebbe)
+      if (useAnchor) {
+        // anche top/left/margin di un'eventuale apertura precedente con posizionamento JS (trigger SVG)
+        ['position-area', 'position-visibility', 'top', 'left', 'margin']
+          .forEach(prop => popoverEl.style.removeProperty(prop));
+      } else {
+        this.#releaseAnchor();
+        popoverEl.style.removeProperty('position-anchor');
+        popoverEl.style.setProperty('position-area', 'none');
+        popoverEl.style.setProperty('position-visibility', 'always');
+        popoverEl.style.setProperty('position-try-fallbacks', 'none');
+      }
     }
 
     if (params.type === 'tooltip') {
@@ -666,8 +692,9 @@ class PopoverInstance {
     }
 
     try {
-      // `source` collega il popover al trigger (supporto non uniforme: i browser che non lo supportano lo ignorano)
-      /** @type {*} */ (popoverEl).showPopover({ source: trigger });
+      // `source` collega il popover al trigger (supporto non uniforme: i browser che non lo supportano lo ignorano);
+      // accetta solo elementi HTML (con un elemento SVG `showPopover()` genera un TypeError)
+      /** @type {*} */ (popoverEl).showPopover(trigger instanceof HTMLElement ? { source: trigger } : undefined);
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error(`[${PREFIX}] impossibile aprire il popover`, err, trigger);
@@ -675,7 +702,7 @@ class PopoverInstance {
       return false;
     }
 
-    if (!supportsAnchor) {
+    if (!useAnchor) {
       this.#jsPositioning = startJsPositioning(popoverEl, trigger, params);
     }
 
@@ -854,11 +881,11 @@ export function mPopover(target, options = {}) {
   /** @type {HTMLElement[]} */
   let elements = [];
   if (typeof target === 'string') {
-    elements = [...document.querySelectorAll(target)].filter(el => el instanceof HTMLElement);
-  } else if (target instanceof HTMLElement) {
+    elements = [...document.querySelectorAll(target)].filter(isTriggerEl);
+  } else if (isTriggerEl(target)) {
     elements = [target];
   } else if (target && typeof (/** @type {*} */ (target))[Symbol.iterator] === 'function') {
-    elements = [.../** @type {Iterable<HTMLElement>} */ (target)].filter(el => el instanceof HTMLElement);
+    elements = [.../** @type {Iterable<HTMLElement>} */ (target)].filter(isTriggerEl);
   }
 
   if (!elements.length) {

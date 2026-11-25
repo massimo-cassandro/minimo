@@ -83,7 +83,7 @@ menu.addEventListener('click', () => menuPopup.hide());
 menuPopup.show();
 ```
 
-`mPopover(target, options)` accetta un elemento, un elenco di elementi (`NodeList`, array) o un selettore CSS, valutato una sola volta: per trigger aggiunti in seguito va usata la modalità delegata. Restituisce l'istanza, o `null` (con errore in console) se non trova alcun trigger.
+`mPopover(target, options)` accetta un elemento, un elenco di elementi (`NodeList`, array) o un selettore CSS, valutato una sola volta: per trigger aggiunti in seguito va usata la modalità delegata. I trigger possono essere elementi HTML o SVG (es. le aree di una mappa disegnate con `<path>`, vedi [Limiti noti](#limiti)). Restituisce l'istanza, o `null` (con errore in console) se non trova alcun trigger.
 
 ### <a id="utilizzo-delegato"></a>Modalità delegata
 
@@ -353,6 +353,7 @@ Il JSX viene montato solo mentre il popover è aperto. Con un contenuto che camb
 
 - Un'istanza ha un solo popover aperto alla volta; i trigger che si trovano dentro il popover della stessa istanza vengono ignorati (per popover annidati usare istanze diverse, es. `mPopover.delegate()` sul contenuto del popup).
 - L'elemento popover viene spostato accanto al trigger attivo: regole CSS del progetto basate sulla posizione tra fratelli (`:last-child`, `+`, `~`) possono esserne influenzate.
+- Trigger SVG (`<path>`, `<rect>`, …): non funzionano come ancore del CSS anchor positioning e non sono accettati da `showPopover({ source })`, quindi vengono sempre posizionati con il posizionamento JS (vedi [Supporto browser](#supporto)), senza `position-visibility`. Non ricevono il focus da tastiera se non hanno `tabindex`.
 - Nessuna freccia (da valutare in futuro, eventualmente con le forme CSS native).
 
 [↑ indice](#indice)
