@@ -1,6 +1,6 @@
 {
   "name": "@massimo-cassandro/minimo",
-  "version": "1.78.0",
+  "version": "1.79.0",
   "description": "Light css framework & utilities",
   "type": "module",
   "main": "./src/index.js",
@@ -9,6 +9,7 @@
     "./index.js": "./src/index.js",
     "./charts": "./charts/index.js",
     "./m-popover": "./src/components/m-popover/m-popover.js",
+    "./h-scroll-indicator": "./src/components/h-scroll-indicator/h-scroll-indicator.js",
     "./json-table": "./src/web-components/json-table/json-table-component.js",
     "./json-table/jq-datatable-mode": "./src/web-components/json-table/src/jq-datatable-mode.js",
     "./vanilla-cookie-consent": "./src/components/vanilla-cookie-consent/index.js",

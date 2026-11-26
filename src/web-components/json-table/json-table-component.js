@@ -23,6 +23,7 @@ import {
   normalizeReferrers, parseSavedState, restorePage, restoreSort, storageRead, storageRemove, storageWrite
 } from './src/state-save.js';
 import { domBuilder } from '../../utilities/dom-builder/dom-builder.js';
+import { hScrollIndicator } from '../../components/h-scroll-indicator/h-scroll-indicator.js';
 
 /** @typedef {import('./src/defaults.js').JsonTableParams} JsonTableParams */
 /** @typedef {import('./src/defaults.js').DataTypeDefinition} DataTypeDefinition */
@@ -230,6 +231,9 @@ export class JsonTable extends HTMLElement {
     this._stateExtra = null;
     /** true durante `reload()`: lo stato salvato non viene ripristinato */
     this._skipStateRestore = false;
+    /** indicatore di scroll orizzontale collegato al wrapper della tabella (vedi `hScrollIndicator`)
+     * @type {import('../../components/h-scroll-indicator/h-scroll-indicator.js').HScrollIndicator|null} */
+    this._hsi = null;
 
     /** Parametri risolti, disponibili dopo il primo caricamento. @type {JsonTableParams} */
     this.params = /** @type {JsonTableParams} */ ({ ...defaults });
@@ -319,6 +323,7 @@ export class JsonTable extends HTMLElement {
     this._loadStarted = false;
     this._loadGeneration++;
     this._requestGeneration++;
+    this._destroyHScrollIndicator();
     this.elements = {};
     this.data = null;
     this.cols = [];
@@ -502,6 +507,8 @@ export class JsonTable extends HTMLElement {
     this._loaded = false;
     clearTimeout(this._searchTimer);
     clearTimeout(this._loaderTimer);
+    // la struttura viene ricostruita (init()/reload()): l'indicatore del wrapper precedente va rimosso
+    this._destroyHScrollIndicator();
     const generation = this._loadGeneration;
 
     // modulo opzionale `jqDatatableMode`: caricato (chunk separato) solo dalle tabelle che lo usano
@@ -672,6 +679,7 @@ export class JsonTable extends HTMLElement {
     this._setData(result);
 
     this.elements = mainBuilder(this);
+    this._initHScrollIndicator();
     setSortListener(this);
     setSearchListener(this);
 
@@ -725,8 +733,39 @@ export class JsonTable extends HTMLElement {
   }
 
   /**
+   * Collega l'indicatore di scroll orizzontale (`hScrollIndicator`) al wrapper della tabella appena costruito.
+   * Il wrapper resta lo stesso per cambi di pagina, ordinamento, ricerca, filtro e `refresh()` (l'indicatore si
+   * aggiorna da solo tramite `ResizeObserver`); viene ricreato solo da `init()`/`reload()`, che rimuovono prima
+   * l'indicatore precedente.
+   * @returns {void}
+   */
+  _initHScrollIndicator() {
+    const option = this.params.hScrollIndicator;
+    const wrapper = this.elements.tableWrapper;
+    if (option === false || !wrapper) {
+      return;
+    }
+    /** @type {Object<string, *>} */
+    const options = option !== null && typeof option === 'object' ? { ...option } : {};
+    if (this.params.debug && options.debug === undefined) {
+      options.debug = true;
+    }
+    this._hsi = hScrollIndicator(wrapper, options);
+  }
+
+  /**
+   * Rimuove l'indicatore di scroll orizzontale, se presente.
+   * @returns {void}
+   */
+  _destroyHScrollIndicator() {
+    this._hsi?.destroy();
+    this._hsi = null;
+  }
+
+
+  /**
    * Normalizza i parametri risolti che dipendono l'uno dall'altro, segnalando le incoerenze:
-   * `perPage` deve essere un numero non negativo, `paginationButtons` un numero positivo, `captionPosition` `'top'`, `'abovePagination'` o `'belowPagination'`, `miniNavPopoverPosition` `'bottom'` o `'top'`, `serverSide` richiede `jsonUrl`
+   * `perPage` deve essere un numero non negativo, `paginationButtons` un numero positivo, `captionPosition` `'top'`, `'abovePagination'` o `'belowPagination'`, `miniNavPopoverPosition` `'bottom'` o `'top'`, `hScrollIndicator` booleano o oggetto, `serverSide` richiede `jsonUrl`
    * (ignorato con `data` inline) e disattiva `tfoot` (gli aggregati verrebbero calcolati solo sulla
    * pagina corrente).
    * @param {JsonTableParams} params - Parametri risolti (modificati)
@@ -748,6 +787,14 @@ export class JsonTable extends HTMLElement {
     if (!['bottom', 'top'].includes(params.miniNavPopoverPosition)) {
       console.error(`[json-table] miniNavPopoverPosition: valore non valido (${params.miniNavPopoverPosition}), viene usato '${defaults.miniNavPopoverPosition}'`);
       params.miniNavPopoverPosition = defaults.miniNavPopoverPosition;
+    }
+
+    const hsi = params.hScrollIndicator;
+    if (hsi === null) {
+      params.hScrollIndicator = defaults.hScrollIndicator;
+    } else if (typeof hsi !== 'boolean' && (typeof hsi !== 'object' || Array.isArray(hsi))) {
+      console.error(`[json-table] hScrollIndicator: valore non valido (${hsi}), ammessi true, false o un oggetto di opzioni; viene usato il default`);
+      params.hScrollIndicator = defaults.hScrollIndicator;
     }
 
     const hasFilterForm = params.filterForm != null && params.filterForm !== '';

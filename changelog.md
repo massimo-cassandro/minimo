@@ -55,3 +55,4 @@
 * 1.76 (24 nov 2026) - Charts tooltips
 * 1.77 (24 nov 2026) - m-popover
 * 1.78 (25 nov 2026) - ftp-sync
+* 1.79 (26 nov 2026) - horizontal scroll indicator

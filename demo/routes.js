@@ -39,6 +39,10 @@ export const routes = [
     callback: () => import('./demo-files/m-popover/m-popover-demo.js').then(m => m.mPopoverDemo())
   },
   {
+    key: 'h-scroll-indicator',
+    callback: () => import('./demo-files/h-scroll-indicator/h-scroll-indicator-demo.js').then(m => m.hScrollIndicatorDemo())
+  },
+  {
     key: 'json-table',
     callback: () => import('./demo-files/json-table/json-table-demo.js').then(m => m.jsonTableDemo())
   },

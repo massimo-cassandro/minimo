@@ -72,8 +72,8 @@ const opsCount = diff => diff.upload.length + diff.uploadLast.length + diff.remo
  * await runSync({
  *   config: resolvedConfig, // configurazione risolta, OBBL
  *   transport: await createTransport(resolvedConfig), // trasporto, OBBL
- *   stateDir: '/path/to/_private/.ftp-sync-state', // dir dei file di stato, OBBL
- *   dryRunLogFile: '/path/to/_private/ftp-sync-dry-run.log', // log della simulazione, OBBL
+ *   stateDir: '/path/to/_private/ftp-sync/.ftp-sync-state', // dir dei file di stato, OBBL
+ *   dryRunLogFile: '/path/to/_private/ftp-sync/ftp-sync-dry-run.log', // log della simulazione, OBBL
  *   options: {}, // opzioni da riga di comando, FAC
  *   ask: askKey, // funzione di conferma, OBBL salvo options.yes o options.dryRun
  *   logger: consoleLogger, // output, FAC

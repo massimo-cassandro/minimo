@@ -26,3 +26,8 @@ json-table + json-table {
   outline: 1px dashed #999;
   outline-offset: 2px;
 }
+
+/* demo hScrollIndicator: celle senza a capo, la tabella supera la larghezza del contenitore */
+.nowrap {
+  white-space: nowrap;
+}

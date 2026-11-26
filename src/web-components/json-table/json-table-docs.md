@@ -18,6 +18,7 @@
     - 2.3 [`infoText`](#parametri-infotext)
     - 2.4 [`trCallback`](#parametri-trcallback)
     - 2.5 [Spinner di caricamento (`loader`)](#parametri-loader)
+    - 2.6 [Indicatore di scroll orizzontale (`hScrollIndicator`)](#parametri-hscrollindicator)
 3. [Parametri colonne](#colonne)
     - 3.1 [Ricerca e ordinamento](#colonne-ricerca)
     - 3.2 [`condition`](#colonne-condition)
@@ -522,6 +523,7 @@ Quando il nome sembra un errore di digitazione viene suggerito quello corretto, 
 | `debug` | boolean (`false`) | Log in console di parametri, colonne, dati, stato ed elementi generati; attiva anche la segnalazione dei parametri non riconosciuti fuori dall'ambiente di sviluppo (vedi sopra) |
 | `filterForm` | string o HTMLFormElement (`null`) | Id del form di filtro collegato (da `init()` anche l'elemento): i suoi valori vengono aggiunti alla query string di `jsonUrl` e al submit/reset la tabella viene aggiornata. Senza `jsonUrl` viene usato l'attributo `action` del form. Vedi [Form di filtro collegato](#filterform) |
 | `filteredRecField` | string (`'filteredRec'`) | Solo server-side: chiave del JSON con il numero di record che soddisfano la ricerca corrente; se assente vale `totRecField` |
+| `hScrollIndicator` | boolean o Object (`true`) | Indicatore sottile, sempre visibile, dello scroll orizzontale della tabella, sopra il wrapper (componente [`h-scroll-indicator`](../../components/h-scroll-indicator/h-scroll-indicator-docs.md)): `true` = opzioni predefinite, oggetto = opzioni del componente (`position`, `sticky`, `className`), `false` = disattivato. Da attributo HTML: `hscrollindicator="false"` o JSON (`hscrollindicator='{"position":"both"}'`). Vedi [Indicatore di scroll orizzontale](#parametri-hscrollindicator) |
 | `iconClass` | string o null (`'icon'`) | Classe/i di base delle icone del file sprite (`[[@icon:nome]]`, `'@icon:nome'`), a cui si aggiungono le classi indicate dopo il nome; `null` o `''` = nessuna classe di base (vedi [Icone](#mustache-icone)) |
 | `iconFile` | string (`null`) | URL del file sprite SVG usato da `[[@icon:nome]]` nei `render` stringa e dalle icone `'@icon:nome'` (vedi [Icone](#mustache-icone)). Non sostituisce le icone predefinite (`boolTrueIcon`, `boolFalseIcon`, icone di ordinamento e paginazione), che restano gli SVG inline di minimo: per usare lo sprite vanno impostate esplicitamente, es. `boolTrueIcon: '@icon:check'` |
 | `infoText` | string, Function o null (`null`) | Contenuto dell'area info: stringa mustache-like con i segnaposto `{start}`, `{end}`, `{totRec}`, `{filteredRec}`, `{page}`, `{totPages}`, oppure funzione `(start, end, totRec, filteredRec, page, totPages) => string\|Node`. `null` = viene usato `labels.info` ([Altre info](#parametri-infotext)) |
@@ -755,6 +757,29 @@ json-table {
 ```
 
 Con `loader: false` non viene mostrato alcuno spinner: al primo caricamento l'elemento resta vuoto, durante le richieste server-side la tabella viene solo resa semitrasparente.
+
+### <a id="parametri-hscrollindicator"></a>Indicatore di scroll orizzontale (`hScrollIndicator`)
+
+Le tabelle più larghe del contenitore scorrono dentro il wrapper (`classes.tableWrapper`, `.table-responsive` di default), ma la barra di scroll nativa compare solo in fondo alla tabella e, su macOS, resta nascosta finché non si scorre. Per questo json-table collega al wrapper, per default, il componente [`h-scroll-indicator`](../../components/h-scroll-indicator/h-scroll-indicator-docs.md): un indicatore molto sottile, sopra la tabella, visibile solo quando c'è overflow orizzontale, che mostra la parte di tabella visibile e si può trascinare (o cliccare sulla traccia) per scorrere.
+
+```javascript
+jtable.init({ hScrollIndicator: false });                                  // disattivato
+jtable.init({ hScrollIndicator: { position: 'both' } });                  // sopra e sotto la tabella
+jtable.init({ hScrollIndicator: { sticky: true, className: 'my-hsi' } });  // resta visibile scorrendo la pagina
+```
+
+```html
+<json-table hscrollindicator="false" ...></json-table>
+<json-table hscrollindicator='{"position":"both","sticky":true}' ...></json-table>
+```
+
+- l'indicatore è un fratello del wrapper, dentro `tableOuter` (vedi [Struttura generata](#struttura)); il wrapper e la sua barra di scroll nativa non vengono modificati;
+- cambi di pagina, ordinamento, ricerca, filtro, `refresh()` e le richieste server-side non ricostruiscono il wrapper: l'indicatore si aggiorna da solo quando cambia la larghezza della tabella. `init()`, `reload()` e `destroy()` rimuovono l'indicatore insieme alla struttura, e il successivo caricamento ne crea uno nuovo;
+- con `sticky: true` l'indicatore resta visibile entro `tableOuter` (tabella e barra del footer);
+- con `classes.tableWrapper: null` il wrapper non ha più `overflow-x: auto` e la tabella non scorre: l'indicatore resta nascosto (non serve disattivarlo). Se il wrapper scorre grazie a una classe diversa, l'indicatore funziona normalmente;
+- l'istanza del componente si ottiene con `hScrollIndicator.get(jtable.elements.tableWrapper)`, ad esempio per chiamare `update()`;
+- aspetto: custom properties `--hsi-*` del componente, ridefinibili per tutte le tabelle (`json-table { --hsi-thumb-color: … }`) o per una sola con `className`;
+- da tastiera la tabella si scorre dal wrapper: se le celle non contengono elementi che ricevono il focus, conviene dare al wrapper `tabindex="0"` (vedi l'accessibilità del componente).
 
 ## <a id="colonne"></a>Parametri colonne
 
@@ -2706,6 +2731,9 @@ riconosciuti vengono segnalati in console e ignorati.
       </div>
     </div>
     <div class="[tableOuter]">
+      <div class="[indicator]" aria-hidden="true" hidden>  <!-- hScrollIndicator (position 'top' o 'both'); hidden senza overflow orizzontale -->
+        <div class="[track]"><div class="[thumb]"></div></div>
+      </div>
       <div class="[tableWrapper] table-responsive">        <!-- classes.tableWrapper -->
         <table class="[table] table table-bordered" aria-labelledby="jt-1-caption">  <!-- classes.table; aria-labelledby solo se caption -->
           <thead>
@@ -2733,6 +2761,7 @@ riconosciuti vengono segnalati in console e ignorati.
           </tfoot>
         </table>
       </div>
+      <!-- div.[indicator] (hScrollIndicator con position 'bottom' o 'both') -->
       <div class="[tableFooter] [classes.tableFooter]">    <!-- solo se caption o perPage > 0 -->
         <div class="[caption] [classes.caption]" id="jt-1-caption">Utenti</div>   <!-- solo se caption -->
         <nav class="[pagination] [classes.pagination]" aria-label="Navigazione pagine">  <!-- solo se perPage > 0; hidden con una sola pagina -->

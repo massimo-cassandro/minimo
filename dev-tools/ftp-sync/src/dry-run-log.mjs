@@ -7,7 +7,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 
-/** Nome del file di log, creato accanto al file di configurazione */
+/** Nome del file di log, creato all'interno di `ftpSyncDir` */
 export const DRY_RUN_LOG_FILENAME = 'ftp-sync-dry-run.log';
 
 

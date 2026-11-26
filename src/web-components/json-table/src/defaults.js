@@ -4,6 +4,8 @@ import {
   paginationPrevIcon, paginationNextIcon
 } from './icons.js';
 
+/** @typedef {import('../../../components/h-scroll-indicator/src/defaults.js').HScrollIndicatorParams} HScrollIndicatorParams */
+
 /**
  * Contenuto accettato da ogni cella / intestazione / area informativa: testo semplice, stringa HTML, numero,
  * nodo DOM o array domBuilder. `null` viene reso come `renderNullAs`, `undefined` lascia proseguire la
@@ -376,6 +378,10 @@ import {
  *   le richieste (default: true)
  * @property {number} loaderDelay - Solo modalità server-side: ritardo (ms) prima della comparsa dell'overlay di
  *   caricamento; le richieste più rapide non lo mostrano, evitando lampeggiamenti; `0` = immediato (default: 0)
+ * @property {boolean|Partial<HScrollIndicatorParams>} hScrollIndicator - Indicatore sottile, sempre visibile, dello scroll
+ *   orizzontale della tabella (componente `h-scroll-indicator`), collegato al wrapper della tabella (`tableWrapper`): `true`
+ *   attiva con le opzioni predefinite (`position: 'top'`), un oggetto passa le opzioni al componente (`position`, `sticky`,
+ *   `className`), `false` lo disattiva. Senza overflow orizzontale l'indicatore è nascosto (default: true)
  * @property {string|null} iconFile - URL del file sprite SVG usato dai segnaposti `[[@icon:nome]]` dei `render` stringa e dalle
  *   icone `'@icon:nome'`, che generano `<svg class="{iconClass}"><use href="{iconFile}#nome"></use></svg>`. Non sostituisce le
  *   icone predefinite (`boolTrueIcon`, `boolFalseIcon`, ordinamento, paginazione), che vanno impostate esplicitamente a
@@ -406,6 +412,13 @@ import {
  * @type {ReadonlyArray<keyof JsonTableParams>}
  */
 export const mergedParams = ['classes', 'labels', 'dataTypes', 'serverParams'];
+
+/**
+ * Parametri booleani che accettano anche un oggetto di opzioni (`true`/`false` o `{ ... }`): l'attributo HTML con un
+ * valore JSON oggetto viene analizzato invece di essere convertito in booleano (vedi `readAttr`).
+ * @type {(keyof JsonTableParams)[]}
+ */
+export const boolOrObjectParams = ['hScrollIndicator'];
 
 /**
  * Default predefiniti.
@@ -457,6 +470,7 @@ export const mergedParams = ['classes', 'labels', 'dataTypes', 'serverParams'];
  *   renderNaNAs: '—',
  *   loader: true,
  *   loaderDelay: 0,                    // ms
+ *   hScrollIndicator: true,            // oppure false o { position: 'top', sticky: false, className: null }
  *   iconFile: null,                    // es. '/build/icons.svg' (sprite per `[[@icon:nome]]` / '@icon:nome')
  *   iconClass: 'icon',                 // classe di base delle icone sprite
  *   boolTrueIcon: '<svg …>',           // minimo check-bold
@@ -535,6 +549,8 @@ export const defaults = {
 
   loader: true,
   loaderDelay: 0,
+
+  hScrollIndicator: true,
 
   iconFile: null,
   iconClass: 'icon',

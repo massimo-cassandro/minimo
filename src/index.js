@@ -30,6 +30,7 @@ export { buildTableTag } from './utilities/dom-builder-helpers/table-tag.js';
 // components
 export { dismissAlerts } from './components/dismiss-alerts.js';
 export { formResetSubmit } from './components/form-reset-submit.js';
+export { hScrollIndicator, HScrollIndicator } from './components/h-scroll-indicator/h-scroll-indicator.js';
 export { innerNav } from './components/inner-nav/inner-nav.js';
 export { modalAlert } from './components/modal-alert/modal-alert.js';
 export { modalPopup } from './components/modal-popup/modal-popup.js';

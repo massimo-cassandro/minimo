@@ -13,7 +13,7 @@ import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 import { spawnSync } from 'node:child_process';
 
-import { loadConfig } from './src/load-config.mjs';
+import { loadConfig, DEFAULT_FTP_SYNC_DIR } from './src/load-config.mjs';
 import { configTemplate } from './src/config-template.mjs';
 import { createTransport } from './src/transports/index.mjs';
 import { STATE_DIRNAME } from './src/state-file.mjs';
@@ -23,17 +23,20 @@ import { askKey } from './src/prompt.mjs';
 import { color, shortenHome } from './src/utils.mjs';
 
 
-const DEFAULT_CONFIG = './_private/ftp-config.mjs';
+const CONFIG_FILENAME = 'ftp-config.mjs';
+const DEFAULT_CONFIG = `./${DEFAULT_FTP_SYNC_DIR}/${CONFIG_FILENAME}`;
 
 const HELP = `
 Uso: npx ftp-sync [init] [opzioni]
 
-  init                 crea il file di configurazione di esempio
+  init                 crea il file di configurazione di esempio (senza --config: in
+                       ${DEFAULT_CONFIG} se esiste ${path.dirname(DEFAULT_FTP_SYNC_DIR)}/,
+                       altrimenti in ./${CONFIG_FILENAME})
 
 Opzioni:
   --config <path>      file di configurazione (default: ${DEFAULT_CONFIG})
   --dry-run            simulazione: mostra le operazioni senza eseguirle e ne scrive il
-                       dettaglio in ${DRY_RUN_LOG_FILENAME} (accanto al file di configurazione)
+                       dettaglio in ${DRY_RUN_LOG_FILENAME} (nella dir ftpSyncDir)
   --no-dry-run         esecuzione reale anche con dryRun: true nel file di configurazione
   --only <nomi>        sincronizza solo le dir indicate (nomi separati da virgola)
   --full               ignora il file di stato e ricarica tutti i file
@@ -56,6 +59,32 @@ function createTemplate(configPath) {
 
 
 /**
+ * Percorso in cui creare il file di configurazione di esempio.
+ * Con `--config` si usa il percorso indicato; altrimenti, se esiste la dir padre della dir di default
+ * (`_private`), il file viene creato nella dir di default (`_private/ftp-sync`, creata se manca),
+ * se non esiste viene creato nella dir corrente (root del progetto), con un avviso.
+ * @param {string|undefined} configOption - Valore dell'opzione `--config`
+ * @returns {string} Percorso assoluto
+ */
+function templatePath(configOption) {
+  const cwd = process.cwd();
+  if (configOption) {
+    return path.resolve(cwd, configOption);
+  }
+  const parentDir = path.dirname(DEFAULT_FTP_SYNC_DIR);
+  if (fs.existsSync(path.join(cwd, parentDir))) {
+    return path.resolve(cwd, DEFAULT_CONFIG);
+  }
+  const rootPath = path.join(cwd, CONFIG_FILENAME);
+  console.warn(color.yellow(
+    `ATTENZIONE: dir ${parentDir}/ non trovata, il file di configurazione viene creato nella root del progetto `
+    + `(${shortenHome(rootPath)}): andrà indicato con --config ./${CONFIG_FILENAME}`,
+  ));
+  return rootPath;
+}
+
+
+/**
  * Avvisa se il file di configurazione (che contiene credenziali) non è escluso da git.
  * @param {string} configPath - Percorso assoluto
  */
@@ -74,7 +103,7 @@ async function main() {
       allowPositionals: true,
       allowNegative: true,
       options: {
-        config: { type: 'string', default: DEFAULT_CONFIG },
+        config: { type: 'string' },
         'dry-run': { type: 'boolean' },
         only: { type: 'string' },
         full: { type: 'boolean', default: false },
@@ -96,16 +125,17 @@ async function main() {
     return 0;
   }
 
-  const configPath = path.resolve(process.cwd(), values.config);
+  const configPath = path.resolve(process.cwd(), values.config ?? DEFAULT_CONFIG);
   const interactive = Boolean(process.stdin.isTTY);
 
   // init
   if (positionals[0] === 'init') {
-    if (fs.existsSync(configPath)) {
-      console.error(color.red(`${shortenHome(configPath)} esiste già`));
+    const initPath = templatePath(values.config);
+    if (fs.existsSync(initPath)) {
+      console.error(color.red(`${shortenHome(initPath)} esiste già`));
       return 1;
     }
-    createTemplate(configPath);
+    createTemplate(initPath);
     return 0;
   }
   if (positionals.length) {
@@ -121,7 +151,12 @@ async function main() {
       return 1;
     }
     if ((await askKey('Creare un file di configurazione di esempio?')) === 'yes') {
-      createTemplate(configPath);
+      const initPath = templatePath(values.config);
+      if (fs.existsSync(initPath)) {
+        console.error(color.red(`${shortenHome(initPath)} esiste già`));
+      } else {
+        createTemplate(initPath);
+      }
     }
     return 1;
   }
@@ -154,8 +189,8 @@ async function main() {
   return runSync({
     config,
     transport,
-    stateDir: path.join(path.dirname(configPath), STATE_DIRNAME),
-    dryRunLogFile: path.join(path.dirname(configPath), DRY_RUN_LOG_FILENAME),
+    stateDir: path.join(config.ftpSyncDir, STATE_DIRNAME),
+    dryRunLogFile: path.join(config.ftpSyncDir, DRY_RUN_LOG_FILENAME),
     options: {
       dryRun,
       full: values.full,

@@ -107,7 +107,7 @@ function makeConfig(root, rawOverrides = {}, pathOverrides = {}) {
     paths: [{ name: 'build', local: 'build', ...pathOverrides }],
     ...rawOverrides,
   };
-  const { config, errors } = resolveConfig(raw, path.join(root, '_private', 'ftp-config.mjs'));
+  const { config, errors } = resolveConfig(raw, path.join(root, '_private', 'ftp-sync', 'ftp-config.mjs'));
   assert.deepEqual(errors, []);
   return config;
 }
@@ -115,8 +115,8 @@ function makeConfig(root, rawOverrides = {}, pathOverrides = {}) {
 async function sync(root, config, transport, options = {}) {
   return runSync({
     config, transport, options: { yes: true, ...options }, logger: silentLogger,
-    stateDir: path.join(root, '_private', '.ftp-sync-state'),
-    dryRunLogFile: path.join(root, '_private', 'ftp-sync-dry-run.log'),
+    stateDir: path.join(config.ftpSyncDir, '.ftp-sync-state'),
+    dryRunLogFile: path.join(config.ftpSyncDir, 'ftp-sync-dry-run.log'),
     ask: async () => 'yes',
   });
 }
@@ -232,6 +232,18 @@ test('resolveConfig: default e override per dir', () => {
 });
 
 
+test('resolveConfig: ftpSyncDir', () => {
+  const root = makeProject({});
+  assert.equal(makeConfig(root).ftpSyncDir, path.join(root, '_private', 'ftp-sync'));
+  assert.equal(makeConfig(root, { ftpSyncDir: 'deploy/sync' }).ftpSyncDir, path.join(root, 'deploy', 'sync'));
+  const { errors } = resolveConfig({
+    protocol: 'ftp', host: 'h', user: 'u', password: 'p', remoteRoot: 'www', projectRoot: root,
+    ftpSyncDir: 42, paths: [{ local: 'build' }],
+  }, path.join(root, 'ftp-config.mjs'));
+  assert.ok(errors.some(e => e.includes('ftpSyncDir')));
+});
+
+
 /* ---------- sincronizzazione ---------- */
 
 test('runSync: primo caricamento, sync senza modifiche, modifica e cancellazione', async () => {
@@ -271,7 +283,7 @@ test('runSync con uniqueName: nessun file di stato', async () => {
 
   assert.equal(await sync(root, config, t), 0);
   assert.deepEqual([...t.files.keys()], ['/home/user/www/build/app.1a.js']);
-  assert.ok(!fs.existsSync(path.join(root, '_private', '.ftp-sync-state')));
+  assert.ok(!fs.existsSync(path.join(root, '_private', 'ftp-sync', '.ftp-sync-state')));
 });
 
 test('runSync: blocco con dir locale vuota o dir remota mancante', async () => {
@@ -308,9 +320,9 @@ test('runSync in simulazione: nessuna modifica, log scritto', async () => {
 
   assert.equal(await sync(root, config, t, { dryRun: true }), 0);
   assert.deepEqual(t.ops, []);
-  assert.ok(!fs.existsSync(path.join(root, '_private', '.ftp-sync-state')));
+  assert.ok(!fs.existsSync(path.join(root, '_private', 'ftp-sync', '.ftp-sync-state')));
 
-  const log = fs.readFileSync(path.join(root, '_private', 'ftp-sync-dry-run.log'), 'utf8');
+  const log = fs.readFileSync(path.join(root, '_private', 'ftp-sync', 'ftp-sync-dry-run.log'), 'utf8');
   assert.match(log, /\/home\/user\/www\/build\/a\.js {2}\[nuovo\]/);
   assert.match(log, /FILE DA CANCELLARE \(1\)\n {2}\/home\/user\/www\/build\/old\.js/);
   assert.match(log, /IGNORATI \(locali\) \(1\)\n {2}b\.js\.map/);

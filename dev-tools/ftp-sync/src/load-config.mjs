@@ -37,6 +37,7 @@ import { DEFAULT_IGNORE, expandHome, suggest } from './utils.mjs';
  * @property {Object} [secureOptions]
  * @property {string} remoteRoot
  * @property {string} projectRoot - Percorso assoluto
+ * @property {string} ftpSyncDir - Dir di lavoro di ftp-sync (file di stato, log), percorso assoluto
  * @property {number} timeout
  * @property {boolean} dryRun - Simulazione
  * @property {ResolvedPath[]} paths
@@ -45,9 +46,12 @@ import { DEFAULT_IGNORE, expandHome, suggest } from './utils.mjs';
 
 const PROTOCOLS = ['ftp', 'ftps', 'sftp'];
 
+/** Dir di lavoro di ftp-sync (file di stato, log e, se non indicato altrimenti, file di configurazione), relativa a projectRoot */
+export const DEFAULT_FTP_SYNC_DIR = '_private/ftp-sync';
+
 const ROOT_KEYS = [
   'protocol', 'host', 'port', 'user', 'password', 'privateKey', 'passphrase', 'secure', 'secureOptions',
-  'remoteRoot', 'projectRoot', 'alwaysLoad', 'ignore', 'deleteRemote', 'createRemote', 'timeout', 'dryRun', 'paths',
+  'remoteRoot', 'projectRoot', 'ftpSyncDir', 'alwaysLoad', 'ignore', 'deleteRemote', 'createRemote', 'timeout', 'dryRun', 'paths',
 ];
 
 const PATH_KEYS = ['name', 'local', 'remote', 'uniqueName', 'alwaysLoad', 'ignore', 'deleteRemote', 'createRemote'];
@@ -126,7 +130,7 @@ export function resolveConfig(raw, configPath) {
     }
   }
 
-  for (const key of ['password', 'privateKey', 'passphrase', 'projectRoot']) {
+  for (const key of ['password', 'privateKey', 'passphrase', 'projectRoot', 'ftpSyncDir']) {
     if (raw[key] !== undefined && typeof raw[key] !== 'string') {
       errors.push(`'${key}' deve essere una stringa`);
     }
@@ -194,6 +198,14 @@ export function resolveConfig(raw, configPath) {
       errors.push('\'projectRoot\' non indicato e nessun package.json trovato risalendo dalla dir del file di configurazione');
     }
   }
+
+  // dir di lavoro di ftp-sync
+  if (typeof raw.ftpSyncDir === 'string' && !raw.ftpSyncDir.trim()) {
+    errors.push('\'ftpSyncDir\' non può essere vuoto');
+  }
+  const ftpSyncDir = projectRoot
+    ? path.resolve(projectRoot, expandHome(typeof raw.ftpSyncDir === 'string' && raw.ftpSyncDir.trim() ? raw.ftpSyncDir : DEFAULT_FTP_SYNC_DIR))
+    : '';
 
   const defaults = {
     alwaysLoad: isPatternList(raw.alwaysLoad) ? raw.alwaysLoad : [],
@@ -289,6 +301,7 @@ export function resolveConfig(raw, configPath) {
       secureOptions: raw.secureOptions,
       remoteRoot: raw.remoteRoot,
       projectRoot,
+      ftpSyncDir,
       timeout: raw.timeout ?? 30000,
       dryRun: raw.dryRun ?? false,
       paths,

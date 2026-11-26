@@ -9,6 +9,8 @@ import { isDevEnv, warnUnknown as sharedWarnUnknown } from '../../../components-
   passate a `init()`/`reload()` o a `JsonTable.setDefaults()`, attributi HTML che non corrispondono a nessun
   parametro, chiavi sconosciute di `classes`, `labels`, `serverParams` e delle definizioni delle colonne (`cols`).
   Utile soprattutto per gli errori di digitazione: quando possibile viene suggerito il nome corretto.
+  Le chiavi dell'oggetto `hScrollIndicator` sono verificate dal componente h-scroll-indicator (prefisso
+  `[h-scroll-indicator]` nei messaggi), con le stesse regole (`debug` di json-table viene passato al componente).
 */
 
 /**

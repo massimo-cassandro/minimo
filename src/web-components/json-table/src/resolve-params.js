@@ -1,5 +1,5 @@
 
-import { defaults, mergedParams } from './defaults.js';
+import { defaults, mergedParams, boolOrObjectParams } from './defaults.js';
 import { getJqMode } from './jq-mode-registry.js';
 
 /** @typedef {import('./defaults.js').JsonTableParams} JsonTableParams */
@@ -19,6 +19,7 @@ function isPlainObject(value) {
  *
  * - i booleani vengono convertiti automaticamente quando il default predefinito è un booleano
  *   (`search`, `search="true"`, `search="1"` → true; `search="false"`, `search="0"` → false)
+ *   (i parametri in `boolOrObjectParams`, es. `hScrollIndicator`, accettano anche un valore JSON oggetto)
  * - i numeri vengono convertiti automaticamente quando il default predefinito è un numero (`perpage="10"` → 10; un
  *   valore non numerico viene segnalato in console e trattato come attributo mancante)
  * - i valori che iniziano con `[` o `{` vengono letti come JSON (un JSON non valido viene segnalato in
@@ -44,6 +45,17 @@ export function readAttr(el, name) {
   }
 
   const trimmed = attr.trim();
+
+  // parametri booleani che accettano anche un oggetto di opzioni (es. `hscrollindicator='{"position":"both"}'`)
+  if (boolOrObjectParams.includes(name) && trimmed.startsWith('{')) {
+    try {
+      return JSON.parse(trimmed);
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.error(`[json-table] attributo \`${name}\`: JSON non valido, valore ignorato (viene usato il default)`, err);
+      return undefined;
+    }
+  }
 
   if (typeof defaults[name] === 'boolean') {
     const lower = trimmed.toLowerCase();

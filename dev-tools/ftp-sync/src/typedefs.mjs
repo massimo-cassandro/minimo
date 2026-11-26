@@ -32,12 +32,13 @@
  * @property {import('node:tls').ConnectionOptions} [secureOptions] - Solo ftps: opzioni TLS
  * @property {string} remoteRoot - Dir remota di base
  * @property {string} [projectRoot] - Root del progetto, `~` ammesso (default: prima dir con package.json risalendo dal file di configurazione)
+ * @property {string} [ftpSyncDir] - Dir in cui vengono salvati file di stato e log, relativa a projectRoot, `~` ammesso; è anche la dir in cui viene cercato il file di configurazione se non indicato con `--config` (default: '_private/ftp-sync')
  * @property {Array<string|RegExp>} [alwaysLoad] - File caricati sempre, dopo tutti gli altri (default: [])
  * @property {Array<string|RegExp>} [ignore] - File/dir da ignorare, oltre a .DS_Store e Thumbs.db (default: [])
  * @property {boolean} [deleteRemote] - Cancella i file remoti non presenti in locale (default: true)
  * @property {boolean} [createRemote] - Crea le dir remote mancanti invece di fermarsi con errore (default: false)
  * @property {number} [timeout] - Timeout in ms (default: 30000)
- * @property {boolean} [dryRun] - Simulazione: nessuna modifica sul remoto, dettaglio delle operazioni in ftp-sync-dry-run.log; `--dry-run` / `--no-dry-run` da riga di comando hanno la precedenza (default: false)
+ * @property {boolean} [dryRun] - Simulazione: nessuna modifica sul remoto, dettaglio delle operazioni in ftp-sync-dry-run.log (in ftpSyncDir); `--dry-run` / `--no-dry-run` da riga di comando hanno la precedenza (default: false)
  * @property {FtpSyncPath[]} paths - Dir da sincronizzare
  */
 

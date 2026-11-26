@@ -19,13 +19,14 @@ export default {
 
   remoteRoot: '/public_html', // dir remota di base
   // projectRoot: '~/Sites/progetto', // default: prima dir con package.json risalendo da questo file
+  // ftpSyncDir: '_private/ftp-sync', // dir per file di stato e log, relativa a projectRoot (default: '_private/ftp-sync')
 
   alwaysLoad: ['manifest.json', /\\.html$/], // file caricati sempre, dopo tutti gli altri
   ignore: [/\\.map$/], // nomi esatti di file/dir o RegExp sul percorso relativo (.DS_Store e Thumbs.db sono sempre ignorati)
   // deleteRemote: true, // cancella i file remoti non presenti in locale
   // createRemote: false, // crea le dir remote mancanti invece di fermarsi con errore
   // timeout: 30000, // ms
-  dryRun: true, // simulazione: nessuna modifica sul remoto, dettaglio in ftp-sync-dry-run.log (togliere dopo le verifiche)
+  dryRun: true, // simulazione: nessuna modifica sul remoto, dettaglio in ftp-sync-dry-run.log, in ftpSyncDir (togliere dopo le verifiche)
 
   paths: [
     {

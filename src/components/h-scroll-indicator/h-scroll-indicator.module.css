@@ -1,0 +1,88 @@
+/*! minimo - h-scroll-indicator */
+/*
+* CSS Module per h-scroll-indicator.js
+*
+* L'indicatore è un elemento fratello del contenitore che scorre (non un figlio, altrimenti scorrerebbe con il
+* contenuto). Il JS imposta inline due custom properties interne, lette solo qui:
+* - `--_hsi-ratio`: rapporto tra larghezza visibile e larghezza del contenuto (`clientWidth / scrollWidth`)
+* - `--_hsi-progress`: posizione dello scroll, da 0 (inizio) a 1 (fine)
+*
+* In hover e durante il trascinamento la traccia diventa più alta (`--hsi-height-hover`) senza modificare lo spazio
+* occupato dall'indicatore: il contenuto vicino non si sposta.
+*
+* Aspetto: interamente da custom properties `--hsi-*` (vedi `h-scroll-indicator.minimo.tokens.mjs`), ridefinibili
+* per un singolo indicatore tramite la classe aggiuntiva (`className`).
+*/
+
+/* purgecss start ignore */
+
+.indicator {
+  position: relative;
+  z-index: 1;
+  block-size: var(--hsi-height);
+  margin-block: var(--hsi-margin-block-start) var(--hsi-margin-block-end);
+  touch-action: none;
+  user-select: none;
+
+  &[hidden] {
+    display: none;
+  }
+
+  /* area sensibile più alta dell'indicatore, per poterlo prendere più facilmente (anche al tocco) */
+  &::before {
+    position: absolute;
+    inset-block: -6px;
+    inset-inline: 0;
+    content: '';
+  }
+}
+
+/* solo indicatore superiore */
+.sticky {
+  position: sticky;
+  inset-block-start: var(--hsi-sticky-top);
+  z-index: 2;
+}
+
+.track {
+  position: absolute;
+  inset: 0;
+  background-color: var(--hsi-track-color);
+  border-radius: 999px;
+  transition: inset-block .15s ease-out;
+}
+
+/* traccia più alta, centrata sull'indicatore: si espande sopra e sotto senza spostare il contenuto */
+@media (hover: hover) {
+  .indicator:hover .track {
+    inset-block: calc((var(--hsi-height) - var(--hsi-height-hover)) / 2);
+  }
+}
+
+.dragging .track {
+  inset-block: calc((var(--hsi-height) - var(--hsi-height-hover)) / 2);
+}
+
+.thumb {
+  --_hsi-thumb-width: max(var(--hsi-thumb-min-width), calc(var(--_hsi-ratio, 1) * 100%));
+
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--_hsi-progress, 0) * (100% - var(--_hsi-thumb-width)));
+  inline-size: var(--_hsi-thumb-width);
+  cursor: grab;
+  background-color: var(--hsi-thumb-color);
+  border-radius: inherit;
+}
+
+.dragging .thumb {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    transition: none;
+  }
+}
+
+/* purgecss end ignore */

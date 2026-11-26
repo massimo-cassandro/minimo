@@ -46,6 +46,7 @@ minimo/
 │   │   ├── autocomplete/           # wrapper di @tarekraafat/autocomplete.js
 │   │   ├── dismiss-alerts.js
 │   │   ├── form-reset-submit.js
+│   │   ├── h-scroll-indicator/     # indicatore sottile di scroll orizzontale, fratello del contenitore (es. .table-responsive), token --hsi-*; docs in h-scroll-indicator-docs.md, export `@massimo-cassandro/minimo/h-scroll-indicator` (26/11/2026)
 │   │   ├── inner-nav/
 │   │   ├── modal-alert/            # dialog modale (usa HTMLDialogElement)
 │   │   ├── modal-popup/            # popup — nuova versione in produzione
@@ -210,7 +211,7 @@ Ogni nuovo componente che introduce una dipendenza esterna deve seguire questa s
 ```bash
 npx buildTokens --config ./design-tokens/tokens-config.mjs
 npx checkUnresolvedProps --config ./design-tokens/tokens-config.mjs
-npx ftp-sync [--config ./_private/ftp-config.mjs] [--dry-run]
+npx ftp-sync [--config ./_private/ftp-sync/ftp-config.mjs] [--dry-run]
 ```
 
 ---
@@ -233,7 +234,7 @@ Ogni componente/web-component con CSS (`src/components/*`, `src/web-components/*
 
 A questo scopo ogni cartella componente/web-component ha un proprio file `<nome-componente>.minimo.tokens.mjs` colocato al suo interno (accanto al CSS/JS). Il file token del componente può referenziare token generici di minimo (es. `{status.success.background.color}`) — la risoluzione avviene in fase di build tramite `build-tokens` — ma il CSS del componente vede solo l'output namespaced, non la catena di riferimenti. Questo rende più semplice portare il componente in framework diversi da minimo (basta il proprio file token, non l'intero `custom-properties.css`).
 
-**Stato:** fatto per `modal-alert`, `inner-nav`, `m-popover` (prefisso `--ppo-*`) e `vanilla-cookie-consent` (quest'ultimo con prefisso `--vcc-*`, per non entrare in conflitto con le variabili `--cc-*` della libreria). Per lo stato degli altri componenti vedi i `TODO.md` nelle rispettive cartelle.
+**Stato:** fatto per `modal-alert`, `inner-nav`, `m-popover` (prefisso `--ppo-*`), `h-scroll-indicator` (prefisso `--hsi-*`; le props interne impostate dal JS hanno prefisso `--_hsi-*`, escluse dal controllo delle non risolte) e `vanilla-cookie-consent` (quest'ultimo con prefisso `--vcc-*`, per non entrare in conflitto con le variabili `--cc-*` della libreria). Per lo stato degli altri componenti vedi i `TODO.md` nelle rispettive cartelle.
 
 ---
 
@@ -271,6 +272,7 @@ L'opzione preferibile sarebbe strutturare meglio l'integrazione con **PurgeCSS**
 - ordinamento multiplo, ricerca con debounce (anche su campi extra, `searchFields`), paginazione client-side e server-side (`serverSide`, `serverParams`), form di filtro collegato (`filterForm`, metodo `refresh()`), persistenza dello stato (`stateSave`, eventi `jt:stateload`/`jt:statesave`), spinner di caricamento (`loader`)
 - modalità di compatibilità con jQuery DataTables (`jqDatatableMode`), in un modulo opzionale caricato solo su richiesta (`jq-datatable-mode.js`)
 - paginazione (rivista il 20/11/2026): finestra di `paginationButtons` pulsanti (default 10, sostituisce `paginationDelta`) più prima e ultima pagina, pulsanti "…" che fanno scorrere la finestra senza cambiare pagina, navigazione centrata; **miniNav** (24/11/2026, ex `infoPagination`: slot, classi, label ed elementi rinominati): pulsanti pagina precedente/successiva nel blocco info, tra testo e ricerca, disattivabile con `miniNav: false`, con in mezzo il numero di pagina "12 / 50" (`miniNavInput`, solo con più di due pagine), modificabile e trigger (pattern combobox) di un popover di al massimo 10 pagine suggerite, aperto sotto o sopra (`miniNavPopoverPosition`), in `src/mini-nav.js`; da verificare nel browser; testo info abbreviato (default `Righe {start}–{end} di {filteredRec}`, seguito da `labels.infoPages` ` (pag. {page} di {totPages})` solo con più di una pagina; con una sola pagina anche la navigazione è nascosta); posizione della caption con `captionPosition` (`'top'` in cima, sopra il blocco info, `'abovePagination'` di default, `'belowPagination'`)
+- indicatore di scroll orizzontale (`hScrollIndicator`, 26/11/2026, default attivo): componente `h-scroll-indicator` collegato a `elements.tableWrapper` dopo `mainBuilder()`, rimosso a ogni `_load()` (init/reload) e in `destroy()`; booleano o oggetto di opzioni, anche da attributo JSON (`boolOrObjectParams` in `defaults.js`)
 - segnalazione in console dei parametri non riconosciuti (`src/check-params.js`: parametri, attributi HTML, chiavi di `classes`/`labels`/`serverParams` e delle colonne, con suggerimento del nome corretto), solo in sviluppo o con `debug: true`
 
 Esportato da `src/index.js` e come `@massimo-cassandro/minimo/json-table` (più `/json-table/jq-datatable-mode`), con `sideEffects` impostato in `package.json`. Paginazione rivista verificata dall'utente nel browser e nei progetti (20/11/2026). Da fare: verifica di `stateSave` in ADA, poi deprecazione effettiva di `s-datatable-component` ed eliminazione di `src/web-components/TODO json-table/`. Punti aperti e problemi noti in [src/web-components/json-table/TODO.md](src/web-components/json-table/TODO.md).

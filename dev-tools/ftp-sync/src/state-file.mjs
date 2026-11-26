@@ -2,7 +2,7 @@
   File di stato: per ogni dir remota sincronizzata con `uniqueName: false`, registra hash e dimensione dei file
   caricati, per confrontarli al sync successivo.
 
-  I file di stato sono salvati in `.ftp-sync-state/`, accanto al file di configurazione, uno per ogni
+  I file di stato sono salvati in `.ftp-sync-state/`, all'interno di `ftpSyncDir`, uno per ogni
   combinazione host + dir remota.
 */
 
@@ -10,7 +10,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 
 
-/** Nome della dir dei file di stato, creata accanto al file di configurazione */
+/** Nome della dir dei file di stato, creata all'interno di `ftpSyncDir` */
 export const STATE_DIRNAME = '.ftp-sync-state';
 
 

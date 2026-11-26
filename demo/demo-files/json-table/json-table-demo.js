@@ -18,6 +18,26 @@ function bigData(times) {
 }
 
 
+/** colonne della tabella molto larga (demo `hScrollIndicator`): i campi demo ripetuti tre volte */
+function wideCols() {
+  const base = [
+    { key: 'number1', dataType: 'num' },
+    { key: 'number2', dataType: 'num' },
+    { key: 'date', dataType: 'date' },
+    { key: 'text' },
+    { key: 'perc', dataType: 'perc' },
+    { key: 'euro', dataType: 'euro' },
+  ];
+  return [
+    { key: 'id', dataType: 'id', title: 'ID' },
+    ...[1, 2, 3].flatMap(n => base.map(col => ({ ...col, title: `${col.key} (${n})` })))
+  ];
+}
+
+/** classi della tabella molto larga: celle senza a capo, così la tabella supera la larghezza del contenitore */
+const wideTableClasses = () => ({ table: `table table-bordered ${styles.nowrap}` });
+
+
 export function jsonTableDemo(){
 
   const root = /** @type {HTMLElement} */ (document.getElementById('root'));
@@ -53,6 +73,18 @@ export function jsonTableDemo(){
     attrs: { type: 'button' },
     content: label,
     callback: el => el.addEventListener('click', onClick)
+  });
+
+  // tabella molto larga (sezione 5)
+  /** @type {JsonTable} */
+  let wideTable;
+  let wideTableNarrow = false;
+  const wideTableConfig = () => ({
+    data: bigData(2),
+    perPage: 10,
+    caption: 'Tabella molto larga',
+    classes: wideTableClasses(),
+    cols: wideCols()
   });
 
   domBuilder([
@@ -503,8 +535,75 @@ export function jsonTableDemo(){
       })
     },
 
-    // =>> 5. errors
-    'h2 5. Gestione errori (vedi console)',
+    // =>> 5. hScrollIndicator
+    'h2 5. Tabella molto larga: indicatore di scroll orizzontale (<code>hScrollIndicator</code>)',
+    'p Default (<code>hScrollIndicator: true</code>): indicatore sottile sopra la tabella, visibile solo con overflow orizzontale. Verificare che resti al suo posto e si aggiorni cambiando pagina, ordinando, cercando (con una ricerca che lascia solo righe corte la tabella può smettere di scorrere) e con i pulsanti <code>refresh()</code>, <code>reload()</code> (struttura ricostruita: nuovo indicatore, uno solo) e <code>destroy()</code> / <code>init()</code>.',
+    {
+      className: 'flex flex-wrap gap-2 mbe-sm',
+      children: [
+        apiBtn('refresh()', () => wideTable.refresh()),
+        apiBtn('reload() con meno / più colonne', () => {
+          wideTableNarrow = !wideTableNarrow;
+          wideTable.reload({ cols: wideTableNarrow ? wideCols().slice(0, 4) : wideCols() });
+        }),
+        apiBtn('destroy()', () => wideTable.destroy()),
+        apiBtn('init()', () => wideTable.init(wideTableConfig())),
+      ]
+    },
+    {
+      tag: 'json-table',
+      callback: el => {
+        wideTable = /** @type {JsonTable} */ (el);
+        wideTable.init(wideTableConfig());
+      }
+    },
+    'p <code>hScrollIndicator: { position: \'both\', sticky: true }</code>, 60 righe per pagina: scorrendo la pagina l\'indicatore superiore resta in cima alla finestra finché la tabella (con la barra del footer) è visibile; un secondo indicatore sta sotto la tabella.',
+    {
+      tag: 'json-table',
+      callback: el => /** @type {JsonTable} */ (el).init({
+        data: bigData(3),
+        perPage: 60,
+        caption: 'Indicatore sopra (sticky) e sotto',
+        classes: wideTableClasses(),
+        hScrollIndicator: { position: 'both', sticky: true },
+        cols: wideCols()
+      })
+    },
+    'p Da attributo HTML: <code>hscrollindicator=\'{"position":"bottom"}\'</code> (indicatore solo sotto la tabella).',
+    {
+      tag: 'json-table',
+      attrs: {
+        hscrollindicator: '{"position":"bottom"}',
+        perpage: '5',
+        data: JSON.stringify(demoData.slice(0, 10)),
+        cols: JSON.stringify(wideCols()),
+        classes: JSON.stringify(wideTableClasses())
+      }
+    },
+    'p <code>hScrollIndicator: false</code>: nessun indicatore, resta solo la barra di scroll nativa.',
+    {
+      tag: 'json-table',
+      callback: el => /** @type {JsonTable} */ (el).init({
+        data: demoData.slice(0, 5),
+        perPage: 0,
+        classes: wideTableClasses(),
+        hScrollIndicator: false,
+        cols: wideCols()
+      })
+    },
+    'p Tabella stretta (nessun overflow): l\'indicatore resta nascosto e non lascia spazio vuoto.',
+    {
+      tag: 'json-table',
+      callback: el => /** @type {JsonTable} */ (el).init({
+        data: demoData.slice(0, 3),
+        perPage: 0,
+        search: false,
+        cols: [{ key: 'id', dataType: 'id' }, { key: 'perc', dataType: 'perc' }]
+      })
+    },
+
+    // =>> 6. errors
+    'h2 6. Gestione errori (vedi console)',
     'p Attributo <code>data</code> con JSON malformato (ignorato: nessuna sorgente dati e nessun errore perché non è stato chiamato <code>init()</code>), <code>jsonUrl</code> inesistente (errore HTTP in console, componente vuoto), <code>cols</code> mancante (errore di configurazione in console, componente vuoto), <code>cols</code> con <code>dataType</code> sconosciuto (idem).',
     {
       tag: 'json-table',

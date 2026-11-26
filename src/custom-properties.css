@@ -219,6 +219,15 @@
   --headings-line-height: var(--line-height-xs);
   --headings-text-align: inherit;
 
+  --hsi-height: 3px;
+  --hsi-height-hover: 7px;
+  --hsi-margin-block-end: 5px;
+  --hsi-margin-block-start: 5px;
+  --hsi-sticky-top: 0px;
+  --hsi-thumb-color: var(--secondary-100);
+  --hsi-thumb-min-width: 2rem;
+  --hsi-track-color: transparent;
+
   --inner-nav-gap: var(--size-lg);
   --inner-nav-margin-block: var(--size-base);
 

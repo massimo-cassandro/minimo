@@ -149,6 +149,8 @@ export function expandSlots(items, parts) {
  *       div.miniNav[role=group]             (se `miniNav` e `perPage` > 0)
  *       div.search > input[type=search]     (se `search`)
  *   div.tableOuter
+ *     div.indicator                       (`hScrollIndicator`, aggiunto dal componente dopo la costruzione; vedi
+ *                                         `_initHScrollIndicator()`)
  *     div.tableWrapper[classes.tableWrapper]
  *       table#tableId.table[classes.table]
  *         thead / tbody / tfoot             (tfoot se `tfoot`)
