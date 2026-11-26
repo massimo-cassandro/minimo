@@ -49,17 +49,18 @@ Da aggiungere eventualmente agli script di `package.json`:
 ## Funzionamento
 
 1. Viene caricato e validato il file di configurazione. Se non esiste, lo script propone di crearne uno di esempio. Tutti gli errori (parametri mancanti, tipi errati, chiavi non riconosciute, con il suggerimento del nome corretto) vengono mostrati insieme.
-2. Controlli preliminari su **tutte** le dir, prima di qualsiasi modifica:
+2. Con più dir in `paths` viene chiesto, per ciascuna, se sincronizzarla (anche in simulazione), **prima** di qualsiasi lettura locale o remota: le dir escluse non vengono analizzate, così da non perdere tempo con il loro listing. `Invio`/`y`/`Y` conferma, `n`/`N` salta la dir, `ESC` annulla tutto, `CTRL-C` interrompe. La domanda non viene posta con `--yes`, con `--only` (le dir sono già scelte) o se `paths` contiene una sola dir.
+3. Controlli preliminari su **tutte** le dir selezionate, prima di qualsiasi modifica:
    - le dir locali e remote devono esistere (le remote mancanti vengono create, salvo `createRemote: false`);
    - la dir remota risultante non può essere la root (`/`);
    - una dir locale vuota (o con soli file ignorati) blocca lo script se `deleteRemote` è attivo: il sync cancellerebbe tutto il contenuto remoto (caso tipico: build fallita o non eseguita).
-3. Per ogni dir viene mostrato il riepilogo delle operazioni previste (dir da creare, file da caricare, file e dir da cancellare, ignorati, invariati) e chiesta conferma (anche in simulazione): `Invio`/`y`/`Y` conferma, `n`/`N` salta la dir, `ESC` annulla tutto senza modifiche, `CTRL-C` interrompe. Le dir senza modifiche non richiedono conferma.
-4. Esecuzione, nello stesso ordine per tutte le dir confermate:
+4. Per ogni dir viene mostrato il riepilogo delle operazioni previste (dir da creare, file da caricare, file e dir da cancellare, ignorati, invariati), poi viene chiesta un'unica conferma finale (anche in simulazione, salvo `--yes`): `Invio`/`y`/`Y` procede, `n`/`N` o `ESC` annullano tutto senza modifiche. Se nessuna dir ha modifiche, la conferma non viene chiesta.
+5. Esecuzione, nello stesso ordine per tutte le dir selezionate:
    1. creazione delle dir remote mancanti;
    2. caricamento dei file nuovi o modificati;
    3. caricamento dei file `alwaysLoad` (`manifest.json`, `index.html`, …), che fanno riferimento ai file appena caricati;
    4. cancellazione dei file remoti obsoleti e delle dir rimaste vuote. Le cancellazioni di una dir vengono saltate se il caricamento ha prodotto errori.
-5. Report finale. Il codice di uscita è diverso da zero se c'è almeno un errore.
+6. Report finale. Il codice di uscita è diverso da zero se c'è almeno un errore.
 
 Durante le operazioni più lunghe (connessione, lettura del contenuto delle dir locali e remote, calcolo degli hash) viene mostrato un messaggio di attesa con un indicatore animato.
 
@@ -76,7 +77,7 @@ I file di stato si trovano in `.ftp-sync-state/`, all'interno di `ftpSyncDir`, u
 
 ### Simulazione
 
-Con `dryRun: true` nel file di configurazione o con `--dry-run`, il remoto viene letto ma non modificato, e i file di stato non vengono aggiornati. Le conferme per dir vengono chieste come nell'esecuzione reale (salvo `--yes`), così da verificare l'intero flusso; le dir saltate sono indicate nel riepilogo e nel log. Il riepilogo è mostrato a video e il dettaglio completo viene scritto in `ftp-sync-dry-run.md`, all'interno di `ftpSyncDir`, sovrascritto a ogni simulazione. Il log è in markdown, con le sezioni in quest'ordine: dir da creare, file da caricare (con il motivo; i file `alwaysLoad` sono indicati come tali), file da cancellare, dir da cancellare, ignorati, invariati. I percorsi dei file locali sono link relativi al file di log, cliccabili nell'editor (es. CMD+click in VSCode) o nell'anteprima markdown; i file e le dir remoti da cancellare sono indicati con il percorso relativo alla dir remota.
+Con `dryRun: true` nel file di configurazione o con `--dry-run`, il remoto viene letto ma non modificato, e i file di stato non vengono aggiornati. La scelta delle dir e la conferma finale vengono chieste come nell'esecuzione reale (salvo `--yes`), così da verificare l'intero flusso; le dir saltate sono indicate nel riepilogo e nel log (senza dettaglio, dato che non vengono analizzate). Il riepilogo è mostrato a video e il dettaglio completo viene scritto in `ftp-sync-dry-run.md`, all'interno di `ftpSyncDir`, sovrascritto a ogni simulazione. Il log è in markdown, con le sezioni in quest'ordine: dir da creare, file da caricare (con il motivo; i file `alwaysLoad` sono indicati come tali), file da cancellare, dir da cancellare, ignorati, invariati. I percorsi dei file locali sono link relativi al file di log, cliccabili nell'editor (es. CMD+click in VSCode) o nell'anteprima markdown; i file e le dir remoti da cancellare sono indicati con il percorso relativo alla dir remota.
 
 Utile soprattutto all'inizio di un nuovo setup: `dryRun: true` nel file di configurazione finché il log non conferma le operazioni attese, poi si toglie (o si usa `--no-dry-run`).
 

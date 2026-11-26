@@ -16,12 +16,13 @@ export function printReport(jobs, { dryRun, logger }) {
   for (const job of jobs) {
     const { diff, stats, errors, local } = job;
     const name = color.bold(job.path.name);
-    const ignored = local.ignored ? `, ${local.ignored} ignorati` : '';
 
     if (job.status === 'skipped') {
       logger.info(`- ${name}: ${color.yellow('saltata')}`);
       continue;
     }
+
+    const ignored = local.ignored ? `, ${local.ignored} ignorati` : '';
 
     if (!diff.upload.length && !diff.uploadLast.length && !diff.remove.length && !diff.removeDirs.length && !job.remoteMissing) {
       logger.info(`- ${name}: nessuna modifica`);

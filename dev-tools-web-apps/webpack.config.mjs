@@ -60,8 +60,8 @@ const htmlWebpackPluginsItems = [
 //   return candidates.find(p => fs.existsSync(p)) ?? candidates[0];
 // };
 
-const devServerPort = 5708
-  // ,apiPort = 8008
+const devServerPort = 5702
+  // ,apiPort = 8002
   ,useSass = false
 
   // css in dev: true = iniettato con style-loader (veloce, nessun asset css);

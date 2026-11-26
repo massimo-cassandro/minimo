@@ -117,7 +117,7 @@ export class HScrollIndicator {
     const el = document.createElement('div');
     el.className = classnames(
       styles.indicator,
-      {[styles.sticky]: position === 'top' && this.params.sticky },
+      position === 'top' && this.params.sticky && styles.sticky,
       this.params.className
     );
     // l'indicatore duplica la barra di scroll nativa: escluso dall'albero di accessibilità (da tastiera si scorre

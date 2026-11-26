@@ -1,6 +1,10 @@
 /*
   Motore di sincronizzazione: verifiche preliminari, calcolo delle differenze, conferme, esecuzione e report.
 
+  Le dir da sincronizzare vengono scelte prima di qualsiasi lettura (locale o remota), così da non
+  perdere tempo con il listing delle dir escluse; dopo il riepilogo delle differenze viene chiesta
+  un'ultima conferma complessiva.
+
   Ordine delle operazioni, comune a tutte le dir confermate:
   1. creazione delle dir remote mancanti
   2. caricamento dei file nuovi o modificati
@@ -34,10 +38,10 @@ import { color, consoleLogger, shortenHome, suggest } from './utils.mjs';
 /**
  * @typedef {Object} Job
  * @property {import('./load-config.mjs').ResolvedPath} path
- * @property {import('./local-files.mjs').LocalScan} local
+ * @property {import('./local-files.mjs').LocalScan|null} local - `null` per le dir saltate
  * @property {string} remoteAbs
  * @property {boolean} remoteMissing
- * @property {import('./diff.mjs').Diff} diff
+ * @property {import('./diff.mjs').Diff|null} diff - `null` per le dir saltate
  * @property {string|null} stateFile
  * @property {Object<string, {hash: string, size: number}>} nextState
  * @property {'pending'|'skipped'|'done'} status
@@ -118,11 +122,39 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
   logger.info(`${color.dim('remoto: ')} ${config.protocol}://${config.user}@${config.host}:${config.port}`);
   logger.info(`${color.dim('progetto:')} ${shortenHome(config.projectRoot)}\n`);
 
-  // 1. verifiche locali
+  // 1. scelta delle dir, prima di qualsiasi lettura: le dir saltate non vengono analizzate.
+  // Non richiesta con --yes, con --only (dir già scelte) o con una sola dir (basta la conferma finale)
+  const skippedNames = new Set();
+  if (!yes && !only && selected.length > 1) {
+    for (const p of selected) {
+      const answer = await ask(`Sincronizzare ${color.bold(p.name)}?${dryRun ? color.yellow(' (simulazione)') : ''}`);
+      if (answer === 'abort') {
+        logger.warn(dryRun ? 'Simulazione annullata.' : 'Operazione annullata, nessuna modifica effettuata.');
+        return 0;
+      }
+      if (answer === 'no') {
+        skippedNames.add(p.name);
+      }
+    }
+    if (skippedNames.size === selected.length) {
+      logger.warn('Nessuna dir selezionata.');
+      return 0;
+    }
+    logger.info('');
+  }
+
+  // 2. verifiche locali
   const errors = [];
   const jobs = /** @type {Job[]} */ ([]);
 
   for (const p of selected) {
+    if (skippedNames.has(p.name)) {
+      jobs.push({
+        path: p, local: null, remoteAbs: '', remoteMissing: false, diff: null, stateFile: null, nextState: {},
+        status: 'skipped', stats: { uploaded: 0, removed: 0 }, errors: [],
+      });
+      continue;
+    }
     if (!fs.existsSync(p.localAbs) || !fs.statSync(p.localAbs).isDirectory()) {
       errors.push(`${p.name}: dir locale non trovata (${shortenHome(p.localAbs)})`);
       continue;
@@ -143,7 +175,9 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
     return 1;
   }
 
-  // 2. connessione e verifiche remote
+  const active = jobs.filter(j => j.status === 'pending');
+
+  // 3. connessione e verifiche remote
   try {
     await waitFor(`Connessione a ${config.host}`, () => transport.connect());
   } catch (err) {
@@ -174,7 +208,7 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
   try {
     const home = (await transport.home()).replace(/\/+$/, '') || '/';
 
-    for (const job of jobs) {
+    for (const job of active) {
       const joined = job.path.remoteJoined;
       job.remoteAbs = joined.startsWith('/') ? joined : path.posix.join(home, joined);
 
@@ -194,8 +228,8 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
       return 1;
     }
 
-    // 3. differenze e riepilogo
-    for (const job of jobs) {
+    // 4. differenze e riepilogo
+    for (const job of active) {
       const p = job.path;
       const remote = job.remoteMissing
         ? emptyRemoteScan()
@@ -229,22 +263,20 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
       printSummary(job, { verbose: verbose || dryRun, logger });
     }
 
-    // 4. conferme (anche in simulazione, per verificare l'intero flusso)
-    for (const job of jobs) {
+    // le dir senza modifiche sono già a posto
+    for (const job of active) {
       if (!opsCount(job.diff) && !job.remoteMissing) {
         job.status = 'done';
-        continue;
       }
-      if (yes) {
-        continue;
-      }
-      const answer = await ask(`Sincronizzare ${color.bold(job.path.name)}?${dryRun ? color.yellow(' (simulazione)') : ''}`);
-      if (answer === 'abort') {
+    }
+    const toSync = active.filter(j => j.status === 'pending');
+
+    // 5. conferma finale sul riepilogo (anche in simulazione, per verificare l'intero flusso)
+    if (toSync.length && !yes) {
+      const answer = await ask(`Procedere?${dryRun ? color.yellow(' (simulazione)') : ''}`);
+      if (answer !== 'yes') {
         logger.warn(dryRun ? 'Simulazione annullata.' : 'Operazione annullata, nessuna modifica effettuata.');
         return 0;
-      }
-      if (answer === 'no') {
-        job.status = 'skipped';
       }
     }
 
@@ -255,9 +287,8 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
       return 0;
     }
 
-    // 5. esecuzione
-    const active = jobs.filter(j => j.status === 'pending');
-    const total = active.reduce((sum, j) => sum + opsCount(j.diff), 0);
+    // 6. esecuzione
+    const total = toSync.reduce((sum, j) => sum + opsCount(j.diff), 0);
     let count = 0;
 
     process.on('SIGINT', onSigint);
@@ -279,7 +310,7 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
     };
 
     // dir remote mancanti
-    for (const job of active) {
+    for (const job of toSync) {
       try {
         if (job.remoteMissing) {
           await transport.ensureDir(job.remoteAbs);
@@ -297,7 +328,7 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
 
     // caricamenti: prima i file nuovi o modificati di tutte le dir, poi gli alwaysLoad
     for (const listName of ['upload', 'uploadLast']) {
-      for (const job of active) {
+      for (const job of toSync) {
         for (const rel of job.diff[listName]) {
           if (interrupted) {
             break;
@@ -315,7 +346,7 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
     }
 
     // cancellazioni, solo per le dir senza errori
-    for (const job of active) {
+    for (const job of toSync) {
       if (job.errors.length || interrupted) {
         continue;
       }
@@ -336,7 +367,7 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
     }
 
     logger.progress(null);
-    for (const job of active) {
+    for (const job of toSync) {
       job.status = 'done';
     }
     saveStates();

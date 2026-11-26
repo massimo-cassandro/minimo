@@ -62,11 +62,25 @@ export function writeDryRunLog(file, config, jobs, { full }) {
     const base = job.remoteAbs;
     const localAbs = rel => path.join(p.localAbs, ...rel.split('/'));
 
+    if (job.status === 'skipped') {
+      lines.push(
+        '',
+        '---',
+        '',
+        `## ${p.name} (saltata)`,
+        '',
+        `- locale: ${localLink(logDir, p.localAbs, shortenHome(p.localAbs))}`,
+        '',
+        'Dir esclusa alla richiesta iniziale: non analizzata, nessuna operazione verrebbe eseguita.',
+      );
+      continue;
+    }
+
     lines.push(
       '',
       '---',
       '',
-      `## ${p.name}${job.status === 'skipped' ? ' (saltata)' : ''}`,
+      `## ${p.name}`,
       '',
       `- locale: ${localLink(logDir, p.localAbs, shortenHome(p.localAbs))}`,
       `- remoto: \`${base}\`${job.remoteMissing ? ' (da creare)' : ''}`,
@@ -77,10 +91,6 @@ export function writeDryRunLog(file, config, jobs, { full }) {
           ? localLink(logDir, job.stateFile, path.basename(job.stateFile))
           : `\`${path.basename(job.stateFile)}\` (non ancora creato: primo sync)`}`,
     );
-
-    if (job.status === 'skipped') {
-      lines.push('', 'Dir saltata alla richiesta di conferma: nessuna operazione verrebbe eseguita.');
-    }
 
     const section = (title, items, format) => {
       lines.push('', `### ${title} (${items.length})`, '');
