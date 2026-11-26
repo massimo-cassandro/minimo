@@ -103,7 +103,7 @@ function writeFiles(root, fileMap) {
 function makeConfig(root, rawOverrides = {}, pathOverrides = {}) {
   const raw = {
     protocol: 'ftp', host: 'example.com', user: 'u', password: 'p',
-    remoteRoot: 'www', projectRoot: root,
+    remotePath: 'www', projectRoot: root,
     paths: [{ name: 'build', local: 'build', ...pathOverrides }],
     ...rawOverrides,
   };
@@ -116,7 +116,7 @@ async function sync(root, config, transport, options = {}) {
   return runSync({
     config, transport, options: { yes: true, ...options }, logger: silentLogger,
     stateDir: path.join(config.ftpSyncDir, '.ftp-sync-state'),
-    dryRunLogFile: path.join(config.ftpSyncDir, 'ftp-sync-dry-run.log'),
+    dryRunLogFile: path.join(config.ftpSyncDir, 'ftp-sync-dry-run.md'),
     ask: async () => 'yes',
   });
 }
@@ -208,7 +208,7 @@ test('computeDiff con deleteRemote: false non cancella nulla', () => {
 test('resolveConfig: errori raccolti, chiavi sconosciute con suggerimento', () => {
   const root = makeProject({});
   const { config, errors } = resolveConfig({
-    protocol: 'ftp', host: 'h', user: 'u', remoteRoot: '/',
+    protocol: 'ftp', host: 'h', user: 'u', remotePath: '/',
     paths: [{ local: 'build', uniquename: true }, { local: 'img', remote: '' }],
     dryrun: true,
   }, path.join(root, 'cfg.mjs'));
@@ -237,7 +237,7 @@ test('resolveConfig: ftpSyncDir', () => {
   assert.equal(makeConfig(root).ftpSyncDir, path.join(root, '_private', 'ftp-sync'));
   assert.equal(makeConfig(root, { ftpSyncDir: 'deploy/sync' }).ftpSyncDir, path.join(root, 'deploy', 'sync'));
   const { errors } = resolveConfig({
-    protocol: 'ftp', host: 'h', user: 'u', password: 'p', remoteRoot: 'www', projectRoot: root,
+    protocol: 'ftp', host: 'h', user: 'u', password: 'p', remotePath: 'www', projectRoot: root,
     ftpSyncDir: 42, paths: [{ local: 'build' }],
   }, path.join(root, 'ftp-config.mjs'));
   assert.ok(errors.some(e => e.includes('ftpSyncDir')));
@@ -289,7 +289,7 @@ test('runSync con uniqueName: nessun file di stato', async () => {
 test('runSync: blocco con dir locale vuota o dir remota mancante', async () => {
   const root = makeProject({ 'build/.DS_Store': 'x' });
   const { errors, logger } = collectingLogger();
-  const config = makeConfig(root);
+  const config = makeConfig(root, { createRemote: false });
   const code = await runSync({
     config, transport: fakeTransport(), options: { yes: true }, logger, stateDir: root, dryRunLogFile: root,
   });
@@ -304,9 +304,9 @@ test('runSync: blocco con dir locale vuota o dir remota mancante', async () => {
   assert.equal(t.ops.length, 0);
 });
 
-test('runSync con createRemote: la dir remota viene creata', async () => {
+test('runSync con createRemote (default): la dir remota viene creata', async () => {
   const root = makeProject({ 'build/sub/a.js': 'a' });
-  const config = makeConfig(root, { createRemote: true });
+  const config = makeConfig(root);
   const t = fakeTransport();
   assert.equal(await sync(root, config, t), 0);
   assert.ok(t.files.has('/home/user/www/build/sub/a.js'));
@@ -322,10 +322,35 @@ test('runSync in simulazione: nessuna modifica, log scritto', async () => {
   assert.deepEqual(t.ops, []);
   assert.ok(!fs.existsSync(path.join(root, '_private', 'ftp-sync', '.ftp-sync-state')));
 
-  const log = fs.readFileSync(path.join(root, '_private', 'ftp-sync', 'ftp-sync-dry-run.log'), 'utf8');
-  assert.match(log, /\/home\/user\/www\/build\/a\.js {2}\[nuovo\]/);
-  assert.match(log, /FILE DA CANCELLARE \(1\)\n {2}\/home\/user\/www\/build\/old\.js/);
-  assert.match(log, /IGNORATI \(locali\) \(1\)\n {2}b\.js\.map/);
+  const log = fs.readFileSync(path.join(root, '_private', 'ftp-sync', 'ftp-sync-dry-run.md'), 'utf8');
+  assert.match(log, /### File da caricare \(1\)\n\n- \[a\.js\]\(\.\.\/\.\.\/build\/a\.js\) — nuovo/);
+  assert.match(log, /### File da cancellare \(1\)\n\n- `old\.js`/);
+  assert.match(log, /### Ignorati \(locali\) \(1\)\n\n- \[b\.js\.map\]\(\.\.\/\.\.\/build\/b\.js\.map\)/);
+
+  // ordine delle sezioni
+  const titles = [...log.matchAll(/^### (.+?) \(/gm)].map(m => m[1]);
+  assert.deepEqual(titles, ['Dir da creare', 'File da caricare', 'File da cancellare', 'Dir da cancellare', 'Ignorati', 'Invariati']);
+});
+
+test('runSync in simulazione: conferme richieste, dir saltata segnalata nel log', async () => {
+  const root = makeProject({ 'build/a.js': 'a' });
+  const config = makeConfig(root);
+  const t = fakeTransport({ dirs: ['/home/user/www', '/home/user/www/build'] });
+  const questions = [];
+  const code = await runSync({
+    config, transport: t, options: { dryRun: true }, logger: silentLogger,
+    stateDir: path.join(config.ftpSyncDir, '.ftp-sync-state'),
+    dryRunLogFile: path.join(config.ftpSyncDir, 'ftp-sync-dry-run.md'),
+    ask: async q => {
+      questions.push(q);
+      return 'no';
+    },
+  });
+  assert.equal(code, 0);
+  assert.equal(questions.length, 1);
+  assert.deepEqual(t.ops, []);
+  const log = fs.readFileSync(path.join(root, '_private', 'ftp-sync', 'ftp-sync-dry-run.md'), 'utf8');
+  assert.match(log, /## build \(saltata\)/);
 });
 
 test('runSync: --only con nome sconosciuto', async () => {

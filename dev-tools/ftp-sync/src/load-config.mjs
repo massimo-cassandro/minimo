@@ -15,8 +15,8 @@ import { DEFAULT_IGNORE, expandHome, suggest } from './utils.mjs';
  * @property {string} name - Nome per log e messaggi
  * @property {string} local - Percorso locale, come indicato in configurazione
  * @property {string} localAbs - Percorso locale assoluto
- * @property {string} remote - Percorso remoto relativo a `remoteRoot`
- * @property {string} remoteJoined - `remoteRoot` + `remote` (assoluto solo se `remoteRoot` lo è)
+ * @property {string} remote - Percorso remoto relativo a `remotePath`
+ * @property {string} remoteJoined - `remotePath` + `remote` (assoluto solo se `remotePath` lo è)
  * @property {boolean} uniqueName - Ogni file ha un hash nel nome
  * @property {Array<string|RegExp>} alwaysLoad - File da caricare sempre
  * @property {Array<string|RegExp>} ignore - Pattern da ignorare (inclusi quelli predefiniti)
@@ -35,7 +35,7 @@ import { DEFAULT_IGNORE, expandHome, suggest } from './utils.mjs';
  * @property {string} [passphrase]
  * @property {boolean|'implicit'} secure
  * @property {Object} [secureOptions]
- * @property {string} remoteRoot
+ * @property {string} remotePath
  * @property {string} projectRoot - Percorso assoluto
  * @property {string} ftpSyncDir - Dir di lavoro di ftp-sync (file di stato, log), percorso assoluto
  * @property {number} timeout
@@ -51,7 +51,7 @@ export const DEFAULT_FTP_SYNC_DIR = '_private/ftp-sync';
 
 const ROOT_KEYS = [
   'protocol', 'host', 'port', 'user', 'password', 'privateKey', 'passphrase', 'secure', 'secureOptions',
-  'remoteRoot', 'projectRoot', 'ftpSyncDir', 'alwaysLoad', 'ignore', 'deleteRemote', 'createRemote', 'timeout', 'dryRun', 'paths',
+  'remotePath', 'projectRoot', 'ftpSyncDir', 'alwaysLoad', 'ignore', 'deleteRemote', 'createRemote', 'timeout', 'dryRun', 'paths',
 ];
 
 const PATH_KEYS = ['name', 'local', 'remote', 'uniqueName', 'alwaysLoad', 'ignore', 'deleteRemote', 'createRemote'];
@@ -124,7 +124,7 @@ export function resolveConfig(raw, configPath) {
     errors.push(`'protocol' mancante o non valido (valori ammessi: ${PROTOCOLS.map(p => `'${p}'`).join(', ')})`);
   }
 
-  for (const key of ['host', 'user', 'remoteRoot']) {
+  for (const key of ['host', 'user', 'remotePath']) {
     if (typeof raw[key] !== 'string' || !raw[key].trim()) {
       errors.push(`'${key}' mancante o non valido (stringa obbligatoria)`);
     }
@@ -211,7 +211,7 @@ export function resolveConfig(raw, configPath) {
     alwaysLoad: isPatternList(raw.alwaysLoad) ? raw.alwaysLoad : [],
     ignore: isPatternList(raw.ignore) ? raw.ignore : [],
     deleteRemote: raw.deleteRemote ?? true,
-    createRemote: raw.createRemote ?? false,
+    createRemote: raw.createRemote ?? true,
   };
 
   // paths
@@ -263,7 +263,7 @@ export function resolveConfig(raw, configPath) {
       names.add(name);
 
       const remote = typeof item.remote === 'string' ? item.remote : item.local.split(path.sep).join('/');
-      const remoteJoined = path.posix.normalize(path.posix.join(raw.remoteRoot ?? '', remote)).replace(/\/+$/, '');
+      const remoteJoined = path.posix.normalize(path.posix.join(raw.remotePath ?? '', remote)).replace(/\/+$/, '');
 
       if (['', '.', '/', '..'].includes(remoteJoined) || remoteJoined.startsWith('../')) {
         errors.push(`${where}: la dir remota risultante ('${remoteJoined || '/'}') non è ammessa: deve essere una sottodir, non la root`);
@@ -299,7 +299,7 @@ export function resolveConfig(raw, configPath) {
       passphrase: raw.passphrase,
       secure: protocol === 'ftps' ? (raw.secure ?? true) : false,
       secureOptions: raw.secureOptions,
-      remoteRoot: raw.remoteRoot,
+      remotePath: raw.remotePath,
       projectRoot,
       ftpSyncDir,
       timeout: raw.timeout ?? 30000,

@@ -94,6 +94,7 @@ optionalPackages=(
   "style-dictionary                                  | dev | richiesto da dev-tools/design-tokens-builder (build-tokens)"
   "sass                                              | dev | per email (scss)"
   "postcss postcss-cli postcss-import postcss-nested postcss-custom-properties autoprefixer cssnano | dev | per email (postcss)"
+  "basic-ftp ssh2-sftp-client                        | dev | per ftp-sync"
 )
 
 # Rimuove spazi iniziali/finali da una stringa (usata per i campi estratti

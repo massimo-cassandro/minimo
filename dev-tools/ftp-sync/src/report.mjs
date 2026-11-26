@@ -29,11 +29,11 @@ export function printReport(jobs, { dryRun, logger }) {
     }
 
     if (dryRun) {
-      logger.info(`- ${name}: ${diff.upload.length + diff.uploadLast.length} da caricare, ${diff.remove.length} da cancellare, ${diff.unchanged.length} invariati${ignored}`);
+      logger.info(`- ${name}: ${diff.upload.length + diff.uploadLast.length} da caricare, ${diff.remove.length} da cancellare${ignored}, ${diff.unchanged.length} invariati`);
       continue;
     }
 
-    const line = `${stats.uploaded} caricati, ${stats.removed} cancellati, ${diff.unchanged.length} invariati${ignored}`;
+    const line = `${stats.uploaded} caricati, ${stats.removed} cancellati${ignored}, ${diff.unchanged.length} invariati`;
     if (!errors.length) {
       logger.info(`- ${name}: ${color.green(line)}`);
       continue;

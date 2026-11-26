@@ -49,11 +49,8 @@
       {
         "filePath": "node_modules/@massimo-cassandro/minimo/src/web-components/json-table/json-table-docs.md",
         "group": "Default"
-      },
-      {
-        "filePath": "/Users/mazz/Sites/_config/docs/docker-quickstart.md",
-        "group": "Default"
-      },
+      }
+
     ],
 
     "bootstrapIntelliSense": {

@@ -43,6 +43,10 @@
       {
         "filePath": "dev-tools/starter-kit/starter-install.sh",
         "group": "Default"
+      },
+      {
+        "filePath": "dev-tools/starter-kit/source_files/root/__project__.code-workspace",
+        "group": "Default"
       }
     ],
   }

@@ -73,14 +73,30 @@ const opsCount = diff => diff.upload.length + diff.uploadLast.length + diff.remo
  *   config: resolvedConfig, // configurazione risolta, OBBL
  *   transport: await createTransport(resolvedConfig), // trasporto, OBBL
  *   stateDir: '/path/to/_private/ftp-sync/.ftp-sync-state', // dir dei file di stato, OBBL
- *   dryRunLogFile: '/path/to/_private/ftp-sync/ftp-sync-dry-run.log', // log della simulazione, OBBL
+ *   dryRunLogFile: '/path/to/_private/ftp-sync/ftp-sync-dry-run.md', // log della simulazione, OBBL
  *   options: {}, // opzioni da riga di comando, FAC
- *   ask: askKey, // funzione di conferma, OBBL salvo options.yes o options.dryRun
+ *   ask: askKey, // funzione di conferma, OBBL salvo options.yes
  *   logger: consoleLogger, // output, FAC
  * });
  */
 export async function runSync({ config, transport, stateDir, dryRunLogFile, options = {}, ask, logger = consoleLogger }) {
   const { dryRun = false, full = false, verbose = false, yes = false, only = null } = options;
+
+  /**
+   * Esegue un'operazione lunga mostrando un messaggio di attesa (se il logger lo supporta).
+   * @template T
+   * @param {string} msg
+   * @param {() => Promise<T>} fn
+   * @returns {Promise<T>}
+   */
+  const waitFor = async (msg, fn) => {
+    const stop = logger.wait ? logger.wait(msg) : () => {};
+    try {
+      return await fn();
+    } finally {
+      stop();
+    }
+  };
 
   // selezione delle dir
   let selected = config.paths;
@@ -111,7 +127,7 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
       errors.push(`${p.name}: dir locale non trovata (${shortenHome(p.localAbs)})`);
       continue;
     }
-    const local = await scanLocal(p.localAbs, p.ignore);
+    const local = await waitFor(`Sto leggendo il contenuto di ${shortenHome(p.localAbs)}`, () => scanLocal(p.localAbs, p.ignore));
     if (!local.files.size && p.deleteRemote) {
       errors.push(`${p.name}: la dir locale non contiene file (build non eseguita?): il sync cancellerebbe tutto il contenuto remoto`);
       continue;
@@ -129,7 +145,7 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
 
   // 2. connessione e verifiche remote
   try {
-    await transport.connect();
+    await waitFor(`Connessione a ${config.host}`, () => transport.connect());
   } catch (err) {
     logger.error(`Connessione a ${config.host} non riuscita: ${err.message}`);
     return 1;
@@ -168,7 +184,7 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
         if (job.path.createRemote) {
           job.remoteMissing = true;
         } else {
-          errors.push(`${job.path.name}: dir remota non trovata (${job.remoteAbs}); usa createRemote: true per crearla`);
+          errors.push(`${job.path.name}: dir remota non trovata (${job.remoteAbs}); togli createRemote: false per crearla`);
         }
       }
     }
@@ -181,11 +197,13 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
     // 3. differenze e riepilogo
     for (const job of jobs) {
       const p = job.path;
-      const remote = job.remoteMissing ? emptyRemoteScan() : await scanRemote(transport, job.remoteAbs, p.ignore);
+      const remote = job.remoteMissing
+        ? emptyRemoteScan()
+        : await waitFor(`Sto leggendo il contenuto di ${config.host}:${job.remoteAbs}`, () => scanRemote(transport, job.remoteAbs, p.ignore));
 
       let state = null;
       if (!p.uniqueName) {
-        await hashAll(job.local.files);
+        await waitFor(`Sto calcolando gli hash dei file di ${shortenHome(p.localAbs)}`, () => hashAll(job.local.files));
         job.stateFile = stateFilePath(stateDir, config.host, job.remoteAbs);
         state = full ? null : readState(job.stateFile);
       }
@@ -211,14 +229,7 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
       printSummary(job, { verbose: verbose || dryRun, logger });
     }
 
-    if (dryRun) {
-      printReport(jobs, { dryRun, logger });
-      writeDryRunLog(dryRunLogFile, config, jobs, { full });
-      logger.info(`Dettaglio delle operazioni in ${shortenHome(dryRunLogFile)}\n`);
-      return 0;
-    }
-
-    // 4. conferme
+    // 4. conferme (anche in simulazione, per verificare l'intero flusso)
     for (const job of jobs) {
       if (!opsCount(job.diff) && !job.remoteMissing) {
         job.status = 'done';
@@ -227,14 +238,21 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
       if (yes) {
         continue;
       }
-      const answer = await ask(`Sincronizzare ${color.bold(job.path.name)}?`);
+      const answer = await ask(`Sincronizzare ${color.bold(job.path.name)}?${dryRun ? color.yellow(' (simulazione)') : ''}`);
       if (answer === 'abort') {
-        logger.warn('Operazione annullata, nessuna modifica effettuata.');
+        logger.warn(dryRun ? 'Simulazione annullata.' : 'Operazione annullata, nessuna modifica effettuata.');
         return 0;
       }
       if (answer === 'no') {
         job.status = 'skipped';
       }
+    }
+
+    if (dryRun) {
+      printReport(jobs, { dryRun, logger });
+      writeDryRunLog(dryRunLogFile, config, jobs, { full });
+      logger.info(`Dettaglio delle operazioni in ${shortenHome(dryRunLogFile)}\n`);
+      return 0;
     }
 
     // 5. esecuzione
@@ -349,11 +367,12 @@ function printSummary(job, { verbose, logger }) {
   logger.info(`${color.bold(color.cyan(p.name))} ${color.dim(`${p.local} → ${job.remoteAbs}${job.remoteMissing ? ' (da creare)' : ''}${p.uniqueName ? ' · uniqueName' : ''}`)}`);
 
   const parts = [
-    `${diff.upload.length} da caricare`,
-    diff.uploadLast.length ? `${diff.uploadLast.length} alwaysLoad` : null,
+    diff.createDirs.length ? `${diff.createDirs.length} dir da creare` : null,
+    `${diff.upload.length + diff.uploadLast.length} da caricare${diff.uploadLast.length ? ` (di cui ${diff.uploadLast.length} alwaysLoad)` : ''}`,
     `${diff.remove.length} da cancellare`,
-    `${diff.unchanged.length} invariati`,
+    diff.removeDirs.length ? `${diff.removeDirs.length} dir da cancellare` : null,
     job.local.ignored ? `${job.local.ignored} ignorati` : null,
+    `${diff.unchanged.length} invariati`,
   ].filter(Boolean);
   logger.info(`  ${parts.join(', ')}`);
 

@@ -7,8 +7,7 @@ Sincronizza una o più dir del progetto con un server remoto via FTP, FTPS o SFT
 ftp-sync fa parte di `@massimo-cassandro/minimo`. Il trasporto usa un pacchetto esterno, da installare a seconda del protocollo:
 
 ```bash
-npm i -D basic-ftp          # ftp e ftps
-npm i -D ssh2-sftp-client   # sftp
+npm i -D basic-ftp ssh2-sftp-client # basic-ftp: ftp e ftps, ssh2-sftp-client: sftp
 ```
 
 Se il pacchetto necessario manca, lo script si ferma indicando il comando d'installazione.
@@ -28,11 +27,11 @@ Lo script si lancia normalmente dalla root del progetto.
 | Opzione | Descrizione |
 |---|---|
 | `--config <path>` | File di configurazione (default: `./_private/ftp-sync/ftp-config.mjs`) |
-| `--dry-run` | Simulazione: mostra le operazioni senza eseguirle e ne scrive il dettaglio in `ftp-sync-dry-run.log` |
+| `--dry-run` | Simulazione: mostra le operazioni senza eseguirle e ne scrive il dettaglio in `ftp-sync-dry-run.md` |
 | `--no-dry-run` | Esecuzione reale anche con `dryRun: true` nel file di configurazione |
 | `--only <nomi>` | Sincronizza solo le dir indicate (valori di `name`, separati da virgola) |
 | `--full` | Ignora il file di stato e ricarica tutti i file |
-| `-y`, `--yes` | Nessuna conferma; necessario senza terminale interattivo (es. script, CI) |
+| `-y`, `--yes` | Nessuna conferma, anche in simulazione; necessario senza terminale interattivo (es. script, CI) |
 | `-v`, `--verbose` | Elenca ogni file |
 | `-h`, `--help` | Aiuto |
 
@@ -51,16 +50,18 @@ Da aggiungere eventualmente agli script di `package.json`:
 
 1. Viene caricato e validato il file di configurazione. Se non esiste, lo script propone di crearne uno di esempio. Tutti gli errori (parametri mancanti, tipi errati, chiavi non riconosciute, con il suggerimento del nome corretto) vengono mostrati insieme.
 2. Controlli preliminari su **tutte** le dir, prima di qualsiasi modifica:
-   - le dir locali e remote devono esistere (le remote possono essere create con `createRemote: true`);
+   - le dir locali e remote devono esistere (le remote mancanti vengono create, salvo `createRemote: false`);
    - la dir remota risultante non può essere la root (`/`);
    - una dir locale vuota (o con soli file ignorati) blocca lo script se `deleteRemote` è attivo: il sync cancellerebbe tutto il contenuto remoto (caso tipico: build fallita o non eseguita).
-3. Per ogni dir viene mostrato il riepilogo delle operazioni previste (file da caricare, da cancellare, invariati, ignorati) e chiesta conferma: `Invio`/`y`/`Y` conferma, `n`/`N` salta la dir, `ESC` annulla tutto senza modifiche, `CTRL-C` interrompe. Le dir senza modifiche non richiedono conferma.
+3. Per ogni dir viene mostrato il riepilogo delle operazioni previste (dir da creare, file da caricare, file e dir da cancellare, ignorati, invariati) e chiesta conferma (anche in simulazione): `Invio`/`y`/`Y` conferma, `n`/`N` salta la dir, `ESC` annulla tutto senza modifiche, `CTRL-C` interrompe. Le dir senza modifiche non richiedono conferma.
 4. Esecuzione, nello stesso ordine per tutte le dir confermate:
    1. creazione delle dir remote mancanti;
    2. caricamento dei file nuovi o modificati;
    3. caricamento dei file `alwaysLoad` (`manifest.json`, `index.html`, …), che fanno riferimento ai file appena caricati;
    4. cancellazione dei file remoti obsoleti e delle dir rimaste vuote. Le cancellazioni di una dir vengono saltate se il caricamento ha prodotto errori.
 5. Report finale. Il codice di uscita è diverso da zero se c'è almeno un errore.
+
+Durante le operazioni più lunghe (connessione, lettura del contenuto delle dir locali e remote, calcolo degli hash) viene mostrato un messaggio di attesa con un indicatore animato.
 
 `CTRL-C` durante l'esecuzione completa l'operazione in corso, salva i file di stato e chiude la connessione; un secondo `CTRL-C` esce subito.
 
@@ -75,7 +76,7 @@ I file di stato si trovano in `.ftp-sync-state/`, all'interno di `ftpSyncDir`, u
 
 ### Simulazione
 
-Con `dryRun: true` nel file di configurazione o con `--dry-run`, il remoto viene letto ma non modificato, e i file di stato non vengono aggiornati. Il riepilogo è mostrato a video e il dettaglio completo (dir da creare, file da caricare con il motivo, file `alwaysLoad`, file e dir da cancellare, invariati, ignorati) viene scritto in `ftp-sync-dry-run.log`, all'interno di `ftpSyncDir`, sovrascritto a ogni simulazione.
+Con `dryRun: true` nel file di configurazione o con `--dry-run`, il remoto viene letto ma non modificato, e i file di stato non vengono aggiornati. Le conferme per dir vengono chieste come nell'esecuzione reale (salvo `--yes`), così da verificare l'intero flusso; le dir saltate sono indicate nel riepilogo e nel log. Il riepilogo è mostrato a video e il dettaglio completo viene scritto in `ftp-sync-dry-run.md`, all'interno di `ftpSyncDir`, sovrascritto a ogni simulazione. Il log è in markdown, con le sezioni in quest'ordine: dir da creare, file da caricare (con il motivo; i file `alwaysLoad` sono indicati come tali), file da cancellare, dir da cancellare, ignorati, invariati. I percorsi dei file locali sono link relativi al file di log, cliccabili nell'editor (es. CMD+click in VSCode) o nell'anteprima markdown; i file e le dir remoti da cancellare sono indicati con il percorso relativo alla dir remota.
 
 Utile soprattutto all'inizio di un nuovo setup: `dryRun: true` nel file di configurazione finché il log non conferma le operazioni attese, poi si toglie (o si usa `--no-dry-run`).
 
@@ -96,14 +97,14 @@ export default {
   secure: true, // solo ftps: true (FTPS esplicito) | 'implicit' (default: true), FAC
   secureOptions: { rejectUnauthorized: false }, // solo ftps: opzioni TLS di node, FAC
 
-  remoteRoot: '/public_html', // dir remota di base, OBBL
+  remotePath: '/public_html', // dir remota di base, OBBL
   projectRoot: '~/Sites/progetto', // default: prima dir con package.json risalendo dal file di configurazione, FAC
   ftpSyncDir: '_private/ftp-sync', // dir per file di stato e log, relativa a projectRoot (default: '_private/ftp-sync'), FAC
 
   alwaysLoad: ['manifest.json', /\.html$/], // file caricati sempre, dopo tutti gli altri (default: []), FAC
   ignore: [/\.map$/], // file/dir da ignorare, oltre a .DS_Store e Thumbs.db (default: []), FAC
   deleteRemote: true, // cancella i file remoti non presenti in locale (default: true), FAC
-  createRemote: false, // crea le dir remote mancanti invece di fermarsi con errore (default: false), FAC
+  createRemote: true, // crea le dir remote mancanti invece di fermarsi con errore (default: true), FAC
   timeout: 30000, // ms (default: 30000), FAC
   dryRun: false, // simulazione (default: false), FAC
 
@@ -111,7 +112,7 @@ export default {
     {
       name: 'build', // nome per log e messaggi (default: local), FAC
       local: 'public/build', // relativo a projectRoot, OBBL
-      remote: 'build', // relativo a remoteRoot (default: uguale a local), FAC
+      remote: 'build', // relativo a remotePath (default: uguale a local), FAC
       uniqueName: true, // ogni file ha un hash nel nome (default: false), FAC
       // alwaysLoad, ignore, deleteRemote, createRemote: ridefinibili per singola dir, FAC
     },
@@ -123,8 +124,8 @@ Note:
 
 - **Autenticazione SFTP**: password, chiave privata (con eventuale `passphrase`) o, in assenza di entrambe, l'agent SSH (`SSH_AUTH_SOCK`).
 - **FTP semplice** trasmette la password in chiaro: se il server lo supporta, preferire `ftps` o `sftp`. Con certificati non validi per l'host (frequente negli hosting condivisi) usare `secureOptions: { rejectUnauthorized: false }`.
-- **`ftpSyncDir`**: dir di lavoro di ftp-sync, relativa a `projectRoot` (`~` ammesso): contiene i file di stato (`.ftp-sync-state/`) e il log della simulazione (`ftp-sync-dry-run.log`). È anche la dir in cui viene cercato il file di configurazione (`ftp-config.mjs`) se non indicato con `--config`: se si usa un `ftpSyncDir` diverso dal default, il config va indicato con `--config`. Come il file di configurazione, va esclusa da git.
-- **`remoteRoot` relativo** (senza `/` iniziale): viene risolto rispetto alla dir di login.
+- **`ftpSyncDir`**: dir di lavoro di ftp-sync, relativa a `projectRoot` (`~` ammesso): contiene i file di stato (`.ftp-sync-state/`) e il log della simulazione (`ftp-sync-dry-run.md`). È anche la dir in cui viene cercato il file di configurazione (`ftp-config.mjs`) se non indicato con `--config`: se si usa un `ftpSyncDir` diverso dal default, il config va indicato con `--config`. Come il file di configurazione, va esclusa da git.
+- **`remotePath` relativo** (senza `/` iniziale): viene risolto rispetto alla dir di login.
 - **`ignore`**: le stringhe corrispondono al nome esatto di un file o di una dir in qualsiasi punto del percorso; le RegExp vengono testate sul percorso relativo alla dir (es. `js/app.js.map`). Valgono anche per i file remoti: un file remoto ignorato (es. `.htaccess`) non viene mai cancellato.
 - **`alwaysLoad`**: le stringhe corrispondono al nome del file o al percorso relativo completo; le RegExp vengono testate sul percorso relativo.
 - **Override per dir**: `alwaysLoad`, `ignore`, `deleteRemote` e `createRemote` sono globali ma ridefinibili per ogni dir in `paths` (un `ignore` per dir sostituisce quello globale); `uniqueName` esiste solo a livello di dir.

@@ -40,7 +40,8 @@ Opzioni:
   --no-dry-run         esecuzione reale anche con dryRun: true nel file di configurazione
   --only <nomi>        sincronizza solo le dir indicate (nomi separati da virgola)
   --full               ignora il file di stato e ricarica tutti i file
-  -y, --yes            nessuna conferma (necessario senza terminale interattivo)
+  -y, --yes            nessuna conferma, anche in simulazione (necessario senza terminale
+                       interattivo)
   -v, --verbose        elenca ogni file
   -h, --help           mostra questo aiuto
 `;
@@ -195,7 +196,8 @@ async function main() {
       dryRun,
       full: values.full,
       verbose: values.verbose,
-      yes: values.yes,
+      // senza terminale interattivo si arriva qui solo con --yes o in simulazione: nessuna conferma
+      yes: values.yes || !interactive,
       only: values.only ? values.only.split(',').map(s => s.trim()).filter(Boolean) : null,
     },
     ask: askKey,

@@ -135,7 +135,7 @@ export const color = {
 
 /**
  * Logger predefinito su console (sostituibile nei test).
- * @type {{info: Function, warn: Function, error: Function, progress: Function}}
+ * @type {{info: Function, warn: Function, error: Function, progress: Function, wait?: Function}}
  */
 export const consoleLogger = {
   /* eslint-disable no-console */
@@ -158,5 +158,38 @@ export const consoleLogger = {
     if (msg !== null) {
       process.stdout.write(msg.slice(0, (process.stdout.columns || 80) - 1));
     }
+  },
+
+  /**
+   * Messaggio di attesa per le operazioni lunghe (lettura di dir, calcolo degli hash), con un indicatore
+   * animato in fondo alla riga. Con TTY la riga viene cancellata al termine; senza TTY il messaggio
+   * viene scritto una sola volta, senza animazione.
+   * @param {string} msg - Testo del messaggio
+   * @returns {() => void} Funzione da chiamare al termine dell'operazione
+   */
+  wait: msg => {
+    const text = `${msg}. Attendi...`;
+    if (!process.stdout.isTTY) {
+      // eslint-disable-next-line no-console
+      console.log(text);
+      return () => {};
+    }
+    const frames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
+    const columns = (process.stdout.columns || 80) - 3;
+    // percorsi lunghi accorciati all'inizio, così l'indicatore resta visibile
+    const line = text.length > columns ? '…' + text.slice(text.length - columns + 1) : text;
+    let i = 0;
+    const draw = () => {
+      process.stdout.clearLine(0);
+      process.stdout.cursorTo(0);
+      process.stdout.write(`${line} ${color.cyan(frames[i++ % frames.length])}`);
+    };
+    draw();
+    const timer = setInterval(draw, 80);
+    return () => {
+      clearInterval(timer);
+      process.stdout.clearLine(0);
+      process.stdout.cursorTo(0);
+    };
   },
 };
