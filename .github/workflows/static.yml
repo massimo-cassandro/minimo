@@ -22,11 +22,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  # Build e deploy in due job separati: con upload e deploy nello stesso job
+  # deploy-pages a volte non trova l'artifact appena caricato
+  # (vedi https://github.com/actions/deploy-pages/issues/451)
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -44,9 +43,15 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          # path: '.'
           path: './_site'
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
