@@ -12,7 +12,7 @@ import { loaderPart, showLoader, hideLoader } from './src/loader.js';
 import { renderTbody } from './src/table-body.js';
 import { renderTfoot } from './src/tfoot.js';
 import { updateInfo } from './src/update-info.js';
-import { checkUnknownParams } from './src/check-params.js';
+import { checkMissingKeys, checkUnknownParams } from './src/check-params.js';
 import { applySortState, setSortListener } from './src/thead.js';
 import { setSearchListener, filterRows, normalizeSearchFields } from './src/search.js';
 import { sortRows } from './src/sorting.js';
@@ -997,6 +997,7 @@ export class JsonTable extends HTMLElement {
    */
   _setData(result) {
     this.data = result.rows;
+    checkMissingKeys(result.rows, this.cols, this.params, this);
     this.state.rows = parseRows(result.rows, this.cols, this.params);
     this.state.totRec = result.totRec;
     this.state.filteredRec = result.filteredRec;

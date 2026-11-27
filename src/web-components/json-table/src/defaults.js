@@ -95,6 +95,9 @@ import {
  * @property {IconDef|null} [boolFalseIcon] - Solo colonne `bool`: come `boolTrueIcon`, per i valori `false` (default: null)
  * @property {IconDef|null} [boolNullIcon] - Solo colonne `bool`: come `boolTrueIcon`, per i valori nulli o non booleani, al posto di
  *   `renderNullAs` (default: null)
+ * @property {boolean|null} [virtual] - Colonna "virtuale": la `key` è solo un identificatore e non corrisponde a un campo dei dati
+ *   (es. colonna azioni con `render`), quindi non viene segnalata se assente dal JSON. `null` = automatico: virtuale se la `key`
+ *   inizia con `_`; `false` rende reale anche una `key` con `_` iniziale (default: null)
  */
 
 /**

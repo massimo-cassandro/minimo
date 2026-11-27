@@ -506,6 +506,24 @@ Tutti i parametri sono impostabili sia da attributo HTML che come oggetto in `in
 
 Quando il nome sembra un errore di digitazione viene suggerito quello corretto, es. `` init(): `perpage` non riconosciuto, ignorato (forse `perPage`?) ``. Ogni avviso viene mostrato una sola volta; in produzione il controllo non viene eseguito.
 
+**Chiavi delle colonne assenti nei dati.** Con le stesse condizioni (sviluppo o `debug: true`), a ogni caricamento dei dati viene segnalata con un `console.error` ogni colonna la cui `key` non è presente in nessuna delle righe ricevute, es. `` cols: la chiave `activ` non è presente nei dati (forse `active`?) ``: senza segnalazione la colonna risulterebbe vuota, o con valori nulli nelle colonne `bool`, senza alcun errore. Vengono controllate anche le chiavi usate nei `render` stringa ([sintassi Mustache](#sintassi-mustache)): valori e sezioni, es. `` cols (render di `name`): la chiave `idd` del template non è presente nei dati (forse `id`?) ``. Questo controllo riguarda tutte le colonne, comprese quelle virtuali e quelle con `parse`, perché il template legge sempre i campi della riga.
+
+Un campo assente solo in alcune righe non viene segnalato (è considerato opzionale); lo stesso vale per una chiave annidata il cui livello superiore è `null` in tutte le righe (es. `owner.name` con `owner: null`), perché non si può stabilire se il campo esiste. Dal controllo della `key` della colonna sono escluse:
+
+- le colonne con `parse`, in cui la `key` può essere un semplice identificatore;
+- le colonne virtuali, la cui `key` non corrisponde a un campo dei dati (es. una colonna azioni con `render`): quelle con `virtual: true`, oppure, con `virtual` non impostato, quelle la cui `key` inizia con `_` (es. `_actions`). Se un campo del JSON inizia davvero con `_`, `virtual: false` rende reale la colonna e la include nel controllo.
+
+```js
+cols: [
+  { key: 'name', render: row => `<a href="/u/${row.id}">${row.name}</a>` }, // controllata
+  { key: 'actions', virtual: true, sortable: false, render: row => `…` },   // esclusa
+  { key: '_edit', sortable: false, render: row => `…` },                     // esclusa (prefisso `_`)
+  { key: '_id', virtual: false }                                             // controllata: `_id` è un campo del JSON
+]
+```
+
+Il rendering prosegue comunque; in produzione il controllo non viene eseguito.
+
 | Parametro | Tipo / default | Descrizione |
 |---|---|---|
 | `boolFalseIcon` | icona, vedi nota (icona `x-bold`) | Icona per i valori `false` (tipo bool). Sovrascrivibile per colonna ([Icone bool di colonna](#colonne-bool-icone)) |
@@ -817,6 +835,7 @@ cols: [
 | `sortValue` | valore o `row => valore` | non impostato (tipo di dato / valore grezzo) | Solo client-side: valore usato per l'ordinamento ([vedi sotto](#colonne-ricerca)) |
 | `tfootRender` | `(rows, td) => contenuto`, aggregato `'@…'` o stringa statica | `null` | Contenuto della cella del tfoot (solo se `tfoot` è `true`). `null` = cella vuota. I numeri restituiti dalla funzione sono formattati dal tipo di dato |
 | `title` | testo, HTML, Node, array domBuilder o funzione | la chiave | Contenuto del `<th>`. Nelle colonne ordinabili è il testo del pulsante |
+| `virtual` | boolean o `null` | `null` (automatico) | Se `true` la `key` è solo un identificatore, non un campo dei dati (es. colonna azioni con `render`), e la sua assenza dal JSON non viene segnalata. Con `null` la colonna è virtuale se la `key` inizia con `_`; `false` rende reale anche una `key` con `_` iniziale. Vedi [Chiavi delle colonne assenti nei dati](#parametri) |
 
 ### <a id="colonne-ricerca"></a>Ricerca e ordinamento
 

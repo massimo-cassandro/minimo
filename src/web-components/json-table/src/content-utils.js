@@ -279,6 +279,29 @@ export function resolveMustache(tpl, row, nullAs = '') {
 
 
 /**
+ * Chiavi dei dati usate in un template mustache (vedi `resolveMustache`), senza ripetizioni: valori (`[[key]]`,
+ * `[[& key]]`) e sezioni (`[[#key]]`, `[[^key]]`). Sono esclusi i segnaposti icona, le chiusure e i segnaposti vuoti.
+ *
+ * @param {string} tpl - Stringa del template
+ * @returns {string[]}
+ *
+ * @example
+ * mustacheKeys('[[#email]]<a href="mailto:[[email]]">[[& name]]</a>[[/email]] [[@icon:star]]');
+ * // → ['email', 'name']
+ */
+export function mustacheKeys(tpl) {
+  const keys = new Set();
+  for (const match of tpl.matchAll(MUSTACHE_TAG)) {
+    const { kind, key } = parseMustacheTag(match[1]);
+    if (key && kind !== 'icon' && kind !== 'close') {
+      keys.add(key);
+    }
+  }
+  return [...keys];
+}
+
+
+/**
  * Verifica la struttura delle sezioni di un template mustache (vedi `resolveMustache`) e restituisce la descrizione
  * degli errori: sezioni non chiuse, chiuse con una chiave diversa o chiusure senza apertura, segnaposti vuoti.
  * Viene usata una sola volta per colonna (vedi `parseCols`), così che gli avvisi non vengano ripetuti per ogni riga.

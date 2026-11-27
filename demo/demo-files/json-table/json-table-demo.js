@@ -625,6 +625,27 @@ export function jsonTableDemo(){
         ]
       }))
     },
+    'p Chiavi delle colonne non presenti nei dati (<code>console.error</code>, solo in sviluppo): <code>key</code> <code>boll</code> invece di <code>bool</code> (senza segnalazione la colonna mostrerebbe solo valori nulli) e chiave <code>idd</code> nel template mustache del <code>render</code>. Non vengono segnalate le colonne virtuali (<code>virtual: true</code> o <code>key</code> con prefisso <code>_</code>) e quelle con <code>parse</code>.',
+    {
+      tag: 'json-table',
+      callback: el => /** @type {JsonTable} */ (el).init({
+        data: demoData.slice(0, 6),
+        search: false,
+        cols: [
+          { key: 'id', dataType: 'id' },
+          // errore: la chiave corretta è `bool`
+          { key: 'boll', title: 'Attivo (key errata)', dataType: 'bool' },
+          // errore: `idd` nel template, la chiave corretta è `id`
+          { key: 'text', title: 'Testo (template errato)', render: '<a href="#/json-table?id=[[idd]]">[[text]]</a>' },
+          // nessun errore: valore calcolato con `parse`
+          { key: 'euroVat', title: 'Importo + IVA (parse)', dataType: 'euro', parse: row => row.euro * 1.22 },
+          // nessun errore: colonna virtuale esplicita
+          { key: 'actions', title: 'virtual: true', virtual: true, sortable: false, searchable: false, render: row => `<a href="#/json-table?edit=${row.id}">modifica</a>` },
+          // nessun errore: colonna virtuale per il prefisso `_`
+          { key: '_view', title: 'prefisso _', sortable: false, searchable: false, render: '<a href="#/json-table?view=[[id]]">vedi</a>' }
+        ]
+      })
+    },
     {
       tag: 'json-table',
       callback: el => /** @type {JsonTable} */ (el).init({ jsonUrl: '/demo-files/json-table/missing.json', cols: [{ key: 'id' }] })

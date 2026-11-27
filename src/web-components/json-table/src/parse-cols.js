@@ -50,7 +50,8 @@ export const colDefaults = {
   cellClass: null,
   boolTrueIcon: null,
   boolFalseIcon: null,
-  boolNullIcon: null
+  boolNullIcon: null,
+  virtual: null
 };
 
 /** Proprietà di colonna che sostituiscono le icone bool della tabella. */
