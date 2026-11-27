@@ -111,6 +111,17 @@ test('icone di colonna: classi boolTrue/boolFalse invariate', () => {
   assert.equal(col._type.internalCellClass(true, {}, params), col._type.internalCellClass(1, {}, params));
 });
 
+test('classi di cella: boolNull per i valori nulli o non booleani, distinta da boolTrue/boolFalse', () => {
+  const p = { ...params, classes: { ...params.classes, boolTrue: 'xT', boolFalse: 'xF', boolNull: 'xN' } };
+  const [col] = parseCols([{ key: 'v', dataType: 'bool' }], buildDataTypes(p), p);
+  const cls = v => col._type.internalCellClass(v, {}, p).split(/\s+/);
+  assert.ok(cls(null).includes('xN'));
+  assert.ok(cls('abc').includes('xN'));
+  assert.ok(!cls(null).includes('xF') && !cls(null).includes('xT'));
+  assert.ok(cls(false).includes('xF') && !cls(false).includes('xN'));
+  assert.ok(cls(true).includes('xT') && !cls(true).includes('xN'));
+});
+
 test('icone di colonna: i parametri della colonna ereditano quelli della tabella', () => {
   const [col] = parseCols([{ key: 'v', dataType: 'bool', boolTrueIcon: 'B' }], dataTypes, params);
   assert.equal(col._params.locale, params.locale);

@@ -108,6 +108,10 @@ json-table {
   .boolFalse {
     color: var(--jt-bool-false-color);
   }
+
+  .boolNull {
+    color: var(--jt-bool-null-color);
+  }
 }
 
 /* =>> overlay di caricamento */

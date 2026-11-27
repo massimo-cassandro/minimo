@@ -128,6 +128,13 @@ export default {
           $type: 'color',
           $value: '{status.danger.color}'
         }
+      },
+      null: {
+        color: {
+          $type: 'color',
+          $value: 'currentColor',
+          $description: 'Colore delle celle bool con valore nullo o non booleano'
+        }
       }
     },
 

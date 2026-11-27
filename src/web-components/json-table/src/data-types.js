@@ -176,7 +176,8 @@ export function builtInDataTypes(params) {
       return classnames(
         styles.boolCell, c.boolCell,
         bool === true && [styles.boolTrue, c.boolTrue],
-        bool === false && [styles.boolFalse, c.boolFalse]
+        bool === false && [styles.boolFalse, c.boolFalse],
+        bool === null && [styles.boolNull, c.boolNull]
       );
     },
     render: (value, row, p) => {

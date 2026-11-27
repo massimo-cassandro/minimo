@@ -584,6 +584,7 @@ Nomi delle classi assegnate agli elementi generati. Le classi interne di layout 
 |---|---|---|
 | `boolCell` | `null` | classe aggiuntiva per tutte le celle di tipo bool |
 | `boolFalse` | `null` | classe aggiuntiva per le celle bool con valore false |
+| `boolNull` | `null` | classe aggiuntiva per le celle bool con valore nullo o non booleano |
 | `boolTrue` | `null` | classe aggiuntiva per le celle bool con valore true |
 | `caption` | `null` | contenitore della caption |
 | `empty` | `null` | cella unica mostrata in assenza di righe |
@@ -1032,7 +1033,7 @@ cols: [
 - senza valore (o con `null`) resta l'icona della tabella (`boolTrueIcon`/`boolFalseIcon`/`boolNullIcon` dei parametri, di default le icone `check-bold`/`x-bold` di minimo e nessuna icona per i valori nulli)
 - `boolNullIcon` si applica ai valori `null`/`undefined` e a quelli non interpretabili come booleani (es. `'abc'`), al posto di `renderNullAs`
 - con `boolTrueOnly` viene usata solo `boolTrueIcon`: `false` e i valori nulli restano celle vuote, anche se la colonna definisce `boolFalseIcon` o `boolNullIcon`
-- classi e stili non cambiano: le celle mantengono le classi interne del tipo e le classi `boolTrue`/`boolFalse` di [`classes`](#parametri-classes) in base al valore (nessuna classe per i valori nulli), quindi anche un testo come `'B'` assume i colori `--jt-bool-true-color`/`--jt-bool-false-color`
+- classi e stili non cambiano: le celle mantengono le classi interne del tipo e le classi `boolTrue`/`boolFalse`/`boolNull` di [`classes`](#parametri-classes) in base al valore, quindi anche un testo come `'B'` assume i colori `--jt-bool-true-color`/`--jt-bool-false-color`/`--jt-bool-null-color` (quest'ultimo di default `currentColor`: per mostrare i nulli come i `false` impostare `--jt-bool-null-color: var(--jt-bool-false-color)`)
 - ordinamento e ricerca non cambiano (le colonne `bool` sono ordinabili sul valore e non ricercabili)
 - con un `render` di colonna che restituisce un contenuto le icone non vengono usate
 
@@ -2800,6 +2801,7 @@ Definite in `json-table.minimo.tokens.mjs` (namespace `--jt-*`):
 |---|---|
 | `--jt-bool-false-color` | `{status.danger.color}` |
 | `--jt-bool-icon-size` | `1.1em` |
+| `--jt-bool-null-color` | `currentColor` |
 | `--jt-bool-true-color` | `{status.success.color}` |
 | `--jt-busy-opacity` | `.5` |
 | `--jt-caption-color` | `{text.muted}` |

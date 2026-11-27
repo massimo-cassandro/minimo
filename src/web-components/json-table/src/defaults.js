@@ -149,6 +149,7 @@ import {
  * @property {string|null} [boolCell] - Classe extra di ogni cella `bool` (default: null)
  * @property {string|null} [boolTrue] - Classe extra delle celle `bool` il cui valore è `true` (default: null)
  * @property {string|null} [boolFalse] - Classe extra delle celle `bool` il cui valore è `false` (default: null)
+ * @property {string|null} [boolNull] - Classe extra delle celle `bool` il cui valore è nullo o non booleano (default: null)
  * @property {string|null} [loader] - Contenitore dello spinner di caricamento, iniziale e overlay (vedi `loader`) (default: null)
  * @property {string|null} [loaderSpinner] - Spinner di caricamento, aggiunta a `spinner` di minimo o al contenitore di `loaderIcon` (default: null)
  */
@@ -594,6 +595,7 @@ export const defaults = {
     boolCell: null,
     boolTrue: null,
     boolFalse: null,
+    boolNull: null,
     loader: null,
     loaderSpinner: null
   },

@@ -233,6 +233,7 @@
 
   --jt-bool-false-color: var(--status-danger-color);
   --jt-bool-icon-size: 1.1em;
+  --jt-bool-null-color: currentColor;
   --jt-bool-true-color: var(--status-success-color);
   --jt-busy-opacity: .5;
   --jt-caption-color: var(--text-muted);
