@@ -116,7 +116,7 @@ async function sync(root, config, transport, options = {}) {
   return runSync({
     config, transport, options: { yes: true, ...options }, logger: silentLogger,
     stateDir: path.join(config.ftpSyncDir, '.ftp-sync-state'),
-    dryRunLogFile: path.join(config.ftpSyncDir, 'ftp-sync-dry-run.md'),
+    logDir: config.ftpSyncDir,
     ask: async () => 'yes',
   });
 }
@@ -291,7 +291,7 @@ test('runSync: blocco con dir locale vuota o dir remota mancante', async () => {
   const { errors, logger } = collectingLogger();
   const config = makeConfig(root, { createRemote: false });
   const code = await runSync({
-    config, transport: fakeTransport(), options: { yes: true }, logger, stateDir: root, dryRunLogFile: root,
+    config, transport: fakeTransport(), options: { yes: true }, logger, stateDir: root, logDir: root,
   });
   assert.equal(code, 1);
   assert.match(errors[0], /non contiene file/);
@@ -299,7 +299,7 @@ test('runSync: blocco con dir locale vuota o dir remota mancante', async () => {
   writeFiles(root, { 'build/a.js': 'a' });
   const t = fakeTransport();
   const res = collectingLogger();
-  assert.equal(await runSync({ config, transport: t, options: { yes: true }, logger: res.logger, stateDir: root, dryRunLogFile: root }), 1);
+  assert.equal(await runSync({ config, transport: t, options: { yes: true }, logger: res.logger, stateDir: root, logDir: root }), 1);
   assert.match(res.errors[0], /dir remota non trovata/);
   assert.equal(t.ops.length, 0);
 });
@@ -322,35 +322,37 @@ test('runSync in simulazione: nessuna modifica, log scritto', async () => {
   assert.deepEqual(t.ops, []);
   assert.ok(!fs.existsSync(path.join(root, '_private', 'ftp-sync', '.ftp-sync-state')));
 
-  const log = fs.readFileSync(path.join(root, '_private', 'ftp-sync', 'ftp-sync-dry-run.md'), 'utf8');
-  assert.match(log, /### File da caricare \(1\)\n\n- \[a\.js\]\(\.\.\/\.\.\/build\/a\.js\) — nuovo/);
-  assert.match(log, /### File da cancellare \(1\)\n\n- `old\.js`/);
-  assert.match(log, /### Ignorati \(locali\) \(1\)\n\n- \[b\.js\.map\]\(\.\.\/\.\.\/build\/b\.js\.map\)/);
+  const log = fs.readFileSync(path.join(root, '_private', 'ftp-sync', 'ftp-sync-dry-run.log.md'), 'utf8');
+  assert.match(log, /## 1\. File da caricare \(1\)\n\n- \*\*build\*\* \(1\)\n {2}- \[a\.js\]\(\.\.\/\.\.\/build\/a\.js\) — nuovo/);
+  assert.match(log, /## 2\. File da cancellare \(1\)\n\n- \*\*build\*\* \(1\)\n {2}- `old\.js`/);
+  assert.match(log, /## 4\. File ignorati \(locali\) \(1\)\n\n- \*\*build\*\* \(1\)\n {2}- \[b\.js\.map\]\(\.\.\/\.\.\/build\/b\.js\.map\)/);
 
-  // ordine delle sezioni
-  const titles = [...log.matchAll(/^### (.+?) \(/gm)].map(m => m[1]);
-  assert.deepEqual(titles, ['Dir da creare', 'File da caricare', 'File da cancellare', 'Dir da cancellare', 'Ignorati', 'Invariati']);
+  // ordine delle sezioni: prima per tipo di operazione, poi per dir
+  const titles = [...log.matchAll(/^## (.+?) \(/gm)].map(m => m[1]);
+  assert.deepEqual(titles, [
+    '1. File da caricare', '2. File da cancellare', '3. Dir da creare e da cancellare', '4. File ignorati', '5. File invariati',
+  ]);
 });
 
 test('runSync in simulazione: conferme richieste, dir saltata segnalata nel log', async () => {
-  const root = makeProject({ 'build/a.js': 'a' });
-  const config = makeConfig(root);
-  const t = fakeTransport({ dirs: ['/home/user/www', '/home/user/www/build'] });
+  const root = makeProject({ 'build/a.js': 'a', 'assets/b.css': 'b' });
+  const config = makeConfig(root, { paths: [{ name: 'build', local: 'build' }, { local: 'assets' }] });
+  const t = fakeTransport({ dirs: ['/home/user/www', '/home/user/www/build', '/home/user/www/assets'] });
   const questions = [];
   const code = await runSync({
     config, transport: t, options: { dryRun: true }, logger: silentLogger,
     stateDir: path.join(config.ftpSyncDir, '.ftp-sync-state'),
-    dryRunLogFile: path.join(config.ftpSyncDir, 'ftp-sync-dry-run.md'),
+    logDir: config.ftpSyncDir,
     ask: async q => {
       questions.push(q);
-      return 'no';
+      return q.includes('build') ? 'no' : 'yes';
     },
   });
   assert.equal(code, 0);
-  assert.equal(questions.length, 1);
+  assert.equal(questions.length, 3); // scelta delle due dir + conferma finale
   assert.deepEqual(t.ops, []);
-  const log = fs.readFileSync(path.join(root, '_private', 'ftp-sync', 'ftp-sync-dry-run.md'), 'utf8');
-  assert.match(log, /## build \(saltata\)/);
+  const log = fs.readFileSync(path.join(root, '_private', 'ftp-sync', 'ftp-sync-dry-run.log.md'), 'utf8');
+  assert.match(log, /- \*\*build\*\* \(saltata\)/);
 });
 
 test('runSync: --only con nome sconosciuto', async () => {
@@ -358,8 +360,28 @@ test('runSync: --only con nome sconosciuto', async () => {
   const { errors, logger } = collectingLogger();
   const code = await runSync({
     config: makeConfig(root), transport: fakeTransport(), options: { only: ['buidl'] }, logger,
-    stateDir: root, dryRunLogFile: root,
+    stateDir: root, logDir: root,
   });
   assert.equal(code, 1);
   assert.match(errors[0], /forse 'build'/);
+});
+
+test('runSync: log dell\'esecuzione reale con data nel nome, file precedenti mantenuti', async () => {
+  const root = makeProject({ 'build/a.js': 'a', 'build/sub/b.js': 'b' });
+  const config = makeConfig(root);
+  const t = fakeTransport({ dirs: ['/home/user/www', '/home/user/www/build'] });
+  t.files.set('/home/user/www/build/old.js', Buffer.from('o'));
+  const logDir = path.join(root, '_private', 'ftp-sync');
+  fs.mkdirSync(logDir, { recursive: true });
+  fs.writeFileSync(path.join(logDir, 'ftp-sync.2000-01-01-00-00-00.log.md'), 'vecchio');
+
+  assert.equal(await sync(root, config, t), 0);
+
+  const logs = fs.readdirSync(logDir).filter(f => /^ftp-sync\.\d{4}(-\d{2}){5}\.log\.md$/.test(f));
+  assert.equal(logs.length, 2);
+  const log = fs.readFileSync(path.join(logDir, logs.find(f => !f.startsWith('ftp-sync.2000'))), 'utf8');
+  assert.match(log, /## 1\. File caricati \(2\)\n\n- \*\*build\*\* \(2\)\n {2}- \[a\.js\]\(\.\.\/\.\.\/build\/a\.js\) — nuovo/);
+  assert.match(log, /## 2\. File cancellati \(1\)\n\n- \*\*build\*\* \(1\)\n {2}- `old\.js`/);
+  assert.match(log, /## 3\. Dir create e cancellate \(1\)\n\n- \*\*build\*\* \(1\)\n {2}- \[sub\/\]\(\.\.\/\.\.\/build\/sub\) — creata/);
+  assert.doesNotMatch(log, /invariati/i);
 });

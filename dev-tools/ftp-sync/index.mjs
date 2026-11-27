@@ -17,7 +17,7 @@ import { loadConfig, DEFAULT_FTP_SYNC_DIR } from './src/load-config.mjs';
 import { configTemplate } from './src/config-template.mjs';
 import { createTransport } from './src/transports/index.mjs';
 import { STATE_DIRNAME } from './src/state-file.mjs';
-import { DRY_RUN_LOG_FILENAME } from './src/dry-run-log.mjs';
+import { DRY_RUN_LOG_FILENAME } from './src/sync-log.mjs';
 import { runSync } from './src/sync.mjs';
 import { askKey } from './src/prompt.mjs';
 import { color, shortenHome } from './src/utils.mjs';
@@ -191,7 +191,7 @@ async function main() {
     config,
     transport,
     stateDir: path.join(config.ftpSyncDir, STATE_DIRNAME),
-    dryRunLogFile: path.join(config.ftpSyncDir, DRY_RUN_LOG_FILENAME),
+    logDir: config.ftpSyncDir,
     options: {
       dryRun,
       full: values.full,

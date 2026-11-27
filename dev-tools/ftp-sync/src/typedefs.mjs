@@ -38,7 +38,7 @@
  * @property {boolean} [deleteRemote] - Cancella i file remoti non presenti in locale (default: true)
  * @property {boolean} [createRemote] - Crea le dir remote mancanti invece di fermarsi con errore (default: true)
  * @property {number} [timeout] - Timeout in ms (default: 30000)
- * @property {boolean} [dryRun] - Simulazione: nessuna modifica sul remoto, dettaglio delle operazioni in ftp-sync-dry-run.log (in ftpSyncDir); `--dry-run` / `--no-dry-run` da riga di comando hanno la precedenza (default: false)
+ * @property {boolean} [dryRun] - Simulazione: nessuna modifica sul remoto, dettaglio delle operazioni in ftp-sync-dry-run.log.md (in ftpSyncDir); `--dry-run` / `--no-dry-run` da riga di comando hanno la precedenza (default: false)
  * @property {FtpSyncPath[]} paths - Dir da sincronizzare
  */
 

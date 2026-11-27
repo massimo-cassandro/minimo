@@ -168,7 +168,7 @@ export const consoleLogger = {
    * @returns {() => void} Funzione da chiamare al termine dell'operazione
    */
   wait: msg => {
-    const text = `${msg}. Attendi...`;
+    const text = `${msg}...`;
     if (!process.stdout.isTTY) {
       // eslint-disable-next-line no-console
       console.log(text);

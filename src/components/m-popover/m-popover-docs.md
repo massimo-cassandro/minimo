@@ -193,7 +193,7 @@ Senza alcun contenuto valido il popover non viene aperto e viene emesso un error
 
 Quando il popover non ci sta, il browser lo sposta per tenerlo dentro la finestra, a una distanza dai bordi pari a `--ppo-viewport-margin`. Con il CSS anchor positioning questa distanza vale per le posizioni centrate (`top`, `right`, `bottom`, `left`) ed è ottenuta con un margine sui lati perpendicolari alla posizione: nelle varianti `-start` / `-end` sposterebbe l'allineamento con il bordo del trigger, quindi non viene applicata. Con il posizionamento JS vale per tutte le posizioni.
 
-Con il CSS anchor positioning il popover segue il trigger anche con lo scroll e viene nascosto quando il trigger esce dall'area visibile del suo contenitore (`position-visibility: anchors-visible`). Vedi [Supporto browser](#supporto) per il posizionamento senza anchor positioning.
+Con il CSS anchor positioning il popover segue il trigger anche con lo scroll e viene nascosto quando il trigger esce dall'area visibile del suo contenitore (`position-visibility: anchors-visible`, o `anchor-visible` dove supportato: il valore plurale è deprecato in Chrome). Vedi [Supporto browser](#supporto) per il posizionamento senza anchor positioning.
 
 [↑ indice](#indice)
 

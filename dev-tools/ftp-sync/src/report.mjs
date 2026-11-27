@@ -14,7 +14,7 @@ export function printReport(jobs, { dryRun, logger }) {
   logger.info(color.bold(`\n${dryRun ? 'Riepilogo (simulazione)' : 'Report'}`));
 
   for (const job of jobs) {
-    const { diff, stats, errors, local } = job;
+    const { diff, done, errors, local } = job;
     const name = color.bold(job.path.name);
 
     if (job.status === 'skipped') {
@@ -34,7 +34,7 @@ export function printReport(jobs, { dryRun, logger }) {
       continue;
     }
 
-    const line = `${stats.uploaded} caricati, ${stats.removed} cancellati${ignored}, ${diff.unchanged.length} invariati`;
+    const line = `${done.uploaded.length} caricati, ${done.removed.length} cancellati${ignored}, ${diff.unchanged.length} invariati`;
     if (!errors.length) {
       logger.info(`- ${name}: ${color.green(line)}`);
       continue;

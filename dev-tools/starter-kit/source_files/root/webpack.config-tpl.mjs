@@ -123,7 +123,7 @@ const devServerPort = [[port5700]]
   ('Default', 'Profile 1', ...), non il nome visualizzato. L'elenco è in
   `~/Library/Application Support/Google/Chrome/Local State` (profile.info_cache).
   Sovrascrivibile con la variabile d'ambiente CHROME_PROFILE; null o '' = profilo predefinito */
-  ,chromeProfile = process.env.CHROME_PROFILE ?? null //'Profile 1' = mbn / 'Profile 3' = mg2
+  ,chromeProfile = process.env.CHROME_PROFILE ?? null //'Profile 1' = mbn / 'Default' = mgm
   ,useSass = false
 
   // css in dev: true = iniettato con style-loader (veloce, nessun asset css);

@@ -27,8 +27,10 @@
   max-inline-size: var(--ppo-max-width);
   padding: var(--ppo-padding-block) var(--ppo-padding-inline);
   margin: 0;
-  /* stylelint-disable-next-line declaration-property-value-no-unknown */
-  position-visibility: anchors-visible;
+  /* `anchor-visible` (singolare) sostituisce `anchors-visible`, deprecato in Chrome, ma ha ancora
+     un supporto limitato: dove non è riconosciuto viene scartato e resta il vecchio valore */
+  position-visibility: anchors-visible; /* stylelint-disable declaration-property-value-no-unknown */
+  position-visibility: anchor-visible;
   overflow: visible;
   font-size: var(--ppo-font-size);
   /* il popover sta nel DOM accanto al trigger: gli stili di testo ereditati dal contesto vengono reimpostati

@@ -53,7 +53,7 @@ export function mPopoverDemo() {
           data-minimo-popover-placement="${p}">${p}</button>`).join('')}
       </div>
       <p>Contenitore con scroll: scorrere fino al pulsante, aprire il popup e continuare a scorrere: il popup segue il
-      pulsante e si nasconde quando il pulsante esce del tutto dall'area visibile (<code>position-visibility: anchors-visible</code>,
+      pulsante e si nasconde quando il pulsante esce del tutto dall'area visibile (<code>position-visibility: anchors-visible</code> / <code>anchor-visible</code>,
       solo con il supporto dell'anchor positioning).</p>
       <div class="${styles.scroller}"><div>
         <button type="button" class="btn btn-primary" data-minimo-popover="Popup dentro un contenitore con scroll"

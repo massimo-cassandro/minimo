@@ -27,7 +27,7 @@ Lo script si lancia normalmente dalla root del progetto.
 | Opzione | Descrizione |
 |---|---|
 | `--config <path>` | File di configurazione (default: `./_private/ftp-sync/ftp-config.mjs`) |
-| `--dry-run` | Simulazione: mostra le operazioni senza eseguirle e ne scrive il dettaglio in `ftp-sync-dry-run.md` |
+| `--dry-run` | Simulazione: mostra le operazioni senza eseguirle e ne scrive il dettaglio in `ftp-sync-dry-run.log.md` |
 | `--no-dry-run` | Esecuzione reale anche con `dryRun: true` nel file di configurazione |
 | `--only <nomi>` | Sincronizza solo le dir indicate (valori di `name`, separati da virgola) |
 | `--full` | Ignora il file di stato e ricarica tutti i file |
@@ -77,9 +77,13 @@ I file di stato si trovano in `.ftp-sync-state/`, all'interno di `ftpSyncDir`, u
 
 ### Simulazione
 
-Con `dryRun: true` nel file di configurazione o con `--dry-run`, il remoto viene letto ma non modificato, e i file di stato non vengono aggiornati. La scelta delle dir e la conferma finale vengono chieste come nell'esecuzione reale (salvo `--yes`), così da verificare l'intero flusso; le dir saltate sono indicate nel riepilogo e nel log (senza dettaglio, dato che non vengono analizzate). Il riepilogo è mostrato a video e il dettaglio completo viene scritto in `ftp-sync-dry-run.md`, all'interno di `ftpSyncDir`, sovrascritto a ogni simulazione. Il log è in markdown, con le sezioni in quest'ordine: dir da creare, file da caricare (con il motivo; i file `alwaysLoad` sono indicati come tali), file da cancellare, dir da cancellare, ignorati, invariati. I percorsi dei file locali sono link relativi al file di log, cliccabili nell'editor (es. CMD+click in VSCode) o nell'anteprima markdown; i file e le dir remoti da cancellare sono indicati con il percorso relativo alla dir remota.
+Con `dryRun: true` nel file di configurazione o con `--dry-run`, il remoto viene letto ma non modificato, e i file di stato non vengono aggiornati. La scelta delle dir e la conferma finale vengono chieste come nell'esecuzione reale (salvo `--yes`), così da verificare l'intero flusso; le dir saltate sono indicate nel riepilogo e nel log (senza dettaglio, dato che non vengono analizzate). Il riepilogo è mostrato a video e il dettaglio completo viene scritto in `ftp-sync-dry-run.log.md`, all'interno di `ftpSyncDir`, sovrascritto a ogni simulazione. Il log è in markdown: dopo l'elenco delle dir analizzate (o saltate), le operazioni sono raggruppate prima per tipo e poi per dir, nelle sezioni 1. file da caricare (con il motivo; i file `alwaysLoad` sono indicati come tali), 2. file da cancellare, 3. dir da creare e da cancellare, 4. file ignorati, 5. file invariati. I percorsi dei file locali sono link relativi al file di log, cliccabili nell'editor (es. CMD+click in VSCode) o nell'anteprima markdown; i file e le dir remoti da cancellare sono indicati con il percorso relativo alla dir remota.
 
 Utile soprattutto all'inizio di un nuovo setup: `dryRun: true` nel file di configurazione finché il log non conferma le operazioni attese, poi si toglie (o si usa `--no-dry-run`).
+
+### Log dell'esecuzione reale
+
+Al termine di ogni esecuzione reale (anche se interrotta) viene scritto in `ftpSyncDir` un nuovo file `ftp-sync.AAAA-MM-GG-HH-mm-ss.log.md`, con data e ora dell'esecuzione nel nome e nell'intestazione. I log precedenti non vengono cancellati: la pulizia è a cura dell'utente. Il log contiene solo le operazioni effettivamente riuscite, raggruppate prima per tipo e poi per dir: 1. file caricati (con il motivo), 2. file cancellati, 3. dir create e cancellate; seguono gli eventuali errori. I file invariati e ignorati non sono riportati.
 
 ## File di configurazione
 
@@ -125,7 +129,7 @@ Note:
 
 - **Autenticazione SFTP**: password, chiave privata (con eventuale `passphrase`) o, in assenza di entrambe, l'agent SSH (`SSH_AUTH_SOCK`).
 - **FTP semplice** trasmette la password in chiaro: se il server lo supporta, preferire `ftps` o `sftp`. Con certificati non validi per l'host (frequente negli hosting condivisi) usare `secureOptions: { rejectUnauthorized: false }`.
-- **`ftpSyncDir`**: dir di lavoro di ftp-sync, relativa a `projectRoot` (`~` ammesso): contiene i file di stato (`.ftp-sync-state/`) e il log della simulazione (`ftp-sync-dry-run.md`). È anche la dir in cui viene cercato il file di configurazione (`ftp-config.mjs`) se non indicato con `--config`: se si usa un `ftpSyncDir` diverso dal default, il config va indicato con `--config`. Come il file di configurazione, va esclusa da git.
+- **`ftpSyncDir`**: dir di lavoro di ftp-sync, relativa a `projectRoot` (`~` ammesso): contiene i file di stato (`.ftp-sync-state/`), il log della simulazione (`ftp-sync-dry-run.log.md`) e i log delle esecuzioni reali (`ftp-sync.AAAA-MM-GG-HH-mm-ss.log.md`). È anche la dir in cui viene cercato il file di configurazione (`ftp-config.mjs`) se non indicato con `--config`: se si usa un `ftpSyncDir` diverso dal default, il config va indicato con `--config`. Come il file di configurazione, va esclusa da git.
 - **`remotePath` relativo** (senza `/` iniziale): viene risolto rispetto alla dir di login.
 - **`ignore`**: le stringhe corrispondono al nome esatto di un file o di una dir in qualsiasi punto del percorso; le RegExp vengono testate sul percorso relativo alla dir (es. `js/app.js.map`). Valgono anche per i file remoti: un file remoto ignorato (es. `.htaccess`) non viene mai cancellato.
 - **`alwaysLoad`**: le stringhe corrispondono al nome del file o al percorso relativo completo; le RegExp vengono testate sul percorso relativo.
@@ -146,7 +150,7 @@ ftp-sync/
     ├── diff.mjs            # calcolo delle operazioni
     ├── state-file.mjs      # file di stato
     ├── sync.mjs            # motore di sincronizzazione
-    ├── dry-run-log.mjs     # log della simulazione
+    ├── sync-log.mjs        # log della simulazione e dell'esecuzione reale
     ├── report.mjs          # report finale
     └── transports/         # adattatori per basic-ftp (ftp, ftps) e ssh2-sftp-client (sftp)
 ```

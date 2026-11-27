@@ -13,6 +13,7 @@ import { DEFAULT_IGNORE, expandHome, suggest } from './utils.mjs';
 /**
  * @typedef {Object} ResolvedPath
  * @property {string} name - Nome per log e messaggi
+ * @property {string} label - Nome per i messaggi di avanzamento: `name` se indicato in configurazione, altrimenti `remote`
  * @property {string} local - Percorso locale, come indicato in configurazione
  * @property {string} localAbs - Percorso locale assoluto
  * @property {string} remote - Percorso remoto relativo a `remotePath`
@@ -271,6 +272,7 @@ export function resolveConfig(raw, configPath) {
 
       paths.push({
         name,
+        label: typeof item.name === 'string' && item.name ? item.name : remote,
         local: item.local,
         localAbs: projectRoot ? path.resolve(projectRoot, expandHome(item.local)) : '',
         remote,

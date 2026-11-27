@@ -22,7 +22,7 @@ import { scanRemote, emptyRemoteScan } from './remote-files.mjs';
 import { computeDiff } from './diff.mjs';
 import { stateFilePath, readState, writeState } from './state-file.mjs';
 import { printReport } from './report.mjs';
-import { writeDryRunLog } from './dry-run-log.mjs';
+import { writeDryRunLog, writeSyncLog, DRY_RUN_LOG_FILENAME, syncLogFilename } from './sync-log.mjs';
 import { color, consoleLogger, shortenHome, suggest } from './utils.mjs';
 
 
@@ -45,9 +45,17 @@ import { color, consoleLogger, shortenHome, suggest } from './utils.mjs';
  * @property {string|null} stateFile
  * @property {Object<string, {hash: string, size: number}>} nextState
  * @property {'pending'|'skipped'|'done'} status
- * @property {{uploaded: number, removed: number}} stats
+ * @property {{uploaded: string[], removed: string[], createdDirs: string[], removedDirs: string[]}} done - Operazioni
+ *   riuscite (percorsi relativi alla dir; `''` in `createdDirs` indica la dir remota stessa)
  * @property {Array<{rel: string, message: string}>} errors
  */
+
+
+/**
+ * Operazioni riuscite, inizialmente vuote.
+ * @returns {Job['done']}
+ */
+const emptyDone = () => ({ uploaded: [], removed: [], createdDirs: [], removedDirs: [] });
 
 
 /**
@@ -65,7 +73,7 @@ const opsCount = diff => diff.upload.length + diff.uploadLast.length + diff.remo
  * @param {import('./load-config.mjs').FtpSyncResolvedConfig} params.config - Configurazione risolta
  * @param {import('./transports/index.mjs').Transport} params.transport - Trasporto (non ancora connesso)
  * @param {string} params.stateDir - Dir dei file di stato
- * @param {string} params.dryRunLogFile - File di log della simulazione
+ * @param {string} params.logDir - Dir dei file di log (simulazione ed esecuzione reale)
  * @param {SyncOptions} params.options - Opzioni da riga di comando (default: {})
  * @param {(question: string) => Promise<'yes'|'no'|'abort'>} params.ask - Funzione di conferma
  * @param {typeof consoleLogger} params.logger - Output (default: console)
@@ -77,13 +85,13 @@ const opsCount = diff => diff.upload.length + diff.uploadLast.length + diff.remo
  *   config: resolvedConfig, // configurazione risolta, OBBL
  *   transport: await createTransport(resolvedConfig), // trasporto, OBBL
  *   stateDir: '/path/to/_private/ftp-sync/.ftp-sync-state', // dir dei file di stato, OBBL
- *   dryRunLogFile: '/path/to/_private/ftp-sync/ftp-sync-dry-run.md', // log della simulazione, OBBL
+ *   logDir: '/path/to/_private/ftp-sync', // dir dei file di log, OBBL
  *   options: {}, // opzioni da riga di comando, FAC
  *   ask: askKey, // funzione di conferma, OBBL salvo options.yes
  *   logger: consoleLogger, // output, FAC
  * });
  */
-export async function runSync({ config, transport, stateDir, dryRunLogFile, options = {}, ask, logger = consoleLogger }) {
+export async function runSync({ config, transport, stateDir, logDir, options = {}, ask, logger = consoleLogger }) {
   const { dryRun = false, full = false, verbose = false, yes = false, only = null } = options;
 
   /**
@@ -151,7 +159,7 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
     if (skippedNames.has(p.name)) {
       jobs.push({
         path: p, local: null, remoteAbs: '', remoteMissing: false, diff: null, stateFile: null, nextState: {},
-        status: 'skipped', stats: { uploaded: 0, removed: 0 }, errors: [],
+        status: 'skipped', done: emptyDone(), errors: [],
       });
       continue;
     }
@@ -159,14 +167,14 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
       errors.push(`${p.name}: dir locale non trovata (${shortenHome(p.localAbs)})`);
       continue;
     }
-    const local = await waitFor(`Sto leggendo il contenuto di ${shortenHome(p.localAbs)}`, () => scanLocal(p.localAbs, p.ignore));
+    const local = await waitFor(`lista file locali di ${p.label}`, () => scanLocal(p.localAbs, p.ignore));
     if (!local.files.size && p.deleteRemote) {
       errors.push(`${p.name}: la dir locale non contiene file (build non eseguita?): il sync cancellerebbe tutto il contenuto remoto`);
       continue;
     }
     jobs.push({
       path: p, local, remoteAbs: '', remoteMissing: false, diff: null, stateFile: null, nextState: {},
-      status: 'pending', stats: { uploaded: 0, removed: 0 }, errors: [],
+      status: 'pending', done: emptyDone(), errors: [],
     });
   }
 
@@ -233,11 +241,11 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
       const p = job.path;
       const remote = job.remoteMissing
         ? emptyRemoteScan()
-        : await waitFor(`Sto leggendo il contenuto di ${config.host}:${job.remoteAbs}`, () => scanRemote(transport, job.remoteAbs, p.ignore));
+        : await waitFor(`lista file di ${p.label}`, () => scanRemote(transport, job.remoteAbs, p.ignore));
 
       let state = null;
       if (!p.uniqueName) {
-        await waitFor(`Sto calcolando gli hash dei file di ${shortenHome(p.localAbs)}`, () => hashAll(job.local.files));
+        await waitFor(`calcolo hash dei file di ${p.label}`, () => hashAll(job.local.files));
         job.stateFile = stateFilePath(stateDir, config.host, job.remoteAbs);
         state = full ? null : readState(job.stateFile);
       }
@@ -282,6 +290,7 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
 
     if (dryRun) {
       printReport(jobs, { dryRun, logger });
+      const dryRunLogFile = path.join(logDir, DRY_RUN_LOG_FILENAME);
       writeDryRunLog(dryRunLogFile, config, jobs, { full });
       logger.info(`Dettaglio delle operazioni in ${shortenHome(dryRunLogFile)}\n`);
       return 0;
@@ -314,12 +323,14 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
       try {
         if (job.remoteMissing) {
           await transport.ensureDir(job.remoteAbs);
+          job.done.createdDirs.push('');
         }
         for (const dir of job.diff.createDirs) {
           if (interrupted) {
             break;
           }
           await transport.ensureDir(`${job.remoteAbs}/${dir}`);
+          job.done.createdDirs.push(dir);
         }
       } catch (err) {
         job.errors.push({ rel: '(creazione dir)', message: err.message });
@@ -336,7 +347,7 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
           const file = job.local.files.get(rel);
           const ok = await step(job, color.green('+'), rel, () => transport.upload(file.abs, `${job.remoteAbs}/${rel}`));
           if (ok) {
-            job.stats.uploaded++;
+            job.done.uploaded.push(rel);
             if (job.stateFile) {
               job.nextState[rel] = { hash: file.hash, size: file.size };
             }
@@ -355,14 +366,16 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
           break;
         }
         if (await step(job, color.red('-'), rel, () => transport.remove(`${job.remoteAbs}/${rel}`))) {
-          job.stats.removed++;
+          job.done.removed.push(rel);
         }
       }
       for (const dir of job.diff.removeDirs) {
         if (interrupted) {
           break;
         }
-        await step(job, color.red('-'), `${dir}/`, () => transport.removeEmptyDir(`${job.remoteAbs}/${dir}`));
+        if (await step(job, color.red('-'), `${dir}/`, () => transport.removeEmptyDir(`${job.remoteAbs}/${dir}`))) {
+          job.done.removedDirs.push(dir);
+        }
       }
     }
 
@@ -372,12 +385,17 @@ export async function runSync({ config, transport, stateDir, dryRunLogFile, opti
     }
     saveStates();
 
+    const syncLogFile = path.join(logDir, syncLogFilename());
+    writeSyncLog(syncLogFile, config, jobs, { full, interrupted });
+
     if (interrupted) {
+      logger.info(`Log delle operazioni eseguite in ${shortenHome(syncLogFile)}`);
       logger.warn('Sincronizzazione interrotta.');
       return 130;
     }
 
     printReport(jobs, { dryRun, logger });
+    logger.info(`Log delle operazioni in ${shortenHome(syncLogFile)}\n`);
     return jobs.some(j => j.errors.length) ? 1 : 0;
 
   } finally {
