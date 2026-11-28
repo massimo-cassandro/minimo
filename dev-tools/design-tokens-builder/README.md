@@ -188,7 +188,7 @@ Le proprietà sono divise in blocchi, separati da una riga vuota e preceduti da 
 
 I blocchi sono in ordine alfabetico di etichetta, sia all'interno di ogni gruppo di `customPropsGroups` sia nel resto del file. Con i commenti anchor attivi, ogni gruppo di `customPropsGroups` è racchiuso tra `/* SECTION <nome> */` e `/* !SECTION */` (tag di sezione dell'estensione, modificabile con `anchorsSectionTag`), così nel pannello di Comment Anchors gli anchor dei blocchi compaiono annidati sotto il nome del gruppo; con i commenti anchor o le sezioni disattivati (`anchorsSectionTag`: `false`, `null` o stringa vuota) il gruppo è introdotto dal titolo `/** ****** <nome> ****** **/`.
 
-I valori di default di `anchorsTag` (`'=>>'`), `anchorsSectionTag` (`'SECTION'`) e `anchorsMap` sono in [comment-anchors-default.mjs](comment-anchors-default.mjs) e si applicano anche se le chiavi sono assenti dalla config, dove vanno impostate (nella config di esempio sono commentate) solo per cambiarli o disattivarli.
+I valori di default di `anchorsTag` (`'=>>'`), `anchorsSectionTag` (`'SECTION'`), `anchorsMap` e `customPropsGroups` sono in [comment-anchors-default.mjs](comment-anchors-default.mjs) e si applicano anche se le chiavi sono assenti dalla config, dove vanno impostate (nella config di esempio sono commentate) solo per cambiarli o disattivarli.
 
 `anchorsMap` permette di cambiare l'etichetta:
 
@@ -216,6 +216,16 @@ anchorsMap: [
 ```
 
 Vale la prima corrispondenza nell'ordine risultante, quindi le chiavi più specifiche vanno messe prima. Prefissi diversi mappati sulla stessa etichetta finiscono in un unico blocco. `anchorsMap` non influisce su `customPropsGroups`, che continua a confrontare il primo segmento del nome.
+
+Anche i `customPropsGroups` del progetto si aggiungono a quelli di default (gruppi `COLORS`, `LAYOUT`, `UI`): vengono prima, sostituiscono il gruppo di default con lo stesso `name`, e `prefixes: null` toglie il gruppo di default con lo stesso nome:
+
+```js
+customPropsGroups: [
+  { name: 'BRAND', prefixes: ['brand'] }, // nuovo gruppo, in testa
+  { name: 'COLORS', prefixes: ['accent', 'primary', 'secondary', 'neutral', 'surface'] }, // sostituisce il default
+  { name: 'UI', prefixes: null }, // toglie il gruppo di default
+],
+```
 
 Un file sorgente può anche dichiarare l'etichetta di default dei blocchi delle proprietà che genera, con un commento (di norma alla prima riga):
 

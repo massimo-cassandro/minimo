@@ -153,11 +153,36 @@ export const useLightDarkFunc = buildConfig.useLightDarkFunc !== false;
   da trattini) corrisponde a uno dei prefissi di un gruppo vengono estratte, etichettate con
   il nome del gruppo e spostate all'inizio del file CSS generato, nell'ordine
   dell'elenco dei gruppi (vedi formats/css.mjs). Ogni voce: { name, prefixes }.
-  Default: [].
+  I gruppi di default sono in ../comment-anchors-default.mjs; quelli del progetto si
+  aggiungono ai default con lo stesso meccanismo di anchorsMap: vengono prima, sostituiscono
+  il gruppo di default con lo stesso `name`, e `prefixes: null` toglie il gruppo di default
+  con lo stesso nome (es. `{ name: 'UI', prefixes: null }`).
 */
-export const customPropsGroups = Array.isArray(buildConfig.customPropsGroups)
-  ? buildConfig.customPropsGroups
-  : [];
+const toGroupsEntries = (groups) => {
+  if (!groups) return [];
+  if (!Array.isArray(groups)) {
+    console.warn('customPropsGroups: deve essere un array, ignorato:', groups);
+    return [];
+  }
+  return groups.filter((group) => {
+    const valid = group && typeof group.name === 'string'
+      && (Array.isArray(group.prefixes) || group.prefixes === null);
+    if (!valid) console.warn('customPropsGroups: voce non valida, ignorata:', group);
+    return valid;
+  });
+};
+const mergeCustomPropsGroups = (defaultGroups, projectGroups) => {
+  const projectEntries = toGroupsEntries(projectGroups);
+  const overridden = new Set(projectEntries.map(({ name }) => name));
+  return [
+    ...projectEntries,
+    ...toGroupsEntries(defaultGroups).filter(({ name }) => !overridden.has(name)),
+  ].filter(({ prefixes }) => prefixes !== null);
+};
+export const customPropsGroups = mergeCustomPropsGroups(
+  commentAnchorsDefault.customPropsGroups,
+  buildConfig.customPropsGroups,
+);
 
 /*
   Commenti anchor: i valori di default (anchorsTag, anchorsSectionTag, anchorsMap) sono in

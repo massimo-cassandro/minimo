@@ -110,21 +110,12 @@ const config = {
     (separato da trattini) corrisponde a uno dei `prefixes` di un gruppo vengono estratte,
     etichettate con il `name` del gruppo e collocate all'inizio del file CSS
     di output, nell'ordine in cui i gruppi sono elencati qui.
+    Valori di default: comment-anchors-default.mjs (in dev-tools/design-tokens-builder/),
+    applicati anche senza questa chiave. I gruppi del progetto si aggiungono ai default:
+    vengono prima e sostituiscono il gruppo di default con lo stesso `name`;
+    `prefixes: null` toglie il gruppo di default, es. `{ name: 'UI', prefixes: null }`.
   */
-  customPropsGroups: [
-    {
-      name: 'COLORS',
-      prefixes: ['accent', 'primary', 'secondary', 'neutral'],
-    },
-    {
-      name: 'LAYOUT',
-      prefixes: ['body', 'layout'],
-    },
-    {
-      name: 'UI',
-      prefixes: ['ui'],
-    },
-  ],
+  // customPropsGroups: [],
 
 
 
