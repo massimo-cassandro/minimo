@@ -188,7 +188,7 @@ Le proprietà sono divise in blocchi, separati da una riga vuota e preceduti da 
 
 I blocchi sono in ordine alfabetico di etichetta, sia all'interno di ogni gruppo di `customPropsGroups` sia nel resto del file. Con i commenti anchor attivi, ogni gruppo di `customPropsGroups` è racchiuso tra `/* SECTION <nome> */` e `/* !SECTION */` (tag di sezione dell'estensione, modificabile con `anchorsSectionTag`), così nel pannello di Comment Anchors gli anchor dei blocchi compaiono annidati sotto il nome del gruppo; con i commenti anchor o le sezioni disattivati (`anchorsSectionTag`: `false`, `null` o stringa vuota) il gruppo è introdotto dal titolo `/** ****** <nome> ****** **/`.
 
-`anchorsTag` (default `'=>>'`) e `anchorsSectionTag` (default `'SECTION'`) sono attivi anche se assenti dalla config: vanno impostati solo per cambiarli o disattivarli.
+I valori di default di `anchorsTag` (`'=>>'`), `anchorsSectionTag` (`'SECTION'`) e `anchorsMap` sono in [comment-anchors-default.mjs](comment-anchors-default.mjs) e si applicano anche se le chiavi sono assenti dalla config, dove vanno impostate (nella config di esempio sono commentate) solo per cambiarli o disattivarli.
 
 `anchorsMap` permette di cambiare l'etichetta:
 
@@ -206,7 +206,16 @@ anchorsMap: [
 ],
 ```
 
-Vale la prima corrispondenza nell'ordine di elenco, quindi le chiavi più specifiche vanno messe prima. Prefissi diversi mappati sulla stessa etichetta finiscono in un unico blocco. `anchorsMap` non influisce su `customPropsGroups`, che continua a confrontare il primo segmento del nome.
+La `anchorsMap` del progetto si aggiunge a quella di default: le sue voci vengono prima e sostituiscono quelle di default con la stessa chiave (le RegExp sono confrontate per sorgente e flag); un'etichetta `null` toglie la voce di default con la stessa chiave:
+
+```js
+anchorsMap: [
+  ['z-index', null], // niente etichetta dedicata: torna al primo segmento (`=>> z`)
+  ['box-shadow', 'ombre'], // sostituisce l'etichetta di default
+],
+```
+
+Vale la prima corrispondenza nell'ordine risultante, quindi le chiavi più specifiche vanno messe prima. Prefissi diversi mappati sulla stessa etichetta finiscono in un unico blocco. `anchorsMap` non influisce su `customPropsGroups`, che continua a confrontare il primo segmento del nome.
 
 Un file sorgente può anche dichiarare l'etichetta di default dei blocchi delle proprietà che genera, con un commento (di norma alla prima riga):
 

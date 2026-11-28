@@ -10,6 +10,7 @@
 import { readFileSync } from 'node:fs';
 import StyleDictionary from 'style-dictionary';
 import { mergeCustomProps, parseCustomProps } from '../merge-css.mjs';
+import { commentAnchorsDefault } from '../../comment-anchors-default.mjs';
 
 const BASE_FONT_SIZE = 16;
 
@@ -464,8 +465,8 @@ export const buildCssBlock = ({
   colorScheme,
   customPropsGroups = [],
   anchorsMap = [],
-  anchorsTag = '=>>',
-  anchorsSectionTag = 'SECTION',
+  anchorsTag = commentAnchorsDefault.anchorsTag,
+  anchorsSectionTag = commentAnchorsDefault.anchorsSectionTag,
   anchorSuffix = '',
   addLayer = null,
 }) => {

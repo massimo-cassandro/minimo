@@ -13,6 +13,7 @@
 import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { splitSourceEntries } from './source-prefixes.mjs';
+import { commentAnchorsDefault } from '../comment-anchors-default.mjs';
 
 // ---------------------------------------------------------------------------
 // Legge il flag --config
@@ -159,49 +160,70 @@ export const customPropsGroups = Array.isArray(buildConfig.customPropsGroups)
   : [];
 
 /*
+  Commenti anchor: i valori di default (anchorsTag, anchorsSectionTag, anchorsMap) sono in
+  ../comment-anchors-default.mjs; le stesse chiavi nella config del progetto servono solo
+  per cambiarli o disattivarli.
+
   anchorsMap: etichette dei commenti anchor (`/* =>> etichetta *\/`) anteposti a ogni
-  blocco di custom properties nel file CSS generato (vedi formats/css.mjs). Per default
-  l'etichetta è il primo segmento del nome (separato da trattini); anchorsMap la sostituisce:
+  blocco di custom properties nel file CSS generato (vedi formats/css.mjs). Senza una voce
+  corrispondente l'etichetta è quella dichiarata nel file sorgente con
+  `/* tokenGroupLabel: … *\/`, altrimenti il primo segmento del nome. Formati:
     - oggetto `{ chiave: etichetta }`: la chiave è un prefisso del nome, confrontato per
       segmenti interi (`'inner-nav'` corrisponde a `inner-nav-*`, non a `inner-navbar-*`)
     - array di coppie `[chiave, etichetta]` (o Map): la chiave può essere una stringa (come
       sopra) o una RegExp, verificata sul nome completo della proprietà, senza `--` iniziale
-  Vale la prima corrispondenza, nell'ordine di elenco. Qui viene normalizzata in un array
-  di coppie `[string|RegExp, string]`. Default: [].
+  La mappa del progetto si aggiunge a quella di default: le sue voci vengono prima (e
+  sostituiscono quelle di default con la stessa chiave; le RegExp sono confrontate per
+  sorgente e flag); una voce con etichetta null toglie la voce di default con la stessa
+  chiave (es. `['z-index', null]`). Vale la prima corrispondenza, nell'ordine risultante.
+  Qui viene normalizzata in un array di coppie `[string|RegExp, string]`.
 */
-const normalizeAnchorsMap = (map) => {
+const toAnchorsEntries = (map) => {
   if (!map) return [];
   const entries = (Array.isArray(map) || map instanceof Map) ? [...map] : Object.entries(map);
   return entries.filter((entry) => {
     const valid = Array.isArray(entry)
       && (typeof entry[0] === 'string' || entry[0] instanceof RegExp)
-      && typeof entry[1] === 'string';
+      && (typeof entry[1] === 'string' || entry[1] === null);
     if (!valid) console.warn('anchorsMap: voce non valida, ignorata:', entry);
     return valid;
   });
 };
-export const anchorsMap = normalizeAnchorsMap(buildConfig.anchorsMap);
+const anchorKeyId = (key) => (key instanceof RegExp ? `re:${key.source}/${key.flags}` : `str:${key}`);
+
+const mergeAnchorsMap = (defaultMap, projectMap) => {
+  const projectEntries = toAnchorsEntries(projectMap);
+  const overridden = new Set(projectEntries.map(([key]) => anchorKeyId(key)));
+  return [
+    ...projectEntries,
+    ...toAnchorsEntries(defaultMap).filter(([key]) => !overridden.has(anchorKeyId(key))),
+  ].filter(([, label]) => label !== null);
+};
+export const anchorsMap = mergeAnchorsMap(commentAnchorsDefault.anchorsMap, buildConfig.anchorsMap);
+
+// Normalizza un tag: undefined = valore di default; false, null o stringa vuota = disattivato
+const resolveAnchorTag = (value, defaultValue) => {
+  const tag = value === undefined ? defaultValue : value;
+  return tag ? String(tag).trim() || null : null;
+};
 
 /*
   anchorsTag: tag dei commenti anchor dei blocchi (`/* <anchorsTag> etichetta *\/`),
   da far corrispondere a uno dei tag configurati nell'estensione VSCode "Comment Anchors"
   (`commentAnchors.tags.list`). false, null o stringa vuota disattivano i commenti
-  anchor (i blocchi restano comunque separati da una riga vuota). Default: '=>>'.
+  anchor (i blocchi restano comunque separati da una riga vuota).
+  Default: vedi comment-anchors-default.mjs ('=>>').
 */
-export const anchorsTag = buildConfig.anchorsTag === undefined
-  ? '=>>'
-  : (buildConfig.anchorsTag ? String(buildConfig.anchorsTag).trim() : null);
+export const anchorsTag = resolveAnchorTag(buildConfig.anchorsTag, commentAnchorsDefault.anchorsTag);
 
 /*
   anchorsSectionTag: tag di sezione dell'estensione "Comment Anchors" che racchiude ogni
   gruppo di customPropsGroups (`/* <tag> nome *\/` … `/* !<tag> *\/`), così nel pannello
   dell'estensione gli anchor dei blocchi compaiono annidati sotto il nome del gruppo.
   false, null o stringa vuota disattivano le sezioni: il gruppo è introdotto da un titolo
-  (come quando anchorsTag è disattivato). Default: 'SECTION'.
+  (come quando anchorsTag è disattivato). Default: vedi comment-anchors-default.mjs ('SECTION').
 */
-export const anchorsSectionTag = buildConfig.anchorsSectionTag === undefined
-  ? 'SECTION'
-  : (buildConfig.anchorsSectionTag ? String(buildConfig.anchorsSectionTag).trim() : null);
+export const anchorsSectionTag = resolveAnchorTag(buildConfig.anchorsSectionTag, commentAnchorsDefault.anchorsSectionTag);
 
 /*
   ---------------------------------------------------------------------------

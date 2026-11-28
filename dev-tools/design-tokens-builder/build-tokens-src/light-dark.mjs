@@ -54,6 +54,7 @@
 */
 
 import { buildCssBlock } from './formats/css.mjs';
+import { commentAnchorsDefault } from '../comment-anchors-default.mjs';
 
 /*
   Divide la coda di una dichiarazione (come prodotta da computeFinalProps(): valore +
@@ -104,7 +105,7 @@ const isColorValue = (value) => {
  *   da light-dark() perché non di colore — oppure null quando sourceModes non definisce
  *   sia `light` sia `dark` (useLightDarkFunc non ha allora alcun effetto, vedi config.mjs)
  */
-export const applyLightDarkFunc = ({ modeFinalProps, modePropTypes = {}, modeNames, baseMode, selector, customPropsGroups, anchorsMap = [], anchorsTag = '=>>', anchorsSectionTag = 'SECTION' }) => {
+export const applyLightDarkFunc = ({ modeFinalProps, modePropTypes = {}, modeNames, baseMode, selector, customPropsGroups, anchorsMap = [], anchorsTag = commentAnchorsDefault.anchorsTag, anchorsSectionTag = commentAnchorsDefault.anchorsSectionTag }) => {
   if (!modeNames.includes('light') || !modeNames.includes('dark')) return null;
 
   const lightProps = modeFinalProps.light;

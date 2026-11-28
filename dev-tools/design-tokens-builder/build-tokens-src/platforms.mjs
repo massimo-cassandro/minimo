@@ -7,6 +7,7 @@
 */
 
 import { buildJsonFiles } from './formats/json.mjs';
+import { commentAnchorsDefault } from '../comment-anchors-default.mjs';
 
 /** @typedef {import('style-dictionary/types').PlatformConfig} PlatformConfig */
 
@@ -74,8 +75,8 @@ export const buildPlatforms = ({
   concreteFilePaths = [],
   customPropsGroups = [],
   anchorsMap = [],
-  anchorsTag = '=>>',
-  anchorsSectionTag = 'SECTION',
+  anchorsTag = commentAnchorsDefault.anchorsTag,
+  anchorsSectionTag = commentAnchorsDefault.anchorsSectionTag,
   pxToRem = true,
   addLayer = null,
   selector = ':root',

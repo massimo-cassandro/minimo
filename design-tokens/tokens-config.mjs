@@ -66,7 +66,8 @@ const config = {
   /*
     Etichette dei commenti anchor (`/* =>> etichetta *\/`) anteposti a ogni blocco di
     custom properties, per navigare il file generato con l'estensione VSCode "Comment Anchors".
-    Per default l'etichetta è il primo segmento del nome (`--form-*` -> `=>> form`);
+    Senza voci corrispondenti l'etichetta è quella dichiarata nel file sorgente con
+    `tokenGroupLabel` (vedi sotto), altrimenti il primo segmento del nome (`--form-*` -> `=>> form`);
     i blocchi delle modalità diverse da quella base (es. dark) ricevono il suffisso ` (dark)`.
     Formati accettati:
       - oggetto `{ chiave: etichetta }`: la chiave è un prefisso del nome, confrontato per
@@ -88,22 +89,20 @@ const config = {
     gruppo. false, null o stringa vuota disattivano le sezioni (il gruppo è introdotto da
     un titolo). Default: 'SECTION'.
 
-    anchorsTag e anchorsSectionTag sono attivi con i valori di default anche se assenti:
-    vanno impostati solo per cambiarli o disattivarli.
+    Valori di default: comment-anchors-default.mjs (in dev-tools/design-tokens-builder/),
+    applicati anche senza queste chiavi, che vanno impostate solo per cambiarli o
+    disattivarli. La anchorsMap del progetto si aggiunge a quella di default: le sue voci
+    vengono prima e sostituiscono quelle di default con la stessa chiave; un'etichetta null
+    toglie la voce di default con la stessa chiave, es. `['z-index', null]`.
 
     tokenGroupLabel: un file sorgente può dichiarare l'etichetta di default dei blocchi
     delle proprietà che genera con un commento `/* tokenGroupLabel: etichetta *\/`
     (di norma alla prima riga, ad es. nei file token dei componenti). anchorsMap prevale
     sempre; il commento serve soprattutto per i componenti aggiunti in un secondo tempo.
   */
-  anchorsSectionTag: 'SECTION',
-  anchorsTag: '=>>',
-  anchorsMap: [
-    [/^(h\d|headings?)-/, 'headings'],  // --h1-*, --heading-*, --headings-*
-    ['box-shadow', 'box-shadow'],
-    ['line-height', 'line-height'],
-    ['z-index', 'z-index'],
-  ],
+  // anchorsSectionTag: 'SECTION',
+  // anchorsTag: '=>>',
+  // anchorsMap: [],
 
 
   /*

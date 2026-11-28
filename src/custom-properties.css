@@ -96,6 +96,8 @@
   --btn-link-disabled-font-style: italic;
   --btn-padding-block: var(--size-xs);
   --btn-padding-inline: var(--size-base);
+
+  /* =>> btn-primary */
   --btn-primary-active-background-color: color-mix(in srgb, var(--btn-primary-background-color) 60%, #000);
   --btn-primary-active-border-color: var(--btn-primary-active-background-color);
   --btn-primary-active-color: var(--btn-primary-color);
@@ -110,6 +112,8 @@
   --btn-primary-hover-background-color: var(--btn-primary-color);
   --btn-primary-hover-border-color: var(--btn-primary-hover-color);
   --btn-primary-hover-color: var(--btn-primary-background-color);
+
+  /* =>> btn-secondary */
   --btn-secondary-active-background-color: color-mix(in srgb, var(--btn-secondary-background-color) 60%, #000);
   --btn-secondary-active-border-color: var(--btn-secondary-active-background-color);
   --btn-secondary-active-color: var(--btn-secondary-color);
