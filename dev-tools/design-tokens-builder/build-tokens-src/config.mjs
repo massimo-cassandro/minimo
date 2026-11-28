@@ -159,6 +159,51 @@ export const customPropsGroups = Array.isArray(buildConfig.customPropsGroups)
   : [];
 
 /*
+  anchorsMap: etichette dei commenti anchor (`/* =>> etichetta *\/`) anteposti a ogni
+  blocco di custom properties nel file CSS generato (vedi formats/css.mjs). Per default
+  l'etichetta è il primo segmento del nome (separato da trattini); anchorsMap la sostituisce:
+    - oggetto `{ chiave: etichetta }`: la chiave è un prefisso del nome, confrontato per
+      segmenti interi (`'inner-nav'` corrisponde a `inner-nav-*`, non a `inner-navbar-*`)
+    - array di coppie `[chiave, etichetta]` (o Map): la chiave può essere una stringa (come
+      sopra) o una RegExp, verificata sul nome completo della proprietà, senza `--` iniziale
+  Vale la prima corrispondenza, nell'ordine di elenco. Qui viene normalizzata in un array
+  di coppie `[string|RegExp, string]`. Default: [].
+*/
+const normalizeAnchorsMap = (map) => {
+  if (!map) return [];
+  const entries = (Array.isArray(map) || map instanceof Map) ? [...map] : Object.entries(map);
+  return entries.filter((entry) => {
+    const valid = Array.isArray(entry)
+      && (typeof entry[0] === 'string' || entry[0] instanceof RegExp)
+      && typeof entry[1] === 'string';
+    if (!valid) console.warn('anchorsMap: voce non valida, ignorata:', entry);
+    return valid;
+  });
+};
+export const anchorsMap = normalizeAnchorsMap(buildConfig.anchorsMap);
+
+/*
+  anchorsTag: tag dei commenti anchor dei blocchi (`/* <anchorsTag> etichetta *\/`),
+  da far corrispondere a uno dei tag configurati nell'estensione VSCode "Comment Anchors"
+  (`commentAnchors.tags.list`). false, null o stringa vuota disattivano i commenti
+  anchor (i blocchi restano comunque separati da una riga vuota). Default: '=>>'.
+*/
+export const anchorsTag = buildConfig.anchorsTag === undefined
+  ? '=>>'
+  : (buildConfig.anchorsTag ? String(buildConfig.anchorsTag).trim() : null);
+
+/*
+  anchorsSectionTag: tag di sezione dell'estensione "Comment Anchors" che racchiude ogni
+  gruppo di customPropsGroups (`/* <tag> nome *\/` … `/* !<tag> *\/`), così nel pannello
+  dell'estensione gli anchor dei blocchi compaiono annidati sotto il nome del gruppo.
+  false, null o stringa vuota disattivano le sezioni: il gruppo è introdotto da un titolo
+  (come quando anchorsTag è disattivato). Default: 'SECTION'.
+*/
+export const anchorsSectionTag = buildConfig.anchorsSectionTag === undefined
+  ? 'SECTION'
+  : (buildConfig.anchorsSectionTag ? String(buildConfig.anchorsSectionTag).trim() : null);
+
+/*
   ---------------------------------------------------------------------------
   Source: risolve i pattern relativi alla directory della config e li normalizza in
   percorsi assoluti con forward slash (fast-glob, usato internamente da Style Dictionary,

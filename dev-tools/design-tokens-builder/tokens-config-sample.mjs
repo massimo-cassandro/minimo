@@ -312,6 +312,49 @@ const config = {
   ],
 
 
+  /*
+    Etichette dei commenti anchor (`/* =>> etichetta *\/`) anteposti a ogni blocco di
+    custom properties, per navigare il file generato con l'estensione VSCode "Comment Anchors".
+    Per default l'etichetta è il primo segmento del nome (`--form-*` -> `=>> form`);
+    i blocchi delle modalità diverse da quella base (es. dark) ricevono il suffisso ` (dark)`.
+    Formati accettati:
+      - oggetto `{ chiave: etichetta }`: la chiave è un prefisso del nome, confrontato per
+        segmenti interi (`'inner-nav'` corrisponde a `--inner-nav-*`, non a `--inner-navbar-*`)
+      - array di coppie `[chiave, etichetta]`: la chiave può essere una stringa (come sopra)
+        o una RegExp, verificata sul nome completo della proprietà, senza `--` iniziale
+    Vale la prima corrispondenza nell'ordine di elenco (le chiavi più specifiche vanno
+    prima). Prefissi diversi con la stessa etichetta finiscono in un unico blocco.
+    All'interno di ogni gruppo di customPropsGroups (e nel resto del file) i blocchi
+    sono in ordine alfabetico di etichetta.
+
+    anchorsTag: tag dei commenti anchor, da far corrispondere a uno dei tag configurati
+    nell'estensione (`commentAnchors.tags.list`). false, null o stringa vuota disattivano
+    i commenti anchor. Default: '=>>'.
+
+    anchorsSectionTag: tag di sezione dell'estensione. Con i commenti anchor attivi, ogni
+    gruppo di customPropsGroups è racchiuso tra `/* <tag> <nome> *\/` e `/* !<tag> *\/`,
+    così nel pannello Comment Anchors gli anchor dei blocchi compaiono annidati sotto il
+    gruppo. false, null o stringa vuota disattivano le sezioni (il gruppo è introdotto da
+    un titolo). Default: 'SECTION'.
+
+    anchorsTag e anchorsSectionTag sono attivi con i valori di default anche se assenti:
+    vanno impostati solo per cambiarli o disattivarli.
+
+    tokenGroupLabel: un file sorgente può dichiarare l'etichetta di default dei blocchi
+    delle proprietà che genera con un commento `/* tokenGroupLabel: etichetta *\/`
+    (di norma alla prima riga, ad es. nei file token dei componenti).
+    In caso di conflitto prevale la verione in `anchorsMap`
+  */
+  anchorsSectionTag: 'SECTION',
+  anchorsTag: '=>>',
+  anchorsMap: [
+    [/^(h\d|headings?)-/, 'headings'],  // --h1-*, --heading-*, --headings-*
+    ['box-shadow', 'box-shadow'],
+    ['line-height', 'line-height'],
+    ['z-index', 'z-index'],
+  ],
+
+
   // ---------------------------------------------------------------------------
   // OUTPUT JSON DEI TOKEN
   // ---------------------------------------------------------------------------

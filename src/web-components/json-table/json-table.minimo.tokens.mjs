@@ -1,3 +1,4 @@
+/* tokenGroupLabel: json-table */
 export default {
   jt: {
     wrapper: {

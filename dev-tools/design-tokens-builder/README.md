@@ -182,6 +182,40 @@ I token di tipografia vengono espansi in più proprietà:
 
 Il file generato viene controllato e corretto automaticamente con stylelint usando la configurazione indicata in `stylelintConfigPath`.
 
+#### Blocchi e commenti anchor (`anchorsMap`)
+
+Le proprietà sono divise in blocchi, separati da una riga vuota e preceduti da un commento anchor del tipo `/* =>> form */`, per navigare il file con l'estensione VSCode [Comment Anchors](https://marketplace.visualstudio.com/items?itemName=ExodiusStudios.comment-anchors) (tag `=>>`, modificabile con `anchorsTag`: deve corrispondere a uno dei tag configurati nell'estensione in `commentAnchors.tags.list`; `false`, `null` o stringa vuota disattivano i commenti anchor). Per default l'etichetta del blocco è il primo segmento del nome (`--form-*` → `=>> form`). Nei blocchi delle modalità diverse da quella base (vedi `sourceModes`) all'etichetta viene aggiunto il nome della modalità, ad es. `=>> form (dark)`.
+
+I blocchi sono in ordine alfabetico di etichetta, sia all'interno di ogni gruppo di `customPropsGroups` sia nel resto del file. Con i commenti anchor attivi, ogni gruppo di `customPropsGroups` è racchiuso tra `/* SECTION <nome> */` e `/* !SECTION */` (tag di sezione dell'estensione, modificabile con `anchorsSectionTag`), così nel pannello di Comment Anchors gli anchor dei blocchi compaiono annidati sotto il nome del gruppo; con i commenti anchor o le sezioni disattivati (`anchorsSectionTag`: `false`, `null` o stringa vuota) il gruppo è introdotto dal titolo `/** ****** <nome> ****** **/`.
+
+`anchorsTag` (default `'=>>'`) e `anchorsSectionTag` (default `'SECTION'`) sono attivi anche se assenti dalla config: vanno impostati solo per cambiarli o disattivarli.
+
+`anchorsMap` permette di cambiare l'etichetta:
+
+```js
+// oggetto: la chiave è un prefisso del nome, confrontato per segmenti interi
+anchorsMap: {
+  'inner-nav': 'inner-nav', // --inner-nav-* (non --inner-navbar-*)
+  btn: 'buttons',
+},
+
+// array di coppie: la chiave può essere anche una RegExp, verificata sul nome completo (senza `--`)
+anchorsMap: [
+  [/^h\d-/, 'headings'], // --h1-*, --h2-*, ...
+  ['btn', 'buttons'],
+],
+```
+
+Vale la prima corrispondenza nell'ordine di elenco, quindi le chiavi più specifiche vanno messe prima. Prefissi diversi mappati sulla stessa etichetta finiscono in un unico blocco. `anchorsMap` non influisce su `customPropsGroups`, che continua a confrontare il primo segmento del nome.
+
+Un file sorgente può anche dichiarare l'etichetta di default dei blocchi delle proprietà che genera, con un commento (di norma alla prima riga):
+
+```js
+/* tokenGroupLabel: h-scroll-indicator */
+```
+
+È pensato per i file token dei componenti, che così portano con sé la propria etichetta senza dover aggiornare `anchorsMap` in ogni progetto. In caso di conflitto prevale sempre `anchorsMap`; le proprietà senza file sorgente (ad es. quelle presenti solo nel CSS preesistente, vedi `mergeCustomProps`) usano il primo segmento del nome.
+
 #### Output JSON
 
 Quando `jsonBuildPath` è impostato, lo script genera anche file di token W3C DTCG, indipendenti da qualsiasi strumento specifico (ad es. importabili in Penpot tramite il [plugin Design Tokens](https://penpot.app/penpot-files/design-tokens), in Figma tramite un plugin compatibile o in Token Studio).

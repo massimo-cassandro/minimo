@@ -1,3 +1,4 @@
+/* tokenGroupLabel: snackbar */
 // tokens utitilizzati sia da snackaber che da toast
 export default{
   snackbar: {

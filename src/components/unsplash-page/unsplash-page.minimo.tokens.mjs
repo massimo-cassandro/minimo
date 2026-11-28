@@ -1,3 +1,4 @@
+/* tokenGroupLabel: unsplash-page */
 export default {
   'up': {
     bg: {

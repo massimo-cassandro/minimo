@@ -1,3 +1,4 @@
+/* tokenGroupLabel: sf-macro */
 
 
 export default {

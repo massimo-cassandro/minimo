@@ -1,3 +1,4 @@
+/* tokenGroupLabel: spinner */
 export default {
   spinner: {
     size: {

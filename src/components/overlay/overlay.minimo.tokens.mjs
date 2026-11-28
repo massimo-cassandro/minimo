@@ -1,3 +1,4 @@
+/* tokenGroupLabel: overlay */
 export default {
   overlay: {
     color: {

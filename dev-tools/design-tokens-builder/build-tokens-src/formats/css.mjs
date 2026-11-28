@@ -7,6 +7,7 @@
     - proprietà singole per letterSpacing, textTransform, textDecoration
 */
 
+import { readFileSync } from 'node:fs';
 import StyleDictionary from 'style-dictionary';
 import { mergeCustomProps, parseCustomProps } from '../merge-css.mjs';
 
@@ -156,6 +157,60 @@ const buildGroupTitle = (name) => {
   return `  /** ${'*'.repeat(DECORATOR_LENGHT)} ${name} ${'*'.repeat(DECORATOR_LENGHT)} **/`;
 };
 
+/*
+  Commento anchor anteposto a ogni blocco di proprietà, ad es. `/* =>> form *\/`, per
+  navigare il file generato con l'estensione VSCode "Comment Anchors" (`symbol` è il tag
+  configurato nell'estensione, vedi l'opzione `anchorsTag`).
+*/
+const buildAnchorComment = (symbol, label) => `  /* ${symbol} ${label} */`;
+
+/**
+ * Restituisce l'etichetta del blocco a cui appartiene una custom property: il valore della
+ * prima voce di anchorsMap corrispondente (stringa: prefisso del nome per segmenti interi,
+ * es. `inner-nav` per `inner-nav-*`; RegExp: verificata sul nome completo), altrimenti
+ * l'etichetta `tokenGroupLabel` del file sorgente (vedi sotto), altrimenti il primo segmento del nome.
+ * @param {string} name - Nome della proprietà, senza `--` iniziale
+ * @param {Array<[string|RegExp, string]>} [anchorsMap] - Mappatura normalizzata (default: [])
+ * @returns {string}
+ */
+export const getBlockLabel = (name, anchorsMap = []) => {
+  for (const [key, label] of anchorsMap) {
+    if (key instanceof RegExp) {
+      key.lastIndex = 0; // le RegExp con flag g/y conservano lo stato tra una chiamata e l'altra
+      if (key.test(name)) return label;
+    } else if (name === key || name.startsWith(`${key}-`)) {
+      return label;
+    }
+  }
+  return fileGroupLabelByProp.get(name) ?? name.split('-')[0];
+};
+
+/*
+  tokenGroupLabel: etichetta di default del blocco per tutte le proprietà generate da un
+  file sorgente, dichiarata nel file stesso con un commento `/* tokenGroupLabel: etichetta *\/`
+  (o `// tokenGroupLabel: etichetta`), di norma alla prima riga. Utile per i componenti,
+  che così portano con sé la propria etichetta senza dover aggiornare anchorsMap in ogni
+  progetto. anchorsMap prevale sempre; le proprietà senza file sorgente (ad es. quelle
+  presenti solo nel CSS preesistente, vedi mergeCustomProps) usano il primo segmento del nome.
+*/
+const TOKEN_GROUP_LABEL_RE = /(?:\/\*|\/\/)\s*tokenGroupLabel\s*:\s*(.+?)\s*(?:\*\/|$)/m;
+const fileGroupLabelCache = new Map(); // percorso file → etichetta (null se assente)
+const fileGroupLabelByProp = new Map(); // nome proprietà → etichetta del file sorgente
+
+const getFileGroupLabel = (filePath) => {
+  if (!filePath) return null;
+  if (!fileGroupLabelCache.has(filePath)) {
+    let label = null;
+    try {
+      label = readFileSync(filePath, 'utf8').match(TOKEN_GROUP_LABEL_RE)?.[1] || null;
+    } catch {
+      // file non leggibile (ad es. sorgente virtuale): nessuna etichetta
+    }
+    fileGroupLabelCache.set(filePath, label);
+  }
+  return fileGroupLabelCache.get(filePath);
+};
+
 // ── Registrazione del format ─────────────────────────────────────────────────
 
 // Contatore esportato — letto da build-tokens.mjs per la riga finale del log
@@ -266,9 +321,11 @@ export const computeFinalProps = (dictionary, options) => {
   const propTypes = {};
   const trackSource = (token, tokenLines) => {
     const type = token.$type ?? token.type;
+    const groupLabel = getFileGroupLabel(token.filePath);
     for (const name of Object.keys(parseCustomProps(tokenLines.join('\n')))) {
       sourceFileMap[name] = token.filePath;
       if (type) propTypes[name] = type;
+      if (groupLabel) fileGroupLabelByProp.set(name, groupLabel);
     }
     return tokenLines;
   };
@@ -382,6 +439,10 @@ export const computeFinalProps = (dictionary, options) => {
  * @param {string} [opts.selector] selettore CSS che racchiude il blocco (default: ':root')
  * @param {string} [opts.colorScheme] valore opzionale per una dichiarazione `color-scheme: <valore>;` anteposta al blocco
  * @param {{name:string,prefixes:string[]}[]} [opts.customPropsGroups] gruppi nominati di prefissi di nome, spostati in cima al blocco nell'ordine dell'elenco (default: [])
+ * @param {Array<[string|RegExp, string]>} [opts.anchorsMap] etichette dei commenti anchor dei blocchi, vedi getBlockLabel() (default: [])
+ * @param {string|null} [opts.anchorsTag] tag dei commenti anchor; null o stringa vuota = nessun commento (default: '=>>')
+ * @param {string|null} [opts.anchorsSectionTag] tag di sezione che racchiude i gruppi di customPropsGroups (`SECTION nome` … `!SECTION`); null o stringa vuota = gruppi introdotti da un titolo (default: 'SECTION')
+ * @param {string} [opts.anchorSuffix] testo accodato all'etichetta di ogni commento anchor, ad es. ' (dark)' (default: '')
  * @param {string|null} [opts.addLayer] racchiude il blocco in `@layer <addLayer> { ... }` (default: null — nessun layer)
  * @returns {string}
  * @example
@@ -390,6 +451,10 @@ export const computeFinalProps = (dictionary, options) => {
  *   selector: ':root', // default: ':root'
  *   colorScheme: 'light dark', // default: undefined — nessuna riga color-scheme
  *   customPropsGroups: [], // default: []
+ *   anchorsMap: [], // default: []
+ *   anchorsTag: '=>>', // default: '=>>'
+ *   anchorsSectionTag: 'SECTION', // default: 'SECTION'
+ *   anchorSuffix: '', // default: ''
  *   addLayer: null, // default: null
  * });
  */
@@ -398,6 +463,10 @@ export const buildCssBlock = ({
   selector = ':root',
   colorScheme,
   customPropsGroups = [],
+  anchorsMap = [],
+  anchorsTag = '=>>',
+  anchorsSectionTag = 'SECTION',
+  anchorSuffix = '',
   addLayer = null,
 }) => {
   /*
@@ -406,20 +475,32 @@ export const buildCssBlock = ({
     a prescindere dal merge — questo mantiene in ordine anche le proprietà
     presenti solo nel preesistente (da merge-css.mjs) invece di accodarle alla fine.
   */
+  /*
+    Ogni proprietà appartiene a un blocco, identificato dalla sua etichetta (vedi
+    getBlockLabel(): il primo segmento del nome o il valore di anchorsMap). I blocchi sono
+    in ordine alfabetico di etichetta (così le proprietà con prefissi diversi mappati sulla
+    stessa etichetta restano contigue); all'interno di un blocco, ordine crescente per nome
+    (alfabetico, con le scale di taglia e di peso in ordine logico: vedi comparePropNames),
+    a prescindere dal merge — questo mantiene in ordine anche le proprietà presenti solo
+    nel preesistente (da merge-css.mjs) invece di accodarle alla fine.
+  */
   const sortedProps = Object.entries(finalProps)
-    .sort(([a], [b]) => comparePropNames(a, b));
+    .map(([name, tail]) => ({ name, tail, label: getBlockLabel(name, anchorsMap) }))
+    .sort((a, b) => a.label.localeCompare(b.label, 'en', { numeric: true, sensitivity: 'base' })
+      || comparePropNames(a.name, b.name));
 
   /*
     customPropsGroups: le proprietà il cui primo segmento del nome (separato da trattini)
     corrisponde a uno dei prefissi di un gruppo vengono estratte, etichettate con il
     nome di quel gruppo e collocate, nell'ordine dell'elenco dei gruppi, all'inizio del
     file di output. Una proprietà corrisponde al primo gruppo (in ordine di elenco) i cui
-    prefissi la includono.
+    prefissi la includono. All'interno di ogni gruppo i blocchi mantengono l'ordine
+    alfabetico visto sopra.
   */
   const groupedProps = customPropsGroups.map(() => []);
   const restProps = [];
   for (const entry of sortedProps) {
-    const prefix = entry[0].split('-')[0];
+    const prefix = entry.name.split('-')[0];
     const groupIndex = customPropsGroups.findIndex((g) => g.prefixes?.includes(prefix));
     if (groupIndex !== -1) {
       groupedProps[groupIndex].push(entry);
@@ -427,20 +508,11 @@ export const buildCssBlock = ({
       restProps.push(entry);
     }
   }
-  groupedProps.forEach((props, i) => {
-    const prefixes = customPropsGroups[i].prefixes;
-    props.sort(([a], [b]) => {
-      const idxA = prefixes.indexOf(a.split('-')[0]);
-      const idxB = prefixes.indexOf(b.split('-')[0]);
-      if (idxA !== idxB) return idxA - idxB;
-      return comparePropNames(a, b);
-    });
-  });
 
   /*
-    Viene inserita una riga vuota tra i blocchi di proprietà che condividono lo stesso
-    primo segmento separato da trattini (ad es. tutte le `btn-*` insieme), per raggruppare
-    visivamente le custom properties correlate nel file generato.
+    Ogni blocco è preceduto da un commento anchor (vedi buildAnchorComment) e separato dal
+    precedente da una riga vuota, per raggruppare visivamente le custom properties
+    correlate e navigare il file con l'estensione VSCode "Comment Anchors".
   */
   const outLines = [];
 
@@ -448,15 +520,15 @@ export const buildCssBlock = ({
     outLines.push(`  color-scheme: ${colorScheme};`, '');
   }
 
-  let prevPrefix = null;
+  let prevLabel = null;
   const appendBlock = (props) => {
-    for (const [name, tail] of props) {
-      const prefix = name.split('-')[0];
-      if (prevPrefix !== null && prefix !== prevPrefix) {
-        outLines.push('');
+    for (const { name, tail, label } of props) {
+      if (label !== prevLabel) {
+        if (prevLabel !== null) outLines.push('');
+        if (anchorsTag) outLines.push(buildAnchorComment(anchorsTag, `${label}${anchorSuffix}`));
       }
       outLines.push(`  --${name}: ${tail}`);
-      prevPrefix = prefix;
+      prevLabel = label;
     }
   };
 
@@ -466,14 +538,23 @@ export const buildCssBlock = ({
     if (!props.length) return;
     if (!isFirstBlock) outLines.push('');
     isFirstBlock = false;
-    outLines.push(buildGroupTitle(customPropsGroups[i].name));
+    /*
+      Con i commenti anchor e le sezioni attivi, il gruppo è racchiuso tra `<tag> <nome>` e
+      `!<tag>` (anchorsSectionTag, default `SECTION`), i tag di sezione dell'estensione
+      "Comment Anchors": nel pannello dell'estensione gli anchor dei blocchi compaiono così
+      annidati sotto il nome del gruppo. Altrimenti il gruppo è introdotto da un titolo.
+    */
+    const groupName = customPropsGroups[i].name;
+    const sectionTag = anchorsTag && anchorsSectionTag ? anchorsSectionTag : null;
+    outLines.push(sectionTag ? `  /* ${sectionTag} ${groupName} */` : buildGroupTitle(groupName));
+    prevLabel = null;
     appendBlock(props);
-    prevPrefix = null;
+    if (sectionTag) outLines.push('', `  /* !${sectionTag} */`);
   });
   if (hasGroups && restProps.length) {
     outLines.push('', '  /* ---------------------- */', '');
-    prevPrefix = null;
   }
+  prevLabel = null;
   appendBlock(restProps);
 
   const block = `${selector} {\n${outLines.join('\n')}\n}\n`;
@@ -498,6 +579,10 @@ StyleDictionary.registerFormat({
       selector: options.selector,
       colorScheme: options.colorScheme,
       customPropsGroups: options.customPropsGroups,
+      anchorsMap: options.anchorsMap,
+      anchorsTag: options.anchorsTag,
+      anchorsSectionTag: options.anchorsSectionTag,
+      anchorSuffix: options.anchorSuffix,
       addLayer: options.addLayer,
     });
   },

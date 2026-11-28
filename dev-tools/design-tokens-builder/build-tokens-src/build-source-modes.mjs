@@ -14,7 +14,7 @@
     - il blocco di ogni altra modalità viene racchiuso in
       `@media (prefers-color-scheme: <modalità>) { <selector> { ... } }`, con una
       dichiarazione `color-scheme: <modalità>;` anteposta
-  customPropsGroups, mergeCustomProps e pxToRem si applicano per modalità, esattamente come
+  customPropsGroups, anchorsMap, anchorsTag, mergeCustomProps e pxToRem si applicano per modalità, esattamente come
   nella build a sorgente singola. addLayer (se impostato) racchiude l'intero risultato
   composto in un unico `@layer`, anziché uno per modalità.
 
@@ -51,6 +51,9 @@ import { applyLightDarkFunc } from './light-dark.mjs';
  * @param {'json'|'jsonc'}         opts.jsonFormat        Formato di output dei file JSON
  * @param {'keep'|'calc'|'resolve'} opts.jsonExpression   Come gestire le espressioni matematiche nei token dimension
  * @param {{name:string,prefixes:string[]}[]} opts.customPropsGroups
+ * @param {Array<[string|RegExp, string]>} opts.anchorsMap  mappatura normalizzata dei commenti anchor dei blocchi (vedi config.mjs)
+ * @param {string|null} opts.anchorsTag  tag dei commenti anchor dei blocchi; null = nessun commento (vedi config.mjs)
+ * @param {string|null} opts.anchorsSectionTag  tag di sezione che racchiude i gruppi di customPropsGroups; null = nessuna sezione (vedi config.mjs)
  * @param {boolean}                opts.pxToRem
  * @param {string|null}            opts.addLayer
  * @param {boolean|(string|RegExp)[]} opts.mergeCustomProps  true = unisce tutte le sorgenti, array = solo i file token sorgente corrispondenti
@@ -71,6 +74,9 @@ export const buildSourceModes = async ({
   jsonFormat,
   jsonExpression,
   customPropsGroups,
+  anchorsMap,
+  anchorsTag,
+  anchorsSectionTag,
   pxToRem,
   addLayer,
   mergeCustomProps,
@@ -138,6 +144,11 @@ export const buildSourceModes = async ({
                 outputReferences: true,
                 selector: customPropsSelector,
                 customPropsGroups,
+                anchorsMap,
+                anchorsTag,
+                anchorsSectionTag,
+                // nei blocchi delle modalità diverse dalla base, i commenti anchor riportano la modalità
+                anchorSuffix: mode === baseMode ? '' : ` (${mode})`,
                 mode,
                 colorScheme: mode === baseMode ? modeNames.join(' ') : mode,
               },
@@ -196,6 +207,9 @@ export const buildSourceModes = async ({
       baseMode,
       selector: customPropsSelector,
       customPropsGroups,
+      anchorsMap,
+      anchorsTag,
+      anchorsSectionTag,
     });
     if (reconciled) {
       Object.assign(modeBlocks, reconciled.blocks);

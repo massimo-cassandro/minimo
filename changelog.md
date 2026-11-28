@@ -56,3 +56,4 @@
 * 1.77 (24 nov 2026) - m-popover
 * 1.78 (25 nov 2026) - ftp-sync
 * 1.79 (26 nov 2026) - horizontal scroll indicator
+* 1.80 (28 nov 2026) - custom-props comment anchors

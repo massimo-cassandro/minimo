@@ -1,3 +1,4 @@
+/* tokenGroupLabel: inner-nav */
 export default {
   'inner-nav': {
     gap: {

@@ -94,6 +94,9 @@ const isColorValue = (value) => {
  * @param {string}   opts.baseMode   modalità il cui blocco viene stampato come `:root` (o selettore personalizzato) di primo livello, senza condizioni — vedi sourceModesBase in config.mjs
  * @param {string}   [opts.selector] customPropsSelector — passato invariato a buildCssBlock() (default: ':root')
  * @param {{name:string,prefixes:string[]}[]} [opts.customPropsGroups]
+ * @param {Array<[string|RegExp, string]>} [opts.anchorsMap] mappatura dei commenti anchor dei blocchi, passata invariata a buildCssBlock() (default: [])
+ * @param {string|null} [opts.anchorsTag] tag dei commenti anchor, passato invariato a buildCssBlock() (default: '=>>')
+ * @param {string|null} [opts.anchorsSectionTag] tag di sezione dei gruppi, passato invariato a buildCssBlock() (default: 'SECTION')
  * @returns {{blocks: Record<string,string>, counts: Record<string,number>, excluded: string[]}|null}
  *   Testo del blocco CSS ricostruito + conteggio delle custom props, indicizzato per modalità, per ogni modalità
  *   toccata dalla riconciliazione (`light`, `dark` e `baseMode`, che possono
@@ -101,7 +104,7 @@ const isColorValue = (value) => {
  *   da light-dark() perché non di colore — oppure null quando sourceModes non definisce
  *   sia `light` sia `dark` (useLightDarkFunc non ha allora alcun effetto, vedi config.mjs)
  */
-export const applyLightDarkFunc = ({ modeFinalProps, modePropTypes = {}, modeNames, baseMode, selector, customPropsGroups }) => {
+export const applyLightDarkFunc = ({ modeFinalProps, modePropTypes = {}, modeNames, baseMode, selector, customPropsGroups, anchorsMap = [], anchorsTag = '=>>', anchorsSectionTag = 'SECTION' }) => {
   if (!modeNames.includes('light') || !modeNames.includes('dark')) return null;
 
   const lightProps = modeFinalProps.light;
@@ -195,6 +198,10 @@ export const applyLightDarkFunc = ({ modeFinalProps, modePropTypes = {}, modeNam
       selector,
       colorScheme: mode === baseMode ? colorScheme : mode,
       customPropsGroups,
+      anchorsMap,
+      anchorsTag,
+      anchorsSectionTag,
+      anchorSuffix: mode === baseMode ? '' : ` (${mode})`,
     });
     counts[mode] = Object.keys(finalProps).length;
   }

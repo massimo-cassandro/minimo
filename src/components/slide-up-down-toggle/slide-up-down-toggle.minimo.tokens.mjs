@@ -1,3 +1,4 @@
+/* tokenGroupLabel: slide-up-down-toggle */
 export default {
   'slide': {
     'duration': {

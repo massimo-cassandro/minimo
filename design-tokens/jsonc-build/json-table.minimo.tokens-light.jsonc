@@ -130,7 +130,7 @@
         "color": {
           "$type": "color",
           "$value": "currentColor",
-          "$description": "Colore delle celle bool con valore nullo o non booleano (`currentColor` = quello ereditato)"
+          "$description": "Colore delle celle bool con valore nullo o non booleano"
         }
       }
     },

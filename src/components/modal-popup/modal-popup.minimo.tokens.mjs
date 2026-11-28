@@ -1,3 +1,4 @@
+/* tokenGroupLabel: modal-popup */
 export default {
   'mpopup': {
 

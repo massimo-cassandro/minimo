@@ -1,3 +1,4 @@
+/* tokenGroupLabel: h-scroll-indicator */
 /*
   Token di h-scroll-indicator (prefisso `--hsi-*`).
   Le custom properties si possono ridefinire per un singolo indicatore tramite la classe aggiuntiva (`className`),

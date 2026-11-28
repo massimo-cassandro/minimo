@@ -56,6 +56,9 @@ export const JSON_TRANSFORMS = [
  *                                                   Ignorato quando jsonDestFile è impostato.
  * @param {'keep'|'calc'|'resolve'} opts.jsonExpression  Come gestire le espressioni matematiche nei token dimension.
  * @param {{name: string, prefixes: string[]}[]} opts.customPropsGroups  Gruppi nominati di prefissi di nome, spostati in cima all'output CSS nell'ordine dell'elenco.
+ * @param {Array<[string|RegExp, string]>} opts.anchorsMap  Mappatura normalizzata dei commenti anchor dei blocchi (vedi config.mjs).
+ * @param {string|null}     opts.anchorsTag       Tag dei commenti anchor dei blocchi; null = nessun commento (default: '=>>').
+ * @param {string|null}     opts.anchorsSectionTag  Tag di sezione che racchiude i gruppi di customPropsGroups; null = nessuna sezione (default: 'SECTION').
  * @param {boolean}         opts.pxToRem             Se false, salta la transform px→rem sulla platform CSS (default: true).
  * @param {string|null}     opts.addLayer            Racchiude le custom properties generate in `@layer <addLayer> { ... }`. null = nessun layer.
  * @param {string}          opts.selector            Selettore CSS che racchiude il blocco generato (default: ':root').
@@ -70,6 +73,9 @@ export const buildPlatforms = ({
   jsonExpression = 'keep',
   concreteFilePaths = [],
   customPropsGroups = [],
+  anchorsMap = [],
+  anchorsTag = '=>>',
+  anchorsSectionTag = 'SECTION',
   pxToRem = true,
   addLayer = null,
   selector = ':root',
@@ -92,6 +98,9 @@ export const buildPlatforms = ({
             showFileHeader: true,
             selector,
             customPropsGroups,
+            anchorsMap,
+            anchorsTag,
+            anchorsSectionTag,
             addLayer,
           },
         },

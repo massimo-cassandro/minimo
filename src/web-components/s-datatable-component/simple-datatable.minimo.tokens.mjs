@@ -1,3 +1,4 @@
+/* tokenGroupLabel: s-datatable-component */
 export default {
   sdt: {
     thead: {

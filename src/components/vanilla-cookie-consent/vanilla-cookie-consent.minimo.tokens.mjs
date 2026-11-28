@@ -1,3 +1,4 @@
+/* tokenGroupLabel: vanilla-cookie-consent */
 /*
   Token di vanilla-cookie-consent.
 

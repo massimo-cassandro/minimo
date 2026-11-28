@@ -1,3 +1,4 @@
+/* tokenGroupLabel: m-popover */
 /*
   Token di popover (prefisso `--ppo-*`), modalità chiara: testo bianco su fondo nero.
   La modalità scura (colori invertiti) è in `m-popover.minimo.tokens-dark.mjs`.

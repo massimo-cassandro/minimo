@@ -1,3 +1,4 @@
+/* tokenGroupLabel: modal-alert */
 export default {
   'malert': {
     background: {

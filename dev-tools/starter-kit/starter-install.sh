@@ -42,17 +42,19 @@ fi
 # Package manager da utilizzare per l'installazione dei pacchetti: 1 = pnpm
 # (default), 2 = npm. Il valore viene usato più sotto (sezione NODE MODULES)
 # per scegliere il comando di installazione.
-read "PM_INPUT?Package manager da utilizzare (1 = npm, 2 = pnpm) [1]: "
-PM_INPUT=${PM_INPUT:-1}
-case "$PM_INPUT" in
-  1) PKG_MANAGER="npm" ;;
-  2) PKG_MANAGER="pnpm" ;;
-  *)
-    printf "${RED}Errore: inserire 1 (npm) oppure 2 (pnpm).${NC}\n" >&2
-    exit 1
-    ;;
-esac
-echo -e "${DIM}Package manager: ${PKG_MANAGER}${NC}"
+# read "PM_INPUT?Package manager da utilizzare (1 = npm, 2 = pnpm) [1]: "
+# PM_INPUT=${PM_INPUT:-1}
+# case "$PM_INPUT" in
+#   1) PKG_MANAGER="npm" ;;
+#   2) PKG_MANAGER="pnpm" ;;
+#   *)
+#     printf "${RED}Errore: inserire 1 (npm) oppure 2 (pnpm).${NC}\n" >&2
+#     exit 1
+#     ;;
+# esac
+# echo -e "${DIM}Package manager: ${PKG_MANAGER}${NC}"
+
+PKG_MANAGER="npm"
 
 # Porta da utilizzare: l'utente inserisce un numero da 0 a 99 (default 0), che
 # viene normalizzato a due cifre e usato come suffisso delle porte 80xx e 57xx.
