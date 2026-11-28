@@ -73,7 +73,7 @@ La data di modifica non viene usata: webpack rigenera tutti i file a ogni build.
 - **`uniqueName: true`** (per le dir con un hash nel nome dei file, es. build di webpack): si confrontano solo i nomi. Vengono caricati i file locali assenti sul remoto e cancellati i file remoti assenti in locale. I file senza hash eventualmente presenti nella dir (es. `manifest.json`) vanno indicati in `alwaysLoad`.
 - **`uniqueName: false`** (default): ftp-sync tiene un **file di stato** con hash sha256 e dimensione dei file caricati. Un file viene caricato se è nuovo, se ha un hash diverso da quello registrato, o se la dimensione locale è diversa da quella remota (questo copre anche le modifiche manuali sul server). Al primo sync, senza file di stato, si confrontano solo le dimensioni; con `--full` si ricarica tutto.
 
-I file di stato si trovano in `.ftp-sync-state/`, all'interno di `ftpSyncDir`, uno per ogni combinazione host + dir remota. Non vanno modificati a mano; cancellarli equivale a un primo sync. Lo stato vale per la postazione su cui si trova: se il deploy avviene anche da altre macchine, il controllo sulla dimensione resta l'unica garanzia (in caso di dubbio, `--full`).
+I file di stato si trovano in `ftp-sync-state/`, all'interno di `ftpSyncDir`, uno per ogni combinazione host + dir remota. Non vanno modificati a mano; cancellarli equivale a un primo sync. Lo stato vale per la postazione su cui si trova: se il deploy avviene anche da altre macchine, il controllo sulla dimensione resta l'unica garanzia (in caso di dubbio, `--full`).
 
 ### Simulazione
 
@@ -83,7 +83,7 @@ Utile soprattutto all'inizio di un nuovo setup: `dryRun: true` nel file di confi
 
 ### Log dell'esecuzione reale
 
-Al termine di ogni esecuzione reale (anche se interrotta) viene scritto in `ftpSyncDir` un nuovo file `ftp-sync.AAAA-MM-GG-HH-mm-ss.log.md`, con data e ora dell'esecuzione nel nome e nell'intestazione. I log precedenti non vengono cancellati: la pulizia è a cura dell'utente. Il log contiene solo le operazioni effettivamente riuscite, raggruppate prima per tipo e poi per dir: 1. file caricati (con il motivo), 2. file cancellati, 3. dir create e cancellate; seguono gli eventuali errori. I file invariati e ignorati non sono riportati.
+Al termine di ogni esecuzione reale (anche se interrotta) viene scritto nella sottodir `log/` di `ftpSyncDir` un nuovo file `ftp-sync.AAAA-MM-GG-HH-mm-ss.log.md`, con data e ora dell'esecuzione nel nome e nell'intestazione. I log precedenti non vengono cancellati: la pulizia è a cura dell'utente. Il log contiene solo le operazioni effettivamente riuscite, raggruppate prima per tipo e poi per dir: 1. file caricati (con il motivo), 2. file cancellati, 3. dir create e cancellate; seguono gli eventuali errori. I file invariati e ignorati non sono riportati.
 
 ## File di configurazione
 
@@ -129,7 +129,7 @@ Note:
 
 - **Autenticazione SFTP**: password, chiave privata (con eventuale `passphrase`) o, in assenza di entrambe, l'agent SSH (`SSH_AUTH_SOCK`).
 - **FTP semplice** trasmette la password in chiaro: se il server lo supporta, preferire `ftps` o `sftp`. Con certificati non validi per l'host (frequente negli hosting condivisi) usare `secureOptions: { rejectUnauthorized: false }`.
-- **`ftpSyncDir`**: dir di lavoro di ftp-sync, relativa a `projectRoot` (`~` ammesso): contiene i file di stato (`.ftp-sync-state/`), il log della simulazione (`ftp-sync-dry-run.log.md`) e i log delle esecuzioni reali (`ftp-sync.AAAA-MM-GG-HH-mm-ss.log.md`). È anche la dir in cui viene cercato il file di configurazione (`ftp-config.mjs`) se non indicato con `--config`: se si usa un `ftpSyncDir` diverso dal default, il config va indicato con `--config`. Come il file di configurazione, va esclusa da git.
+- **`ftpSyncDir`**: dir di lavoro di ftp-sync, relativa a `projectRoot` (`~` ammesso): contiene i file di stato (`ftp-sync-state/`), il log della simulazione (`ftp-sync-dry-run.log.md`) e, nella sottodir `log/`, i log delle esecuzioni reali (`ftp-sync.AAAA-MM-GG-HH-mm-ss.log.md`). È anche la dir in cui viene cercato il file di configurazione (`ftp-config.mjs`) se non indicato con `--config`: se si usa un `ftpSyncDir` diverso dal default, il config va indicato con `--config`. Come il file di configurazione, va esclusa da git.
 - **`remotePath` relativo** (senza `/` iniziale): viene risolto rispetto alla dir di login.
 - **`ignore`**: le stringhe corrispondono al nome esatto di un file o di una dir in qualsiasi punto del percorso; le RegExp vengono testate sul percorso relativo alla dir (es. `js/app.js.map`). Valgono anche per i file remoti: un file remoto ignorato (es. `.htaccess`) non viene mai cancellato.
 - **`alwaysLoad`**: le stringhe corrispondono al nome del file o al percorso relativo completo; le RegExp vengono testate sul percorso relativo.

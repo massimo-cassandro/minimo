@@ -16,7 +16,7 @@ import { spawnSync } from 'node:child_process';
 import { loadConfig, DEFAULT_FTP_SYNC_DIR } from './src/load-config.mjs';
 import { configTemplate } from './src/config-template.mjs';
 import { createTransport } from './src/transports/index.mjs';
-import { STATE_DIRNAME } from './src/state-file.mjs';
+import { stateDirFor } from './src/state-file.mjs';
 import { DRY_RUN_LOG_FILENAME } from './src/sync-log.mjs';
 import { runSync } from './src/sync.mjs';
 import { askKey } from './src/prompt.mjs';
@@ -190,7 +190,7 @@ async function main() {
   return runSync({
     config,
     transport,
-    stateDir: path.join(config.ftpSyncDir, STATE_DIRNAME),
+    stateDir: stateDirFor(config.ftpSyncDir),
     logDir: config.ftpSyncDir,
     options: {
       dryRun,

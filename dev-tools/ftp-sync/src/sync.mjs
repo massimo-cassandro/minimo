@@ -22,7 +22,7 @@ import { scanRemote, emptyRemoteScan } from './remote-files.mjs';
 import { computeDiff } from './diff.mjs';
 import { stateFilePath, readState, writeState } from './state-file.mjs';
 import { printReport } from './report.mjs';
-import { writeDryRunLog, writeSyncLog, DRY_RUN_LOG_FILENAME, syncLogFilename } from './sync-log.mjs';
+import { writeDryRunLog, writeSyncLog, DRY_RUN_LOG_FILENAME, SYNC_LOG_DIRNAME, syncLogFilename } from './sync-log.mjs';
 import { color, consoleLogger, shortenHome, suggest } from './utils.mjs';
 
 
@@ -73,7 +73,7 @@ const opsCount = diff => diff.upload.length + diff.uploadLast.length + diff.remo
  * @param {import('./load-config.mjs').FtpSyncResolvedConfig} params.config - Configurazione risolta
  * @param {import('./transports/index.mjs').Transport} params.transport - Trasporto (non ancora connesso)
  * @param {string} params.stateDir - Dir dei file di stato
- * @param {string} params.logDir - Dir dei file di log (simulazione ed esecuzione reale)
+ * @param {string} params.logDir - Dir dei file di log: vi viene scritto il log della simulazione, quelli delle esecuzioni reali nella sottodir `log/`
  * @param {SyncOptions} params.options - Opzioni da riga di comando (default: {})
  * @param {(question: string) => Promise<'yes'|'no'|'abort'>} params.ask - Funzione di conferma
  * @param {typeof consoleLogger} params.logger - Output (default: console)
@@ -84,7 +84,7 @@ const opsCount = diff => diff.upload.length + diff.uploadLast.length + diff.remo
  * await runSync({
  *   config: resolvedConfig, // configurazione risolta, OBBL
  *   transport: await createTransport(resolvedConfig), // trasporto, OBBL
- *   stateDir: '/path/to/_private/ftp-sync/.ftp-sync-state', // dir dei file di stato, OBBL
+ *   stateDir: '/path/to/_private/ftp-sync/ftp-sync-state', // dir dei file di stato, OBBL
  *   logDir: '/path/to/_private/ftp-sync', // dir dei file di log, OBBL
  *   options: {}, // opzioni da riga di comando, FAC
  *   ask: askKey, // funzione di conferma, OBBL salvo options.yes
@@ -385,7 +385,7 @@ export async function runSync({ config, transport, stateDir, logDir, options = {
     }
     saveStates();
 
-    const syncLogFile = path.join(logDir, syncLogFilename());
+    const syncLogFile = path.join(logDir, SYNC_LOG_DIRNAME, syncLogFilename());
     writeSyncLog(syncLogFile, config, jobs, { full, interrupted });
 
     if (interrupted) {

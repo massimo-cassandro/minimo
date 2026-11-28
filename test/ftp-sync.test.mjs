@@ -15,6 +15,7 @@ import { matchesIgnore, matchesAlwaysLoad } from '../dev-tools/ftp-sync/src/util
 import { computeDiff } from '../dev-tools/ftp-sync/src/diff.mjs';
 import { resolveConfig } from '../dev-tools/ftp-sync/src/load-config.mjs';
 import { runSync } from '../dev-tools/ftp-sync/src/sync.mjs';
+import { stateDirFor } from '../dev-tools/ftp-sync/src/state-file.mjs';
 
 
 /* ---------- supporto ---------- */
@@ -115,7 +116,7 @@ function makeConfig(root, rawOverrides = {}, pathOverrides = {}) {
 async function sync(root, config, transport, options = {}) {
   return runSync({
     config, transport, options: { yes: true, ...options }, logger: silentLogger,
-    stateDir: path.join(config.ftpSyncDir, '.ftp-sync-state'),
+    stateDir: path.join(config.ftpSyncDir, 'ftp-sync-state'),
     logDir: config.ftpSyncDir,
     ask: async () => 'yes',
   });
@@ -205,6 +206,21 @@ test('computeDiff con deleteRemote: false non cancella nulla', () => {
 
 /* ---------- configurazione ---------- */
 
+test('stateDirFor: rinomina la vecchia dir nascosta .ftp-sync-state', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ftp-sync-test-'));
+  try {
+    fs.mkdirSync(path.join(dir, '.ftp-sync-state'));
+    fs.writeFileSync(path.join(dir, '.ftp-sync-state', 'a.json'), '{}');
+    const stateDir = stateDirFor(dir);
+    assert.equal(stateDir, path.join(dir, 'ftp-sync-state'));
+    assert.ok(fs.existsSync(path.join(stateDir, 'a.json')));
+    assert.ok(!fs.existsSync(path.join(dir, '.ftp-sync-state')));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+
 test('resolveConfig: errori raccolti, chiavi sconosciute con suggerimento', () => {
   const root = makeProject({});
   const { config, errors } = resolveConfig({
@@ -283,7 +299,7 @@ test('runSync con uniqueName: nessun file di stato', async () => {
 
   assert.equal(await sync(root, config, t), 0);
   assert.deepEqual([...t.files.keys()], ['/home/user/www/build/app.1a.js']);
-  assert.ok(!fs.existsSync(path.join(root, '_private', 'ftp-sync', '.ftp-sync-state')));
+  assert.ok(!fs.existsSync(path.join(root, '_private', 'ftp-sync', 'ftp-sync-state')));
 });
 
 test('runSync: blocco con dir locale vuota o dir remota mancante', async () => {
@@ -320,7 +336,7 @@ test('runSync in simulazione: nessuna modifica, log scritto', async () => {
 
   assert.equal(await sync(root, config, t, { dryRun: true }), 0);
   assert.deepEqual(t.ops, []);
-  assert.ok(!fs.existsSync(path.join(root, '_private', 'ftp-sync', '.ftp-sync-state')));
+  assert.ok(!fs.existsSync(path.join(root, '_private', 'ftp-sync', 'ftp-sync-state')));
 
   const log = fs.readFileSync(path.join(root, '_private', 'ftp-sync', 'ftp-sync-dry-run.log.md'), 'utf8');
   assert.match(log, /## 1\. File da caricare \(1\)\n\n- \*\*build\*\* \(1\)\n {2}- \[a\.js\]\(\.\.\/\.\.\/build\/a\.js\) — nuovo/);
@@ -341,7 +357,7 @@ test('runSync in simulazione: conferme richieste, dir saltata segnalata nel log'
   const questions = [];
   const code = await runSync({
     config, transport: t, options: { dryRun: true }, logger: silentLogger,
-    stateDir: path.join(config.ftpSyncDir, '.ftp-sync-state'),
+    stateDir: path.join(config.ftpSyncDir, 'ftp-sync-state'),
     logDir: config.ftpSyncDir,
     ask: async q => {
       questions.push(q);
@@ -371,7 +387,7 @@ test('runSync: log dell\'esecuzione reale con data nel nome, file precedenti man
   const config = makeConfig(root);
   const t = fakeTransport({ dirs: ['/home/user/www', '/home/user/www/build'] });
   t.files.set('/home/user/www/build/old.js', Buffer.from('o'));
-  const logDir = path.join(root, '_private', 'ftp-sync');
+  const logDir = path.join(root, '_private', 'ftp-sync', 'log');
   fs.mkdirSync(logDir, { recursive: true });
   fs.writeFileSync(path.join(logDir, 'ftp-sync.2000-01-01-00-00-00.log.md'), 'vecchio');
 
@@ -380,8 +396,8 @@ test('runSync: log dell\'esecuzione reale con data nel nome, file precedenti man
   const logs = fs.readdirSync(logDir).filter(f => /^ftp-sync\.\d{4}(-\d{2}){5}\.log\.md$/.test(f));
   assert.equal(logs.length, 2);
   const log = fs.readFileSync(path.join(logDir, logs.find(f => !f.startsWith('ftp-sync.2000'))), 'utf8');
-  assert.match(log, /## 1\. File caricati \(2\)\n\n- \*\*build\*\* \(2\)\n {2}- \[a\.js\]\(\.\.\/\.\.\/build\/a\.js\) — nuovo/);
+  assert.match(log, /## 1\. File caricati \(2\)\n\n- \*\*build\*\* \(2\)\n {2}- \[a\.js\]\(\.\.\/\.\.\/\.\.\/build\/a\.js\) — nuovo/);
   assert.match(log, /## 2\. File cancellati \(1\)\n\n- \*\*build\*\* \(1\)\n {2}- `old\.js`/);
-  assert.match(log, /## 3\. Dir create e cancellate \(1\)\n\n- \*\*build\*\* \(1\)\n {2}- \[sub\/\]\(\.\.\/\.\.\/build\/sub\) — creata/);
+  assert.match(log, /## 3\. Dir create e cancellate \(1\)\n\n- \*\*build\*\* \(1\)\n {2}- \[sub\/\]\(\.\.\/\.\.\/\.\.\/build\/sub\) — creata/);
   assert.doesNotMatch(log, /invariati/i);
 });

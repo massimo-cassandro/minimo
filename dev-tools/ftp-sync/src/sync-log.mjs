@@ -1,8 +1,10 @@
 /*
-  File di log in formato markdown, scritti nella dir `ftpSyncDir` e sovrascritti a ogni esecuzione:
-  - simulazione (`ftp-sync-dry-run.log.md`): dettaglio delle operazioni che verrebbero eseguite
-  - esecuzione reale (`ftp-sync.AAAA-MM-GG-HH-mm-ss.log.md`): file effettivamente caricati e cancellati, dir create
-    e cancellate, errori; un nuovo file per ogni esecuzione, i file precedenti non vengono cancellati
+  File di log in formato markdown:
+  - simulazione (`ftp-sync-dry-run.log.md`, nella dir `ftpSyncDir`): dettaglio delle operazioni che verrebbero
+    eseguite
+  - esecuzione reale (`ftp-sync.AAAA-MM-GG-HH-mm-ss.log.md`, nella sottodir `log/` di `ftpSyncDir`): file
+    effettivamente caricati e cancellati, dir create e cancellate, errori; un nuovo file per ogni esecuzione, i file
+    precedenti non vengono cancellati
 
   In entrambi i casi le operazioni sono raggruppate prima per tipo e poi per dir; i percorsi dei file
   locali sono link relativi al file di log (cliccabili nell'editor), quelli remoti sono relativi alla dir remota.
@@ -18,8 +20,11 @@ import { shortenHome } from './utils.mjs';
 /** Nome del file di log della simulazione, creato all'interno di `ftpSyncDir` */
 export const DRY_RUN_LOG_FILENAME = 'ftp-sync-dry-run.log.md';
 
+/** Nome della sottodir di `ftpSyncDir` in cui vengono scritti i log delle esecuzioni reali */
+export const SYNC_LOG_DIRNAME = 'log';
+
 /**
- * Nome del file di log dell'esecuzione reale, creato all'interno di `ftpSyncDir`, con data e ora nel nome
+ * Nome del file di log dell'esecuzione reale, creato nella sottodir `log/` di `ftpSyncDir`, con data e ora nel nome
  * (es. `ftp-sync.2026-11-26-14-22-22.log.md`).
  * @param {Date} [date] - Data dell'esecuzione (default: new Date())
  * @returns {string}
