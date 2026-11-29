@@ -31,7 +31,7 @@ Lo script si lancia normalmente dalla root del progetto.
 | `--no-dry-run` | Esecuzione reale anche con `dryRun: true` nel file di configurazione |
 | `--only <nomi>` | Sincronizza solo le dir indicate (valori di `name`, separati da virgola) |
 | `--full` | Ignora il file di stato e ricarica tutti i file |
-| `-y`, `--yes` | Nessuna conferma, anche in simulazione; necessario senza terminale interattivo (es. script, CI) |
+| `-y`, `--yes` | Nessuna conferma, anche in simulazione; necessario senza terminale interattivo (es. script, CI). Stesso effetto di `confirm: false` nel file di configurazione |
 | `-v`, `--verbose` | Elenca ogni file |
 | `-h`, `--help` | Aiuto |
 
@@ -49,18 +49,18 @@ Da aggiungere eventualmente agli script di `package.json`:
 ## Funzionamento
 
 1. Viene caricato e validato il file di configurazione. Se non esiste, lo script propone di crearne uno di esempio. Tutti gli errori (parametri mancanti, tipi errati, chiavi non riconosciute, con il suggerimento del nome corretto) vengono mostrati insieme.
-2. Con più dir in `paths` viene chiesto, per ciascuna, se sincronizzarla (anche in simulazione), **prima** di qualsiasi lettura locale o remota: le dir escluse non vengono analizzate, così da non perdere tempo con il loro listing. `Invio`/`y`/`Y` conferma, `n`/`N` salta la dir, `ESC` annulla tutto, `CTRL-C` interrompe. La domanda non viene posta con `--yes`, con `--only` (le dir sono già scelte) o se `paths` contiene una sola dir.
+2. Con più dir in `paths` viene chiesto, per ciascuna, se sincronizzarla (anche in simulazione), **prima** di qualsiasi lettura locale o remota: le dir escluse non vengono analizzate, così da non perdere tempo con il loro listing. `Invio`/`y`/`Y` conferma, `n`/`N` salta la dir, `ESC` annulla tutto, `CTRL-C` interrompe. La domanda non viene posta con `--yes` (o `confirm: false`), con `--only` (le dir sono già scelte) o se `paths` contiene una sola dir.
 3. Controlli preliminari su **tutte** le dir selezionate, prima di qualsiasi modifica:
    - le dir locali e remote devono esistere (le remote mancanti vengono create, salvo `createRemote: false`);
    - la dir remota risultante non può essere la root (`/`);
    - una dir locale vuota (o con soli file ignorati) blocca lo script se `deleteRemote` è attivo: il sync cancellerebbe tutto il contenuto remoto (caso tipico: build fallita o non eseguita).
-4. Per ogni dir viene mostrato il riepilogo delle operazioni previste (dir da creare, file da caricare, file e dir da cancellare, ignorati, invariati), poi viene chiesta un'unica conferma finale (anche in simulazione, salvo `--yes`): `Invio`/`y`/`Y` procede, `n`/`N` o `ESC` annullano tutto senza modifiche. Se nessuna dir ha modifiche, la conferma non viene chiesta.
+4. Per ogni dir viene mostrato il riepilogo delle operazioni previste (dir da creare, file da caricare, file e dir da cancellare, ignorati, invariati), poi viene chiesta un'unica conferma finale (anche in simulazione, salvo `--yes` o `confirm: false`): `Invio`/`y`/`Y` procede, `n`/`N` o `ESC` annullano tutto senza modifiche. Se nessuna dir ha modifiche, la conferma non viene chiesta.
 5. Esecuzione, nello stesso ordine per tutte le dir selezionate:
    1. creazione delle dir remote mancanti;
    2. caricamento dei file nuovi o modificati;
    3. caricamento dei file `alwaysLoad` (`manifest.json`, `index.html`, …), che fanno riferimento ai file appena caricati;
    4. cancellazione dei file remoti obsoleti e delle dir rimaste vuote. Le cancellazioni di una dir vengono saltate se il caricamento ha prodotto errori.
-6. Report finale. Il codice di uscita è diverso da zero se c'è almeno un errore.
+6. Elenco dei file effettivamente caricati e, di seguito, di quelli cancellati (con le dir cancellate, indicate con `/` finale), con il percorso preceduto dal nome della dir; poi il report finale per dir. Il codice di uscita è diverso da zero se c'è almeno un errore.
 
 Durante le operazioni più lunghe (connessione, lettura del contenuto delle dir locali e remote, calcolo degli hash) viene mostrato un messaggio di attesa con un indicatore animato.
 
@@ -77,7 +77,7 @@ I file di stato si trovano in `ftp-sync-state/`, all'interno di `ftpSyncDir`, un
 
 ### Simulazione
 
-Con `dryRun: true` nel file di configurazione o con `--dry-run`, il remoto viene letto ma non modificato, e i file di stato non vengono aggiornati. La scelta delle dir e la conferma finale vengono chieste come nell'esecuzione reale (salvo `--yes`), così da verificare l'intero flusso; le dir saltate sono indicate nel riepilogo e nel log (senza dettaglio, dato che non vengono analizzate). Il riepilogo è mostrato a video e il dettaglio completo viene scritto in `ftp-sync-dry-run.log.md`, all'interno di `ftpSyncDir`, sovrascritto a ogni simulazione. Il log è in markdown: dopo l'elenco delle dir analizzate (o saltate), le operazioni sono raggruppate prima per tipo e poi per dir, nelle sezioni 1. file da caricare (con il motivo; i file `alwaysLoad` sono indicati come tali), 2. file da cancellare, 3. dir da creare e da cancellare, 4. file ignorati, 5. file invariati. I percorsi dei file locali sono link relativi al file di log, cliccabili nell'editor (es. CMD+click in VSCode) o nell'anteprima markdown; i file e le dir remoti da cancellare sono indicati con il percorso relativo alla dir remota.
+Con `dryRun: true` nel file di configurazione o con `--dry-run`, il remoto viene letto ma non modificato, e i file di stato non vengono aggiornati. La scelta delle dir e la conferma finale vengono chieste come nell'esecuzione reale (salvo `--yes` o `confirm: false`), così da verificare l'intero flusso; le dir saltate sono indicate nel riepilogo e nel log (senza dettaglio, dato che non vengono analizzate). Il riepilogo è mostrato a video e il dettaglio completo viene scritto in `ftp-sync-dry-run.log.md`, all'interno di `ftpSyncDir`, sovrascritto a ogni simulazione. Il log è in markdown: dopo l'elenco delle dir analizzate (o saltate), le operazioni sono raggruppate prima per tipo e poi per dir, nelle sezioni 1. file da caricare (con il motivo; i file `alwaysLoad` sono indicati come tali), 2. file da cancellare, 3. dir da creare e da cancellare, 4. file ignorati, 5. file invariati. I percorsi dei file locali sono link relativi al file di log, cliccabili nell'editor (es. CMD+click in VSCode) o nell'anteprima markdown; i file e le dir remoti da cancellare sono indicati con il percorso relativo alla dir remota.
 
 Utile soprattutto all'inizio di un nuovo setup: `dryRun: true` nel file di configurazione finché il log non conferma le operazioni attese, poi si toglie (o si usa `--no-dry-run`).
 
@@ -111,6 +111,7 @@ export default {
   deleteRemote: true, // cancella i file remoti non presenti in locale (default: true), FAC
   createRemote: true, // crea le dir remote mancanti invece di fermarsi con errore (default: true), FAC
   timeout: 30000, // ms (default: 30000), FAC
+  confirm: true, // false: nessuna conferma prima del caricamento, come con --yes (default: true), FAC
   dryRun: false, // simulazione (default: false), FAC
 
   paths: [ // OBBL
@@ -133,6 +134,7 @@ Note:
 - **`remotePath` relativo** (senza `/` iniziale): viene risolto rispetto alla dir di login.
 - **`ignore`**: le stringhe corrispondono al nome esatto di un file o di una dir in qualsiasi punto del percorso; le RegExp vengono testate sul percorso relativo alla dir (es. `js/app.js.map`). Valgono anche per i file remoti: un file remoto ignorato (es. `.htaccess`) non viene mai cancellato.
 - **`alwaysLoad`**: le stringhe corrispondono al nome del file o al percorso relativo completo; le RegExp vengono testate sul percorso relativo.
+- **`confirm: false`**: salta la scelta delle dir e la conferma finale, eseguendo subito le operazioni (come `--yes`, anche in simulazione). Utile per i progetti con deploy ripetuti dopo che la configurazione è stata verificata; i controlli preliminari (dir locali vuote, dir remote, root) restano attivi.
 - **Override per dir**: `alwaysLoad`, `ignore`, `deleteRemote` e `createRemote` sono globali ma ridefinibili per ogni dir in `paths` (un `ignore` per dir sostituisce quello globale); `uniqueName` esiste solo a livello di dir.
 
 ## Struttura

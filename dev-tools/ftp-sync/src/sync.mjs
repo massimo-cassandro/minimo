@@ -21,7 +21,7 @@ import { scanLocal, hashAll } from './local-files.mjs';
 import { scanRemote, emptyRemoteScan } from './remote-files.mjs';
 import { computeDiff } from './diff.mjs';
 import { stateFilePath, readState, writeState } from './state-file.mjs';
-import { printReport } from './report.mjs';
+import { printReport, printDoneFiles } from './report.mjs';
 import { writeDryRunLog, writeSyncLog, DRY_RUN_LOG_FILENAME, SYNC_LOG_DIRNAME, syncLogFilename } from './sync-log.mjs';
 import { color, consoleLogger, shortenHome, suggest } from './utils.mjs';
 
@@ -387,6 +387,8 @@ export async function runSync({ config, transport, stateDir, logDir, options = {
 
     const syncLogFile = path.join(logDir, SYNC_LOG_DIRNAME, syncLogFilename());
     writeSyncLog(syncLogFile, config, jobs, { full, interrupted });
+
+    printDoneFiles(toSync, { logger });
 
     if (interrupted) {
       logger.info(`Log delle operazioni eseguite in ${shortenHome(syncLogFile)}`);

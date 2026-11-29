@@ -39,6 +39,7 @@
  * @property {boolean} [createRemote] - Crea le dir remote mancanti invece di fermarsi con errore (default: true)
  * @property {number} [timeout] - Timeout in ms (default: 30000)
  * @property {boolean} [dryRun] - Simulazione: nessuna modifica sul remoto, dettaglio delle operazioni in ftp-sync-dry-run.log.md (in ftpSyncDir); `--dry-run` / `--no-dry-run` da riga di comando hanno la precedenza (default: false)
+ * @property {boolean} [confirm] - Chiede la scelta delle dir e la conferma finale prima del caricamento; con `false` le operazioni vengono eseguite subito, come con `--yes` (anche in simulazione) (default: true)
  * @property {FtpSyncPath[]} paths - Dir da sincronizzare
  */
 

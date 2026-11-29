@@ -174,8 +174,11 @@ async function main() {
   // l'opzione da riga di comando ha la precedenza su quella del file di configurazione
   const dryRun = values['dry-run'] ?? config.dryRun;
 
-  if (!interactive && !values.yes && !dryRun) {
-    console.error(color.red('Terminale non interattivo: usa --yes per procedere senza conferme (o --dry-run per una simulazione)'));
+  // con confirm: false nel file di configurazione nessuna conferma, come con --yes
+  const yes = values.yes || !config.confirm;
+
+  if (!interactive && !yes && !dryRun) {
+    console.error(color.red('Terminale non interattivo: usa --yes (o confirm: false nel file di configurazione) per procedere senza conferme (o --dry-run per una simulazione)'));
     return 1;
   }
 
@@ -196,8 +199,8 @@ async function main() {
       dryRun,
       full: values.full,
       verbose: values.verbose,
-      // senza terminale interattivo si arriva qui solo con --yes o in simulazione: nessuna conferma
-      yes: values.yes || !interactive,
+      // senza terminale interattivo si arriva qui solo con --yes, confirm: false o in simulazione: nessuna conferma
+      yes: yes || !interactive,
       only: values.only ? values.only.split(',').map(s => s.trim()).filter(Boolean) : null,
     },
     ask: askKey,

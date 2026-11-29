@@ -26,6 +26,7 @@ export default {
   deleteRemote: true, // cancella i file remoti non presenti in locale
   createRemote: true, // crea le dir remote mancanti invece di fermarsi con errore
   // timeout: 30000, // ms
+  // confirm: true, // false: nessuna conferma prima del caricamento, come con --yes (default: true)
   dryRun: true, // simulazione: nessuna modifica sul remoto, dettaglio in ftp-sync-dry-run.log.md, in ftpSyncDir (togliere dopo le verifiche)
 
   paths: [

@@ -41,6 +41,7 @@ import { DEFAULT_IGNORE, expandHome, suggest } from './utils.mjs';
  * @property {string} ftpSyncDir - Dir di lavoro di ftp-sync (file di stato, log), percorso assoluto
  * @property {number} timeout
  * @property {boolean} dryRun - Simulazione
+ * @property {boolean} confirm - Chiede la scelta delle dir e la conferma finale prima del caricamento
  * @property {ResolvedPath[]} paths
  */
 
@@ -52,7 +53,7 @@ export const DEFAULT_FTP_SYNC_DIR = '_private/ftp-sync';
 
 const ROOT_KEYS = [
   'protocol', 'host', 'port', 'user', 'password', 'privateKey', 'passphrase', 'secure', 'secureOptions',
-  'remotePath', 'projectRoot', 'ftpSyncDir', 'alwaysLoad', 'ignore', 'deleteRemote', 'createRemote', 'timeout', 'dryRun', 'paths',
+  'remotePath', 'projectRoot', 'ftpSyncDir', 'alwaysLoad', 'ignore', 'deleteRemote', 'createRemote', 'timeout', 'dryRun', 'confirm', 'paths',
 ];
 
 const PATH_KEYS = ['name', 'local', 'remote', 'uniqueName', 'alwaysLoad', 'ignore', 'deleteRemote', 'createRemote'];
@@ -180,7 +181,7 @@ export function resolveConfig(raw, configPath) {
       errors.push(`'${key}' deve essere un array di stringhe e/o RegExp`);
     }
   }
-  for (const key of ['deleteRemote', 'createRemote', 'dryRun']) {
+  for (const key of ['deleteRemote', 'createRemote', 'dryRun', 'confirm']) {
     if (raw[key] !== undefined && typeof raw[key] !== 'boolean') {
       errors.push(`'${key}' deve essere true o false`);
     }
@@ -306,6 +307,7 @@ export function resolveConfig(raw, configPath) {
       ftpSyncDir,
       timeout: raw.timeout ?? 30000,
       dryRun: raw.dryRun ?? false,
+      confirm: raw.confirm ?? true,
       paths,
     },
     errors,

@@ -48,3 +48,29 @@ export function printReport(jobs, { dryRun, logger }) {
   }
   logger.info('');
 }
+
+
+/**
+ * Elenca i file effettivamente caricati e, di seguito, quelli cancellati (con le dir create e cancellate).
+ * @param {import('./sync.mjs').Job[]} jobs
+ * @param {{logger: typeof import('./utils.mjs').consoleLogger}} opts
+ */
+export function printDoneFiles(jobs, { logger }) {
+  const uploaded = jobs.flatMap(j => j.done.uploaded.map(rel => `${j.path.name}/${rel}`));
+  const removed = jobs.flatMap(j => [
+    ...j.done.removed.map(rel => `${j.path.name}/${rel}`),
+    ...j.done.removedDirs.map(rel => `${j.path.name}/${rel}/`),
+  ]);
+
+  logger.info(color.bold(`\nFile caricati (${uploaded.length})`));
+  uploaded.forEach(f => logger.info(`  ${color.green('+')} ${f}`));
+  if (!uploaded.length) {
+    logger.info(color.dim('  nessuno'));
+  }
+
+  logger.info(color.bold(`\nFile cancellati (${removed.length})`));
+  removed.forEach(f => logger.info(`  ${color.red('-')} ${f}`));
+  if (!removed.length) {
+    logger.info(color.dim('  nessuno'));
+  }
+}
