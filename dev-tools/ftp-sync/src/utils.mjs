@@ -5,7 +5,7 @@
 import process from 'node:process';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { styleText } from 'node:util';
+import { styleText, stripVTControlCharacters } from 'node:util';
 
 
 /** File ignorati sempre, aggiunti a quelli indicati in `ignore` */
@@ -36,6 +36,62 @@ export function expandHome(p) {
 export function shortenHome(p) {
   const home = os.homedir();
   return p === home || p.startsWith(home + path.sep) ? '~' + p.slice(home.length) : p;
+}
+
+
+/**
+ * Accorcia un percorso nella parte centrale, così da restare entro `max` caratteri lasciando visibili
+ * l'inizio e il nome del file. Passi successivi, fino a quando il percorso non rientra nel limite:
+ * 1. l'hash nel nome del file (sequenza esadecimale di almeno 8 caratteri tra due punti) viene sostituito da `…`
+ *    (`dashboard.335a8e13e5e4e2676b13.js` → `dashboard.….js`);
+ * 2. le dir intermedie vengono sostituite da `…`, a partire da quelle più vicine alla prima
+ *    (`public/a/b/c/file.js` → `public/…/c/file.js` → `public/…/file.js`);
+ * 3. viene tolta anche la prima dir (`…/file.js`);
+ * 4. il nome del file viene accorciato al centro, mantenendo inizio ed estensione.
+ *
+ * @param {string} p - Percorso con separatore `/`
+ * @param {number} max - Lunghezza massima
+ * @returns {string}
+ */
+export function shortenMiddle(p, max) {
+  if (p.length <= max) {
+    return p;
+  }
+
+  // 1. hash nel nome del file
+  const segments = p.split('/');
+  segments[segments.length - 1] = segments.at(-1).replace(/\.[0-9a-f]{8,}(?=\.)/gi, '.…');
+  let result = segments.join('/');
+  if (result.length <= max) {
+    return result;
+  }
+
+  // 2. dir intermedie
+  const filename = segments.pop();
+  if (segments.length > 1) {
+    const first = segments.shift();
+    while (segments.length) {
+      segments.shift();
+      result = [first, '…', ...segments, filename].join('/');
+      if (result.length <= max) {
+        return result;
+      }
+    }
+  }
+
+  // 3. anche la prima dir
+  if (segments.length || result !== filename) {
+    result = `…/${filename}`;
+    if (result.length <= max) {
+      return result;
+    }
+  }
+
+  // 4. nome del file accorciato al centro
+  const prefix = result.length > filename.length ? '…/' : '';
+  const room = Math.max(max - prefix.length - 1, 2);
+  const tail = Math.ceil(room / 2);
+  return prefix + filename.slice(0, room - tail) + '…' + filename.slice(-tail);
 }
 
 
@@ -146,17 +202,23 @@ export const consoleLogger = {
 
   /**
    * Riga di avanzamento sovrascritta (solo con TTY; senza TTY non viene mostrata).
-   * Con `null` cancella la riga.
-   * @param {string|null} msg
+   * Con `null` cancella la riga. Se la riga è più larga del terminale, il percorso `filePath` viene
+   * accorciato nella parte centrale (vedi `shortenMiddle`).
+   * @param {string|null} msg - Testo iniziale della riga (può contenere colori)
+   * @param {string} [filePath] - Percorso del file, aggiunto dopo `msg` (default: '')
    */
-  progress: msg => {
+  progress: (msg, filePath = '') => {
     if (!process.stdout.isTTY) {
       return;
     }
     process.stdout.clearLine(0);
     process.stdout.cursorTo(0);
     if (msg !== null) {
-      process.stdout.write(msg.slice(0, (process.stdout.columns || 80) - 1));
+      const columns = (process.stdout.columns || 80) - 1;
+      const room = columns - stripVTControlCharacters(msg).length - (filePath ? 1 : 0);
+      const line = filePath ? `${msg} ${shortenMiddle(filePath, room)}` : msg;
+      // ulteriore taglio di sicurezza se anche `msg` da solo eccede la larghezza
+      process.stdout.write(stripVTControlCharacters(line).length > columns ? stripVTControlCharacters(line).slice(0, columns) : line);
     }
   },
 

@@ -42,6 +42,8 @@ import { DEFAULT_IGNORE, expandHome, suggest } from './utils.mjs';
  * @property {number} timeout
  * @property {boolean} dryRun - Simulazione
  * @property {boolean} confirm - Chiede la scelta delle dir e la conferma finale prima del caricamento
+ * @property {import('./typedefs.mjs').FtpSyncHook} [preSync] - Eseguita prima della connessione
+ * @property {import('./typedefs.mjs').FtpSyncHook} [postSync] - Eseguita al termine, anche in caso di errore
  * @property {ResolvedPath[]} paths
  */
 
@@ -53,7 +55,7 @@ export const DEFAULT_FTP_SYNC_DIR = '_private/ftp-sync';
 
 const ROOT_KEYS = [
   'protocol', 'host', 'port', 'user', 'password', 'privateKey', 'passphrase', 'secure', 'secureOptions',
-  'remotePath', 'projectRoot', 'ftpSyncDir', 'alwaysLoad', 'ignore', 'deleteRemote', 'createRemote', 'timeout', 'dryRun', 'confirm', 'paths',
+  'remotePath', 'projectRoot', 'ftpSyncDir', 'alwaysLoad', 'ignore', 'deleteRemote', 'createRemote', 'timeout', 'dryRun', 'confirm', 'preSync', 'postSync', 'paths',
 ];
 
 const PATH_KEYS = ['name', 'local', 'remote', 'uniqueName', 'alwaysLoad', 'ignore', 'deleteRemote', 'createRemote'];
@@ -187,6 +189,12 @@ export function resolveConfig(raw, configPath) {
     }
   }
 
+  for (const key of ['preSync', 'postSync']) {
+    if (raw[key] !== undefined && typeof raw[key] !== 'function') {
+      errors.push(`'${key}' deve essere una funzione (anche async)`);
+    }
+  }
+
   // root del progetto
   let projectRoot = null;
   if (typeof raw.projectRoot === 'string') {
@@ -308,6 +316,8 @@ export function resolveConfig(raw, configPath) {
       timeout: raw.timeout ?? 30000,
       dryRun: raw.dryRun ?? false,
       confirm: raw.confirm ?? true,
+      preSync: raw.preSync,
+      postSync: raw.postSync,
       paths,
     },
     errors,

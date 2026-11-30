@@ -185,225 +185,266 @@ export async function runSync({ config, transport, stateDir, logDir, options = {
 
   const active = jobs.filter(j => j.status === 'pending');
 
-  // 3. connessione e verifiche remote
-  try {
-    await waitFor(`Connessione a ${config.host}`, () => transport.connect());
-  } catch (err) {
-    logger.error(`Connessione a ${config.host} non riuscita: ${err.message}`);
-    return 1;
-  }
-
-  let interrupted = false;
-  const saveStates = () => {
-    if (dryRun) {
-      return;
+  /**
+   * Esegue un hook `preSync`/`postSync` del file di configurazione, se presente.
+   * @param {'preSync'|'postSync'} name
+   * @param {Object} [extra] - Proprietà aggiunte al contesto passato all'hook
+   * @returns {Promise<boolean>} false se l'hook ha generato un errore
+   */
+  const runHook = async (name, extra = {}) => {
+    if (!config[name]) {
+      return true;
     }
-    for (const job of jobs) {
-      if (job.stateFile && job.status !== 'skipped') {
-        writeState(job.stateFile, { host: config.host, remote: job.remoteAbs }, job.nextState);
-      }
+    logger.info(color.dim(`${name}...`));
+    try {
+      await config[name]({ config, dryRun, logger, ...extra });
+      return true;
+    } catch (err) {
+      logger.error(`${name}: ${err.message}`);
+      return false;
     }
   };
-  const onSigint = () => {
-    if (interrupted) {
-      process.exit(130);
-    }
-    interrupted = true;
-    logger.progress(null);
-    logger.warn('\nInterruzione richiesta: salvataggio dei file di stato e chiusura della connessione...');
-  };
 
-  try {
-    const home = (await transport.home()).replace(/\/+$/, '') || '/';
-
-    for (const job of active) {
-      const joined = job.path.remoteJoined;
-      job.remoteAbs = joined.startsWith('/') ? joined : path.posix.join(home, joined);
-
-      if (job.remoteAbs === '/') {
-        errors.push(`${job.path.name}: la dir remota risultante è la root ('/'), non ammessa`);
-      } else if (!(await transport.isDir(job.remoteAbs))) {
-        if (job.path.createRemote) {
-          job.remoteMissing = true;
-        } else {
-          errors.push(`${job.path.name}: dir remota non trovata (${job.remoteAbs}); togli createRemote: false per crearla`);
-        }
-      }
-    }
-
-    if (errors.length) {
-      errors.forEach(e => logger.error(e));
+  /**
+   * Connessione, verifiche remote ed esecuzione delle operazioni.
+   * @returns {Promise<number>} Codice di uscita
+   */
+  const syncRemote = async () => {
+    // 3. connessione e verifiche remote
+    try {
+      await waitFor(`Connessione a ${config.host}`, () => transport.connect());
+    } catch (err) {
+      logger.error(`Connessione a ${config.host} non riuscita: ${err.message}`);
       return 1;
     }
 
-    // 4. differenze e riepilogo
-    for (const job of active) {
-      const p = job.path;
-      const remote = job.remoteMissing
-        ? emptyRemoteScan()
-        : await waitFor(`lista file di ${p.label}`, () => scanRemote(transport, job.remoteAbs, p.ignore));
-
-      let state = null;
-      if (!p.uniqueName) {
-        await waitFor(`calcolo hash dei file di ${p.label}`, () => hashAll(job.local.files));
-        job.stateFile = stateFilePath(stateDir, config.host, job.remoteAbs);
-        state = full ? null : readState(job.stateFile);
+    let interrupted = false;
+    const saveStates = () => {
+      if (dryRun) {
+        return;
       }
-
-      job.diff = computeDiff({
-        local: job.local,
-        remote,
-        state,
-        uniqueName: p.uniqueName,
-        alwaysLoad: p.alwaysLoad,
-        deleteRemote: p.deleteRemote,
-        full,
-      });
-
-      // i file invariati entrano subito nel nuovo stato, quelli caricati solo a caricamento riuscito
-      if (!p.uniqueName) {
-        for (const rel of job.diff.unchanged) {
-          const { hash, size } = job.local.files.get(rel);
-          job.nextState[rel] = { hash, size };
+      for (const job of jobs) {
+        if (job.stateFile && job.status !== 'skipped') {
+          writeState(job.stateFile, { host: config.host, remote: job.remoteAbs }, job.nextState);
         }
-      }
-
-      printSummary(job, { verbose: verbose || dryRun, logger });
-    }
-
-    // le dir senza modifiche sono già a posto
-    for (const job of active) {
-      if (!opsCount(job.diff) && !job.remoteMissing) {
-        job.status = 'done';
-      }
-    }
-    const toSync = active.filter(j => j.status === 'pending');
-
-    // 5. conferma finale sul riepilogo (anche in simulazione, per verificare l'intero flusso)
-    if (toSync.length && !yes) {
-      const answer = await ask(`Procedere?${dryRun ? color.yellow(' (simulazione)') : ''}`);
-      if (answer !== 'yes') {
-        logger.warn(dryRun ? 'Simulazione annullata.' : 'Operazione annullata, nessuna modifica effettuata.');
-        return 0;
-      }
-    }
-
-    if (dryRun) {
-      printReport(jobs, { dryRun, logger });
-      const dryRunLogFile = path.join(logDir, DRY_RUN_LOG_FILENAME);
-      writeDryRunLog(dryRunLogFile, config, jobs, { full });
-      logger.info(`Dettaglio delle operazioni in ${shortenHome(dryRunLogFile)}\n`);
-      return 0;
-    }
-
-    // 6. esecuzione
-    const total = toSync.reduce((sum, j) => sum + opsCount(j.diff), 0);
-    let count = 0;
-
-    process.on('SIGINT', onSigint);
-
-    const step = async (job, label, rel, fn) => {
-      count++;
-      if (verbose) {
-        logger.info(`  [${count}/${total}] ${label} ${job.path.name}/${rel}`);
-      } else {
-        logger.progress(`[${count}/${total}] ${label} ${job.path.name}/${rel}`);
-      }
-      try {
-        await fn();
-        return true;
-      } catch (err) {
-        job.errors.push({ rel, message: err.message });
-        return false;
       }
     };
-
-    // dir remote mancanti
-    for (const job of toSync) {
-      try {
-        if (job.remoteMissing) {
-          await transport.ensureDir(job.remoteAbs);
-          job.done.createdDirs.push('');
-        }
-        for (const dir of job.diff.createDirs) {
-          if (interrupted) {
-            break;
-          }
-          await transport.ensureDir(`${job.remoteAbs}/${dir}`);
-          job.done.createdDirs.push(dir);
-        }
-      } catch (err) {
-        job.errors.push({ rel: '(creazione dir)', message: err.message });
+    const onSigint = () => {
+      if (interrupted) {
+        process.exit(130);
       }
-    }
+      interrupted = true;
+      logger.progress(null);
+      logger.warn('\nInterruzione richiesta: salvataggio dei file di stato e chiusura della connessione...');
+    };
 
-    // caricamenti: prima i file nuovi o modificati di tutte le dir, poi gli alwaysLoad
-    for (const listName of ['upload', 'uploadLast']) {
-      for (const job of toSync) {
-        for (const rel of job.diff[listName]) {
-          if (interrupted) {
-            break;
+    try {
+      const home = (await transport.home()).replace(/\/+$/, '') || '/';
+
+      for (const job of active) {
+        const joined = job.path.remoteJoined;
+        job.remoteAbs = joined.startsWith('/') ? joined : path.posix.join(home, joined);
+
+        if (job.remoteAbs === '/') {
+          errors.push(`${job.path.name}: la dir remota risultante è la root ('/'), non ammessa`);
+        } else if (!(await transport.isDir(job.remoteAbs))) {
+          if (job.path.createRemote) {
+            job.remoteMissing = true;
+          } else {
+            errors.push(`${job.path.name}: dir remota non trovata (${job.remoteAbs}); togli createRemote: false per crearla`);
           }
-          const file = job.local.files.get(rel);
-          const ok = await step(job, color.green('+'), rel, () => transport.upload(file.abs, `${job.remoteAbs}/${rel}`));
-          if (ok) {
-            job.done.uploaded.push(rel);
-            if (job.stateFile) {
-              job.nextState[rel] = { hash: file.hash, size: file.size };
+        }
+      }
+
+      if (errors.length) {
+        errors.forEach(e => logger.error(e));
+        return 1;
+      }
+
+      // 4. differenze e riepilogo
+      for (const job of active) {
+        const p = job.path;
+        const remote = job.remoteMissing
+          ? emptyRemoteScan()
+          : await waitFor(`lista file di ${p.label}`, () => scanRemote(transport, job.remoteAbs, p.ignore));
+
+        let state = null;
+        if (!p.uniqueName) {
+          await waitFor(`calcolo hash dei file di ${p.label}`, () => hashAll(job.local.files));
+          job.stateFile = stateFilePath(stateDir, config.host, job.remoteAbs);
+          state = full ? null : readState(job.stateFile);
+        }
+
+        job.diff = computeDiff({
+          local: job.local,
+          remote,
+          state,
+          uniqueName: p.uniqueName,
+          alwaysLoad: p.alwaysLoad,
+          deleteRemote: p.deleteRemote,
+          full,
+        });
+
+        // i file invariati entrano subito nel nuovo stato, quelli caricati solo a caricamento riuscito
+        if (!p.uniqueName) {
+          for (const rel of job.diff.unchanged) {
+            const { hash, size } = job.local.files.get(rel);
+            job.nextState[rel] = { hash, size };
+          }
+        }
+
+        printSummary(job, { verbose: verbose || dryRun, logger });
+      }
+
+      // le dir senza modifiche sono già a posto
+      for (const job of active) {
+        if (!opsCount(job.diff) && !job.remoteMissing) {
+          job.status = 'done';
+        }
+      }
+      const toSync = active.filter(j => j.status === 'pending');
+
+      // 5. conferma finale sul riepilogo (anche in simulazione, per verificare l'intero flusso)
+      if (toSync.length && !yes) {
+        const answer = await ask(`Procedere?${dryRun ? color.yellow(' (simulazione)') : ''}`);
+        if (answer !== 'yes') {
+          logger.warn(dryRun ? 'Simulazione annullata.' : 'Operazione annullata, nessuna modifica effettuata.');
+          return 0;
+        }
+      }
+
+      if (dryRun) {
+        printReport(jobs, { dryRun, logger });
+        const dryRunLogFile = path.join(logDir, DRY_RUN_LOG_FILENAME);
+        writeDryRunLog(dryRunLogFile, config, jobs, { full });
+        logger.info(`Dettaglio delle operazioni in ${shortenHome(dryRunLogFile)}\n`);
+        return 0;
+      }
+
+      // 6. esecuzione
+      const total = toSync.reduce((sum, j) => sum + opsCount(j.diff), 0);
+      let count = 0;
+
+      process.on('SIGINT', onSigint);
+
+      const step = async (job, label, rel, fn) => {
+        count++;
+        if (verbose) {
+          logger.info(`  [${count}/${total}] ${label} ${job.path.name}/${rel}`);
+        } else {
+          logger.progress(`[${count}/${total}] ${label}`, `${job.path.name}/${rel}`);
+        }
+        try {
+          await fn();
+          return true;
+        } catch (err) {
+          job.errors.push({ rel, message: err.message });
+          return false;
+        }
+      };
+
+      // dir remote mancanti
+      for (const job of toSync) {
+        try {
+          if (job.remoteMissing) {
+            await transport.ensureDir(job.remoteAbs);
+            job.done.createdDirs.push('');
+          }
+          for (const dir of job.diff.createDirs) {
+            if (interrupted) {
+              break;
+            }
+            await transport.ensureDir(`${job.remoteAbs}/${dir}`);
+            job.done.createdDirs.push(dir);
+          }
+        } catch (err) {
+          job.errors.push({ rel: '(creazione dir)', message: err.message });
+        }
+      }
+
+      // caricamenti: prima i file nuovi o modificati di tutte le dir, poi gli alwaysLoad
+      for (const listName of ['upload', 'uploadLast']) {
+        for (const job of toSync) {
+          for (const rel of job.diff[listName]) {
+            if (interrupted) {
+              break;
+            }
+            const file = job.local.files.get(rel);
+            const ok = await step(job, color.green('+'), rel, () => transport.upload(file.abs, `${job.remoteAbs}/${rel}`));
+            if (ok) {
+              job.done.uploaded.push(rel);
+              if (job.stateFile) {
+                job.nextState[rel] = { hash: file.hash, size: file.size };
+              }
             }
           }
         }
       }
-    }
 
-    // cancellazioni, solo per le dir senza errori
-    for (const job of toSync) {
-      if (job.errors.length || interrupted) {
-        continue;
+      // cancellazioni, solo per le dir senza errori
+      for (const job of toSync) {
+        if (job.errors.length || interrupted) {
+          continue;
+        }
+        for (const rel of job.diff.remove) {
+          if (interrupted) {
+            break;
+          }
+          if (await step(job, color.red('-'), rel, () => transport.remove(`${job.remoteAbs}/${rel}`))) {
+            job.done.removed.push(rel);
+          }
+        }
+        for (const dir of job.diff.removeDirs) {
+          if (interrupted) {
+            break;
+          }
+          if (await step(job, color.red('-'), `${dir}/`, () => transport.removeEmptyDir(`${job.remoteAbs}/${dir}`))) {
+            job.done.removedDirs.push(dir);
+          }
+        }
       }
-      for (const rel of job.diff.remove) {
-        if (interrupted) {
-          break;
-        }
-        if (await step(job, color.red('-'), rel, () => transport.remove(`${job.remoteAbs}/${rel}`))) {
-          job.done.removed.push(rel);
-        }
+
+      logger.progress(null);
+      for (const job of toSync) {
+        job.status = 'done';
       }
-      for (const dir of job.diff.removeDirs) {
-        if (interrupted) {
-          break;
-        }
-        if (await step(job, color.red('-'), `${dir}/`, () => transport.removeEmptyDir(`${job.remoteAbs}/${dir}`))) {
-          job.done.removedDirs.push(dir);
-        }
+      saveStates();
+
+      const syncLogFile = path.join(logDir, SYNC_LOG_DIRNAME, syncLogFilename());
+      writeSyncLog(syncLogFile, config, jobs, { full, interrupted });
+
+      printDoneFiles(toSync, { logger });
+
+      if (interrupted) {
+        logger.info(`Log delle operazioni eseguite in ${shortenHome(syncLogFile)}`);
+        logger.warn('Sincronizzazione interrotta.');
+        return 130;
       }
+
+      printReport(jobs, { dryRun, logger });
+      logger.info(`Log delle operazioni in ${shortenHome(syncLogFile)}\n`);
+      return jobs.some(j => j.errors.length) ? 1 : 0;
+
+    } finally {
+      process.off('SIGINT', onSigint);
+      await transport.close().catch(() => {});
     }
+  };
 
-    logger.progress(null);
-    for (const job of toSync) {
-      job.status = 'done';
+  // preSync (es. attivazione della VPN), subito prima della connessione: non viene eseguito se l'utente
+  // annulla o se le verifiche locali falliscono. Da qui in poi postSync viene eseguito sempre, anche in
+  // caso di errore (compreso quello di preSync), di interruzione o di simulazione
+  let exitCode = 1;
+  try {
+    if (await runHook('preSync')) {
+      exitCode = await syncRemote();
     }
-    saveStates();
-
-    const syncLogFile = path.join(logDir, SYNC_LOG_DIRNAME, syncLogFilename());
-    writeSyncLog(syncLogFile, config, jobs, { full, interrupted });
-
-    printDoneFiles(toSync, { logger });
-
-    if (interrupted) {
-      logger.info(`Log delle operazioni eseguite in ${shortenHome(syncLogFile)}`);
-      logger.warn('Sincronizzazione interrotta.');
-      return 130;
-    }
-
-    printReport(jobs, { dryRun, logger });
-    logger.info(`Log delle operazioni in ${shortenHome(syncLogFile)}\n`);
-    return jobs.some(j => j.errors.length) ? 1 : 0;
-
   } finally {
-    process.off('SIGINT', onSigint);
-    await transport.close().catch(() => {});
+    if (!await runHook('postSync', { exitCode }) && exitCode === 0) {
+      exitCode = 1;
+    }
   }
+  return exitCode;
 }
 
 

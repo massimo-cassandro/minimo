@@ -113,6 +113,8 @@ export default {
   timeout: 30000, // ms (default: 30000), FAC
   confirm: true, // false: nessuna conferma prima del caricamento, come con --yes (default: true), FAC
   dryRun: false, // simulazione (default: false), FAC
+  preSync: async ({ config, dryRun, logger }) => {}, // eseguita prima della connessione, FAC
+  postSync: async ({ config, dryRun, logger, exitCode }) => {}, // eseguita al termine, anche in caso di errore, FAC
 
   paths: [ // OBBL
     {
@@ -135,6 +137,30 @@ Note:
 - **`ignore`**: le stringhe corrispondono al nome esatto di un file o di una dir in qualsiasi punto del percorso; le RegExp vengono testate sul percorso relativo alla dir (es. `js/app.js.map`). Valgono anche per i file remoti: un file remoto ignorato (es. `.htaccess`) non viene mai cancellato.
 - **`alwaysLoad`**: le stringhe corrispondono al nome del file o al percorso relativo completo; le RegExp vengono testate sul percorso relativo.
 - **`confirm: false`**: salta la scelta delle dir e la conferma finale, eseguendo subito le operazioni (come `--yes`, anche in simulazione). Utile per i progetti con deploy ripetuti dopo che la configurazione è stata verificata; i controlli preliminari (dir locali vuote, dir remote, root) restano attivi.
+- **`preSync` / `postSync`**: funzioni (anche async) per operazioni da eseguire prima e dopo la sincronizzazione, ad esempio attivare e disattivare una VPN. `preSync` viene eseguita subito prima della connessione, dopo la scelta delle dir e le verifiche locali (se l'operazione viene annullata prima, nessuna delle due viene eseguita); se genera un errore la sincronizzazione si ferma. `postSync` viene eseguita al termine in ogni caso (errori, compreso quello di `preSync`, interruzione con Ctrl+C, simulazione) e riceve anche `exitCode` (0 = sincronizzazione riuscita); un suo errore viene segnalato e rende non nullo il codice di uscita. Entrambe ricevono `{ config, dryRun, logger }`. Esempio con una VPN configurata in macOS (IKEv2, L2TP, ecc.; il nome è quello mostrato da `scutil --nc list`). Non funziona con le VPN gestite da app esterne come FortiClient, il cui servizio compare in `scutil --nc list` ma non si connette senza l'app:
+
+  ```javascript
+  import { execFileSync } from 'node:child_process';
+  import { setTimeout as sleep } from 'node:timers/promises';
+
+  const vpnStatus = () => execFileSync('scutil', ['--nc', 'status', 'VPN'], { encoding: 'utf8' }).split('\n')[0];
+
+  export default {
+    // ...
+    preSync: async () => {
+      execFileSync('scutil', ['--nc', 'start', 'VPN']);
+      for (let i = 0; i < 30 && vpnStatus() !== 'Connected'; i++) {
+        await sleep(1000);
+      }
+      if (vpnStatus() !== 'Connected') {
+        throw new Error('VPN non connessa');
+      }
+    },
+    postSync: () => execFileSync('scutil', ['--nc', 'stop', 'VPN']),
+  };
+  ```
+
+  Per lanciare comandi AppleScript: `execFileSync('osascript', ['-e', 'tell application "…" to …'])`.
 - **Override per dir**: `alwaysLoad`, `ignore`, `deleteRemote` e `createRemote` sono globali ma ridefinibili per ogni dir in `paths` (un `ignore` per dir sostituisce quello globale); `uniqueName` esiste solo a livello di dir.
 
 ## Struttura

@@ -29,6 +29,11 @@ export default {
   // confirm: true, // false: nessuna conferma prima del caricamento, come con --yes (default: true)
   dryRun: true, // simulazione: nessuna modifica sul remoto, dettaglio in ftp-sync-dry-run.log.md, in ftpSyncDir (togliere dopo le verifiche)
 
+  // preSync / postSync: funzioni (anche async) eseguite prima della connessione e al termine (anche in caso
+  // di errore), es. per attivare e disattivare una VPN. Ricevono { config, dryRun, logger } (postSync anche exitCode)
+  // preSync: async () => { execFileSync('scutil', ['--nc', 'start', 'VPN']); },
+  // postSync: async () => { execFileSync('scutil', ['--nc', 'stop', 'VPN']); },
+
   paths: [
     {
       name: 'build', // nome per log e messaggi (default: local)

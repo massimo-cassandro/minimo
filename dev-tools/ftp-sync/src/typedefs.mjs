@@ -19,6 +19,19 @@
  */
 
 /**
+ * Funzione eseguita prima (`preSync`) o dopo (`postSync`) la sincronizzazione, anche async.
+ * Un errore generato da `preSync` ferma la sincronizzazione; un errore di `postSync` viene segnalato
+ * e rende non nullo il codice di uscita.
+ * @callback FtpSyncHook
+ * @param {Object} ctx
+ * @param {import('./load-config.mjs').FtpSyncResolvedConfig} ctx.config - Configurazione risolta
+ * @param {boolean} ctx.dryRun - Simulazione
+ * @param {{info: Function, warn: Function, error: Function}} ctx.logger - Output
+ * @param {number} [ctx.exitCode] - Solo postSync: codice di uscita della sincronizzazione (0 = riuscita)
+ * @returns {void|Promise<void>}
+ */
+
+/**
  * Configurazione di ftp-sync.
  * @typedef {Object} FtpSyncConfig
  * @property {'ftp'|'ftps'|'sftp'} protocol - Protocollo
@@ -40,6 +53,8 @@
  * @property {number} [timeout] - Timeout in ms (default: 30000)
  * @property {boolean} [dryRun] - Simulazione: nessuna modifica sul remoto, dettaglio delle operazioni in ftp-sync-dry-run.log.md (in ftpSyncDir); `--dry-run` / `--no-dry-run` da riga di comando hanno la precedenza (default: false)
  * @property {boolean} [confirm] - Chiede la scelta delle dir e la conferma finale prima del caricamento; con `false` le operazioni vengono eseguite subito, come con `--yes` (anche in simulazione) (default: true)
+ * @property {FtpSyncHook} [preSync] - Eseguita subito prima della connessione, dopo la scelta delle dir e le verifiche locali (es. attivazione di una VPN); non eseguita se l'operazione viene annullata prima
+ * @property {FtpSyncHook} [postSync] - Eseguita al termine, se è stato raggiunto il punto di esecuzione di preSync, anche in caso di errore, interruzione o simulazione (es. disattivazione della VPN)
  * @property {FtpSyncPath[]} paths - Dir da sincronizzare
  */
 
