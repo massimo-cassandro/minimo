@@ -1,6 +1,15 @@
 /* TODO[epic=v2] unificare regole comuni flex e grid */
 
-.grid {
+/*
+  - `.grid`: colonne con passaggi impliciti (1 → 2 da medium → 4 da large),
+    `.grid-{n}` e `.span-{n}` agiscono da large in su
+  - `.grid-responsive`: nessun passaggio implicito (1 colonna finché non indicato altro),
+    colonne e span si impostano per breakpoint con le classi di grid-responsive.css
+    (`.grid-xs-{n}`, `.grid-md-{n}`, `.span-lg-{n}`, ecc.), utilizzabili anche con `.grid`
+*/
+
+/* regole comuni (specificità zero, facilmente sovrascrivibili) */
+:where(.grid, .grid-responsive) {
   --_cols: 1;
 
   display: grid;
@@ -13,7 +22,20 @@
   &.justify-content-end {
     justify-content: end;
   }
+}
 
+/* grid items: specificità di `.grid > .classe`, prevalgono sugli span */
+.grid, .grid-responsive {
+  > .grid-item-last {
+    grid-column: -2 / -1;
+  }
+  > .grid-full-row {
+    grid-column: 1 / -1;
+  }
+}
+
+/* passaggi impliciti, solo per .grid */
+.grid {
 
   @media (--media-medium-viewport-up) {
     --_cols: 2;
@@ -43,7 +65,7 @@
       --_cols: 6;
     }
     &.grid-7 {
-      --_cols: 6;
+      --_cols: 7;
     }
     &.grid-8 {
       --_cols: 8;
@@ -71,15 +93,6 @@
       grid-column-end: span 6;
     }
   } /* end @media */
-
-  /* grid items */
-  > .grid-item-last {
-    grid-column: -2 / -1;
-  }
-  > .grid-full-row {
-    grid-column: 1 / -1;
-  }
-
 }
 
 .grid-new-row {

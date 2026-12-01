@@ -53,7 +53,7 @@ npm i -D @massimo-cassandro/dev-updater
 
 ```javascript
 "UPD-version": "npx update-version  # --log-file=./frontend/changelog.md --log-patch --pkg=alt/path/to/package.json",
-"upd@m": "npx upd@m",
+"upd minimo": "npm update @massimo-cassandro/minimo --save",
 ```
 
 ### aggiorna da versione precedente:

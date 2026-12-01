@@ -1,7 +1,96 @@
 /* FILE GENERATO AUTOMATICAMENTE — non modificare.
    Generato da `node scripts/build-grid-responsive-css.mjs` */
 
-.grid {
+.grid, .grid-responsive {
+  &.grid-xs-2 {
+    --_cols: 2;
+  }
+  &.grid-xs-3 {
+    --_cols: 3;
+  }
+  &.grid-xs-4 {
+    --_cols: 4;
+  }
+  &.grid-xs-5 {
+    --_cols: 5;
+  }
+  &.grid-xs-6 {
+    --_cols: 6;
+  }
+  &.grid-xs-7 {
+    --_cols: 7;
+  }
+  &.grid-xs-8 {
+    --_cols: 8;
+  }
+  &.grid-xs-9 {
+    --_cols: 9;
+  }
+  &.grid-xs-10 {
+    --_cols: 10;
+  }
+
+  > .span-xs-2 {
+    grid-column-end: span 2;
+  }
+  > .span-xs-3 {
+    grid-column-end: span 3;
+  }
+  > .span-xs-4 {
+    grid-column-end: span 4;
+  }
+  > .span-xs-5 {
+    grid-column-end: span 5;
+  }
+  > .span-xs-6 {
+    grid-column-end: span 6;
+  }
+
+  @media (--media-small-viewport-up) {
+    &.grid-sm-2 {
+      --_cols: 2;
+    }
+    &.grid-sm-3 {
+      --_cols: 3;
+    }
+    &.grid-sm-4 {
+      --_cols: 4;
+    }
+    &.grid-sm-5 {
+      --_cols: 5;
+    }
+    &.grid-sm-6 {
+      --_cols: 6;
+    }
+    &.grid-sm-7 {
+      --_cols: 7;
+    }
+    &.grid-sm-8 {
+      --_cols: 8;
+    }
+    &.grid-sm-9 {
+      --_cols: 9;
+    }
+    &.grid-sm-10 {
+      --_cols: 10;
+    }
+
+    > .span-sm-2 {
+      grid-column-end: span 2;
+    }
+    > .span-sm-3 {
+      grid-column-end: span 3;
+    }
+    > .span-sm-4 {
+      grid-column-end: span 4;
+    }
+    > .span-sm-5 {
+      grid-column-end: span 5;
+    }
+    > .span-sm-6 {
+      grid-column-end: span 6;
+    }
+  }
 
   @media (--media-medium-viewport-up) {
     &.grid-md-2 {

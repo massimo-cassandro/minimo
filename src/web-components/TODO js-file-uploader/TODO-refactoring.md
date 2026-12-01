@@ -300,3 +300,8 @@ Ogni fase termina con qualcosa di verificabile nella demo; le pagine della [Demo
 - [ ] **Valore del form**: `ElementInternals.setFormValue(FormData)` (raccomandato) oppure campi nascosti come oggi. Con `ElementInternals` i campi non sono più visibili nel DOM: da verificare che nessun progetto li legga via JS.
 - [ ] **Uso fuori da minimo**: allinearsi a quanto fatto per json-table (CSS module + custom properties generate da `build-tokens`). Se serve un uso senza bundler, valutare valori di ripiego nei `var(--fupl-*, …)` o un CSS dei token già compilato accanto al componente.
 - [ ] **Messaggi di errore**: zona in linea (proposta) o dialog? Con `fupl:error` annullabile resta comunque possibile delegare a `modal-alert`.
+
+
+## Note / fix rispetto alla versione precedente
+
+- [ ] Nel testo che indica il peso massimo consentito, nel caso di attributo `multiple`, specificare 'per allegato' o 'per immagine' (esempio, ora: `(Max 3MB)`, dopo: `(Max 3MB per allegato)`)

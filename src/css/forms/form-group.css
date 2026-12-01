@@ -12,7 +12,7 @@
   height: 100%;
 } */
 
-  .grid > & {
+  :is(.grid, .grid-responsive) > & {
     padding-block-end: 0;
   }
 }

@@ -126,8 +126,12 @@ const other = document.createElement('json-table');
 [⬆︎ Torna all'indice](#indice)
 
 ```html
+{%- set linkScheda = path('xxx') -%}
+<p class="inner-nav-main"><a href="{{ linkScheda }}">Nuovo xxx</a></p>
+<json-table jsonUrl="{{ path('yyy') }}" data-link-scheda="{{ linkScheda }}"></json-table>
+
 <json-table
-  jsonurl="/api/rows.json"
+  jsonUrl="/api/rows.json"
   caption="Utenti"
   initialSort='{ "name": "asc" }'
   filterForm='jt-filter'
@@ -136,13 +140,28 @@ const other = document.createElement('json-table');
   searchfields="note, comune.nome, tags" <!-- permette la ricerca nei campi non inclusi in cols -->
   cols='[
     { "key": "id", "dataType": "id" },
-    { "key": "name", "title": "Nome", "render": "<a href=\"/users/[[id]]\">[[name]]</a>" },
-    { "key": "amount", "title": "Importo", "dataType": "euro", "tfootRender": "@sum" },
-    { "key": "active", "title": "Attivo", "dataType": "bool" }
+    { 
+      "key": "name", 
+      "title": "Nome", 
+      "render": "<a href=\"/users/[[id]]\">[[name]]</a>" 
+    },
+    { 
+      "key": "amount", 
+      "title": "Importo", 
+      "dataType": "euro", 
+      "tfootRender": "@sum"
+    },
+    { "key": "active", 
+      "title": "Attivo", 
+      "dataType": "bool"
+    }
   ]'
 ></json-table>
+<p class="inner-nav"></p>
+```
 
-<!-- dati inline (JSON serializzato) al posto di jsonurl -->
+Alternativa; dati inline (JSON serializzato) al posto di `jsonUrl`: 
+```html
 <json-table
   data='[{"name":"Mario","city":"Roma"}, ...]'
   cols='[{ "key": "name", "title": "Nome" }, { "key": "city", "title": "Città" }]'
@@ -176,9 +195,20 @@ Il `render` di colonna può essere una stringa con una sintassi ispirata a [Must
   jsonurl="/clienti-json"
   iconfile="/build/icons.svg"
   cols='[
-    { "key": "nome", "render": "<a href=\"/clienti/[[id]]\">[[nome]]</a>" },
-    { "key": "email", "render": "[[#email]]<a href=\"mailto:[[email]]\">[[email]]</a>[[/email]][[^email]]<em>non indicata</em>[[/email]]" },
-    { "key": "vip", "render": "[[#vip]][[@icon:star text-warning]][[/vip]]", "sortable": false }
+    { 
+      "key": "nome", 
+      "render": "<a href=\"/clienti/[[id]]\">[[nome]]</a>" 
+    },
+    { 
+      "key": "email", 
+      "dataType: "email",
+      "render": "[[#email]]<a href=\"mailto:[[email]]\">[[email]]</a>[[/email]][[^email]]<em>non indicata</em>[[/email]]" 
+    },
+    { 
+      "key": "vip", 
+      "render": "[[#vip]][[@icon:star text-warning]][[/vip]]", 
+      "sortable": false 
+    }
   ]'
 ></json-table>
 ```
@@ -263,7 +293,10 @@ render: '[[#urgente]][[@icon:warning text-danger icon-lg]][[/urgente]]'
 ```javascript
 import '@massimo-cassandro/minimo/json-table';
 
-const jtable = document.querySelector('json-table');
+const jtable = document.querySelector('json-table')
+  ,linkScheda = jtable.dataset.linkScheda
+  ,jtFilterForm = document.getElementById('jt-filter')
+;
 // oppure: const jtable = document.createElement('json-table');
 
 jtable.init({
@@ -273,17 +306,25 @@ jtable.init({
   caption: 'Utenti',
   initialSort: { name: 'asc' }, // default: null
   filterForm: 'jt-filter', // oppure document.getElementById('jt-filter') (HTMLFormElement)
-  tfoot: true
+  tfoot: true,
   cols: [
     { key: 'id', dataType: 'id'},
-    { key: 'name', title: 'Nome', render: row => `<a href="${linkScheda}/${row.id}">${row.name}</a>` },
     { 
-        key: 'amount', 
-        title: [{ tag: 'span', attrs: { title: 'Importo complessivo' }, content: 'Imp.' }]
-        dataType: 'euro', 
-        tfootRender: '@sum' 
+      key: 'name', 
+      title: 'Nome', 
+      render: row => `<a href="${linkScheda}/${row.id}">${row.name}</a>` 
+    },
+    { 
+      key: 'amount', 
+      title: [{ tag: 'span', attrs: { title: 'Importo complessivo' }, content: 'Imp.' }],
+      dataType: 'euro', 
+      tfootRender: '@sum' 
      },
-    { key: 'active', title: 'Attivo', dataType: 'bool' }
+    { 
+      key: 'active', 
+      title: 'Attivo', 
+      dataType: 'bool' 
+    },
   ],
 });
 
@@ -422,7 +463,7 @@ import '@massimo-cassandro/minimo/json-table/jq-datatable-mode';   // solo per c
 import { checkAutocomplete } from '@massimo-cassandro/autocomplete';
 
 
-const jtableId = 'jt-betogether'
+const jtableId = 'jt-xxxx'
   ,jtable = document.querySelector('json-table')
   ,linkScheda = jtable.dataset.linkScheda
   ,jtFilterForm = document.getElementById('jt-filter')

@@ -13,7 +13,7 @@
   "scripts": {
     "webpack DEV": "NODE_ENV=development webpack serve --config ./webpack.config.mjs --progress",
     "UPD-version": "npx update-version",
-    "upd@m": "npx upd@m",
+    "upd minimo": "npm update @massimo-cassandro/minimo --save",
     "webpack PROD": "NODE_ENV=production webpack --config ./webpack.config.mjs --stats minimal",
     "build tokens": "npx buildTokens --config ./app/design-tokens/tokens-config.mjs",
     "check unresolved props": "npx checkUnresolvedProps --config ./app/design-tokens/tokens-config.mjs"

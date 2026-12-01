@@ -1,6 +1,6 @@
 {
   "name": "@massimo-cassandro/minimo",
-  "version": "1.80.5",
+  "version": "1.80.7",
   "description": "Light css framework & utilities",
   "type": "module",
   "main": "./src/index.js",
@@ -37,7 +37,6 @@
     "checkUnresolvedProps": "dev-tools/design-tokens-builder/check-unresolved-custom-props.mjs",
     "findOrphanCssClasses": "dev-tools/find-orphan-css-classes/find-orphan-css-classes.mjs",
     "update-version": "dev-tools/update-version/index.mjs",
-    "upd@m": "dev-tools/upd@m/index.mjs",
     "svgIconsTools": "dev-tools/svg-icons-tools/index.mjs",
     "create-favicons": "dev-tools/create-favicons/index.mjs",
     "ftp-sync": "dev-tools/ftp-sync/index.mjs",
@@ -65,7 +64,7 @@
     "checkJS ./src": "npx tsc --noEmit --allowJs --checkJs --target ES2023 --module ESNext --allowSyntheticDefaultImports --moduleResolution bundler declarations.d.ts types/global.d.ts src/**/*.js",
     "UPD-version": "npx update-version  # --config=./dev-utilities.config.mjs",
     "npm outdated": "npm outdated --omit=peer",
-    "upd@m": "npx upd@m",
+    "upd minimo": "npm update @massimo-cassandro/minimo --save",
     "npm upd": "npm update"
   },
   "license": "MIT",

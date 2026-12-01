@@ -45,3 +45,4 @@ Interventi di carattere generale o che riguardano più parti di `src/`. I TODO s
   * `table.css` — ricontrollare uso custom props, aumentare personalizzazione
 
   * `forms/form-control.css` — abbreviare prefisso custom props
+  * badge: passare a squircles  https://jespervos.com/craft/squircles

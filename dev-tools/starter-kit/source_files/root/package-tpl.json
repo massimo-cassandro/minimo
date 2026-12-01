@@ -40,7 +40,7 @@
     "find orphan css classes": "npx findOrphanCssClasses --config ./app/css/orphan-css-classes.config.mjs",
     "UPD-version": "npx update-version --no-log-v0 --log-file=./changelog.md # --log-patch --pkg=alt/path/to/package.json --default-patch-log=__log_text__",
     "npm-outdated": "npm outdated",
-    "upd@m": "npx upd@m",
+    "upd minimo": "npm update @massimo-cassandro/minimo --save",
     "npm-upd": "npm update --save"
   },
   "allowScripts": {

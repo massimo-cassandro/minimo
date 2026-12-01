@@ -12,7 +12,7 @@
     "pug": "npx pug demo/pug --out demo/ --path demo/pug/tpl --pretty --watch",
     "upd-version": "npx update-version",
     "upd-version-in-js": "node ./upd_version_in_js.js",
-    "upd@m": "npx upd@m",
+    "upd minimo": "npm update @massimo-cassandro/minimo --save",
     "npm-publish": "npm publish",
     "local server (esm demo)": "python3 -m http.server"
   },

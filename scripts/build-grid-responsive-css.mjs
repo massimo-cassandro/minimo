@@ -3,12 +3,15 @@
 
 /*
   build-grid-responsive-css.mjs
-  Genera il file `src/css/grid-responsive.css`: per ogni breakpoint definito in `media`
-  crea un blocco @media annidato in `.grid` con:
-    - le classi `.grid-{media}-{n}`  → imposta il numero di colonne (`--_cols: n`)
-    - le classi `> .span-{media}-{n}` → occupa n colonne (`grid-column-end: span n`)
+  Genera il file `src/css/grid-responsive.css` con le classi annidate in `.grid, .grid-responsive`
+  (`.grid-responsive` è la variante di `.grid` senza passaggi impliciti, v. src/css/grid.css):
+    - livello `baseKey` (xs), senza media query, vale per tutte le dimensioni
+    - per ogni breakpoint definito in `media`, un blocco @media
+  ciascuno con:
+    - le classi `.grid-{key}-{n}`  → imposta il numero di colonne (`--_cols: n`)
+    - le classi `> .span-{key}-{n}` → occupa n colonne (`grid-column-end: span n`)
 
-  es: `.grid.grid-md-3 { --_cols: 3; }` e `.grid > .span-md-2 { grid-column-end: span 2; }`
+  es: `.grid-responsive.grid-md-3 { --_cols: 3; }` e `.grid-responsive > .span-md-2 { grid-column-end: span 2; }`
 
   utilizzo: `node scripts/build-grid-responsive-css.mjs`
 */
@@ -25,10 +28,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const target_file = '../src/css/grid-responsive.css';
 
+// livello base senza media query (es. `.grid-xs-2`)
+const baseKey = 'xs';
+
 // breakpoint: la chiave è il suffisso usato nel nome della classe (es. `.grid-md-3`),
 // il valore è il nome della custom media definita in src/custom-media.css
 const media = {
-  // sm: '--media-small-viewport-up',
+  sm: '--media-small-viewport-up',
   md: '--media-medium-viewport-up',
   lg: '--media-large-viewport-up',
   xl: '--media-xlarge-viewport-up',
@@ -51,22 +57,31 @@ const fileHeader =
   '/* FILE GENERATO AUTOMATICAMENTE — non modificare.\n' +
   '   Generato da `node scripts/build-grid-responsive-css.mjs` */\n\n';
 
+// regole di un livello (`key`: xs, sm, md, ecc.)
+function buildRules(key, indent) {
+  let out = '';
+
+  for (const n of range(grid)) {
+    out += `${indent}&.grid-${key}-${n} {\n${indent}  --_cols: ${n};\n${indent}}\n`;
+  }
+
+  out += '\n';
+
+  for (const n of range(span)) {
+    out += `${indent}> .span-${key}-${n} {\n${indent}  grid-column-end: span ${n};\n${indent}}\n`;
+  }
+
+  return out;
+}
+
 function buildCss() {
-  let out = '.grid {\n';
+  let out = '.grid, .grid-responsive {\n';
+
+  out += buildRules(baseKey, '  ');
 
   for (const [mediaKey, mediaVar] of Object.entries(media)) {
     out += `\n  @media (${mediaVar}) {\n`;
-
-    for (const n of range(grid)) {
-      out += `    &.grid-${mediaKey}-${n} {\n      --_cols: ${n};\n    }\n`;
-    }
-
-    out += '\n';
-
-    for (const n of range(span)) {
-      out += `    > .span-${mediaKey}-${n} {\n      grid-column-end: span ${n};\n    }\n`;
-    }
-
+    out += buildRules(mediaKey, '    ');
     out += '  }\n';
   }
 

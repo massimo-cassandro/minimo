@@ -78,7 +78,7 @@ npm i -D @massimo-cassandro/dev-updater@latest && node ./node_modules/@massimo-c
 
 ```javascript
 "UPD-version": "npx update-version  # --config=./dev-utilities.config.mjs",
-"upd@m": "npx upd@m",
+"upd minimo": "npm update @massimo-cassandro/minimo --save",
 ```
 
 
