@@ -1,6 +1,6 @@
 {
   "name": "@massimo-cassandro/minimo",
-  "version": "1.80.9",
+  "version": "1.81.0",
   "description": "Light css framework & utilities",
   "type": "module",
   "main": "./src/index.js",
@@ -13,6 +13,7 @@
     "./json-table": "./src/web-components/json-table/json-table-component.js",
     "./json-table/jq-datatable-mode": "./src/web-components/json-table/src/jq-datatable-mode.js",
     "./vanilla-cookie-consent": "./src/components/vanilla-cookie-consent/index.js",
+    "./autocomplete": "./src/components/autocomplete/index.js",
     "./layout-tools": "./dev-tools/layout-tools/layout-tools.js",
     "./stylelint-config": "./dev-tools/stylelint-config/index.js",
     "./eslint-config": "./dev-tools/eslint-config/index.js",
@@ -93,14 +94,18 @@
   ],
   "peerDependencies": {
     "@svgdotjs/svg.js": "^3.2.8",
+    "@tarekraafat/autocomplete.js": "^10.2.7",
     "basic-ftp": "^6.2.6",
     "blurhash": "^2.0.5",
-    "ssh2-sftp-client": "^12.1.1",
+    "ssh2-sftp-client": "^12.1.1 || ^13.0.0",
     "style-dictionary": "^5.0.0",
     "vanilla-cookieconsent": "^3.3.0"
   },
   "peerDependenciesMeta": {
     "@svgdotjs/svg.js": {
+      "optional": true
+    },
+    "@tarekraafat/autocomplete.js": {
       "optional": true
     },
     "basic-ftp": {

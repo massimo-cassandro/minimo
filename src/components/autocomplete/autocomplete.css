@@ -1,10 +1,9 @@
-
-/* basato sul css di @tarekraafat/autocomplete.js */
-
-
-.hmenu-subsection-emulazione {
-  overflow-y: visible;
-}
+/*
+  autocomplete transitorio, basato sul CSS di @tarekraafat/autocomplete.js
+  non importato dal JS: va importato dal progetto, es.
+  @import '@massimo-cassandro/minimo/src/components/autocomplete/autocomplete.css';
+  personalizzabile tramite le custom properties --ac-*
+*/
 
 .ac-autocomplete-wrapper { /* assegnato all'elemento .form-group */
 
@@ -14,7 +13,8 @@
   --ac-danger-color: #c00;
   --ac-box-shadow: 0 0 10px rgb(0 0 0 / .6);
   --ac-list-item-bg: #fff;
-  --ac-hover-color: var(--secondary-100);
+  --ac-hover-color: #555;
+  --ac-muted-color: #6c757d;
 
   position: relative;
 
@@ -84,12 +84,12 @@
 
 
           &, .text-muted {
-            color: var(--text-muted) !important;
+            color: var(--ac-muted-color) !important;
           }
-          background-color: color-mix(in srgb, var(--ac-danger-color) 1%, transparent);
+          background-color: color-mix(in srgb, var(--ac-danger-color) 10%, transparent);
           &:hover {
             &, .text-muted {
-              color: rgb(255 255 255) !important;
+              color: #fff !important;
             }
           }
         }

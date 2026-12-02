@@ -57,3 +57,4 @@
 * 1.78 (25 nov 2026) - ftp-sync
 * 1.79 (26 nov 2026) - horizontal scroll indicator
 * 1.80 (28 nov 2026) - custom-props comment anchors
+* 1.81 (02 dic 2026) - Autocomplete (versione transitoria)

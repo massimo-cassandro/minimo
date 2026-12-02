@@ -56,7 +56,7 @@ Quello che la libreria fornisce davvero, nell'uso che ne fa minimo: ascolto dell
 
 **Raccomandazione: implementazione nativa.** Il wrapper attuale è già lungo quasi quanto servirebbe per fare tutto senza libreria, e buona parte della sua complessità serve ad adattare la libreria a un uso (chiave-valore con ricerca remota) per cui non è pensata. L'unica parte in cui la libreria fa risparmiare lavoro vero è l'accessibilità, che però è un pattern standard e circoscritto.
 
-Alternativa prudente, se si vuole ridurre il rischio: prima fase con il componente nativo affiancato al vecchio engine (che resta in `TODO-autocomplete/`), sostituzione nei progetti uno alla volta.
+Alternativa prudente, se si vuole ridurre il rischio: prima fase con il componente nativo affiancato al vecchio engine (versione transitoria in `src/components/autocomplete/`), sostituzione nei progetti uno alla volta.
 
 In pratica, per i progetti esistenti la sostituzione graduale è già il percorso obbligato: ADA usa oggi il package separato `@massimo-cassandro/autocomplete`, non l'engine di minimo, quindi il nuovo componente non lo sostituisce in automatico. Ogni implementazione va migrata e verificata a mano (checklist in ADA: `ada-frontend/TODO-upg.md`, punto 4.2). Non serve quindi mantenere compatibilità con la vecchia API (`checkAutocomplete`, `dataset.sel`, parametri `snake_case`).
 
@@ -273,6 +273,7 @@ Dai commenti nel codice: «attivare la selezione dell'autocomplete» (`check-aut
 8. [ ] **Symfony** — `params.autocomplete` in `minimo-form-layout.html.twig`, prove con hidden, `EntityType`, `ChoiceType` (anche `expanded`) ed errori di validazione; esempio di form type che accetta le scelte aggiunte dalla ricerca remota (snippet in `snippets/`).
 9. [ ] **Chiusura** — readme, demo con i casi reali (riprendere le sei implementazioni di ADA come banco di prova), aggiornamento di `CLAUDE.md` e `src/TODO.md` (se pertinente), eliminazione di `TODO-autocomplete/`.
 10. [ ] **Successive** — raggruppamento dei risultati, eventuale helper per `domBuilder`.
+11. [ ] rimuovere peer dependencies con pacchetto autocomplete
 
 ---
 

@@ -43,7 +43,8 @@ minimo/
 │   │   └── validation-error-class.js
 │   ├── components-utilities/       # utilità ad uso interno dei componenti (non esportate né documentate come API): check-params.js (avvisi per parametri non riconosciuti, usato da json-table e popover)
 │   ├── components/                 # componenti JS (+CSS)
-│   │   ├── autocomplete/           # wrapper di @tarekraafat/autocomplete.js
+│   │   ├── autocomplete/           # versione transitoria: wrapper di @tarekraafat/autocomplete.js (peer dep opzionale), export dedicato `@massimo-cassandro/minimo/autocomplete` (non nell'index), CSS importato dal consumer; azzera la selezione al reset del form; docs nel README, demo in `demo/demo-files/autocomplete/` (2/12/2026)
+│   │   ├── TODO-autocomplete/      # piano di riscrittura nativa dell'autocomplete (TODO-refactoring.md), da eliminare a fine lavoro
 │   │   ├── dismiss-alerts.js
 │   │   ├── form-reset-submit.js
 │   │   ├── h-scroll-indicator/     # indicatore sottile di scroll orizzontale, fratello del contenitore (es. .table-responsive), token --hsi-*; docs in h-scroll-indicator-docs.md, export `@massimo-cassandro/minimo/h-scroll-indicator` (26/11/2026)
@@ -198,7 +199,7 @@ Esempi attuali/previsti:
 - `blurhash` — richiesto da `unsplash-page` (già in `peerDependencies`/`peerDependenciesMeta` come opzionale)
 - `vanilla-cookieconsent` — richiesto da `src/components/vanilla-cookie-consent/` (già in `peerDependencies`/`peerDependenciesMeta` come opzionale)
 - `basic-ftp` / `ssh2-sftp-client` — richiesti da `dev-tools/ftp-sync/` per ftp/ftps e sftp (già in `peerDependencies`/`peerDependenciesMeta` come opzionali)
-- `@tarekraafat/autocomplete.js` — richiesto da `src/components/autocomplete/` (TODO: aggiungere a `peerDependenciesMeta`)
+- `@tarekraafat/autocomplete.js` — richiesto da `src/components/autocomplete/` (già in `peerDependencies`/`peerDependenciesMeta` come opzionale; da togliere con la riscrittura nativa)
 
 Ogni nuovo componente che introduce una dipendenza esterna deve seguire questa stessa logica: aggiungere la libreria a `peerDependencies` con `"optional": true` in `peerDependenciesMeta`, e documentare l'installazione richiesta.
 
@@ -353,7 +354,7 @@ Da affrontare con calma in futuro (eventualmente con una utility condivisa che r
 
 | File | Riga | Nota |
 |---|---|---|
-| [src/components/autocomplete/autocomplete-engine.js](src/components/autocomplete/autocomplete-engine.js#L283) | 283 | TODO[epic=autocomplete] (da definire) |
+| [src/components/autocomplete/autocomplete-engine.js](src/components/autocomplete/autocomplete-engine.js#L309) | 309 | TODO: rendere più efficiente l'invocazione della callback |
 | [src/components/autocomplete/check-autocomplete.js](src/components/autocomplete/check-autocomplete.js#L1) | 1 | TODO: attivare la selezione dell'autocomplete |
 | [src/components/snackbar/snackbar.js](src/components/snackbar/snackbar.js#L16) | 16–17 | TODO: snackbar action; gestione multiple senza stacking |
 
@@ -382,7 +383,7 @@ Da affrontare con calma in futuro (eventualmente con una utility condivisa che r
 
 ### TODO dai file TODO.md dei componenti
 
-- **autocomplete** ([src/components/autocomplete/TODO.md](src/components/autocomplete/TODO.md)): da rivedere; definire uso CSS; unificare tokens
+- **autocomplete** ([src/components/TODO-autocomplete/TODO-refactoring.md](src/components/TODO-autocomplete/TODO-refactoring.md)): riscrittura nativa senza libreria esterna (la versione attuale in `autocomplete/` è transitoria)
 - **unsplash-page** ([src/components/unsplash-page/TODO.md](src/components/unsplash-page/TODO.md)): riscrivere CSS con sizes; rivedere JS; importare CSS direttamente nel JS
 - **charts** ([charts/TODO.md](charts/TODO.md)): completare; aggiornare documentazione; aggiungere test nella demo; implementare tooltip nativo SVG (ora usa `data-title`)
 - **charts/node-helpers** ([charts/src/node-helpers/TODO.md](charts/src/node-helpers/TODO.md)): documentare modalità d'uso; richiede opentype

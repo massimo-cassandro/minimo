@@ -461,9 +461,8 @@ Esempio di una tabella json-table con filtro aggiuntivo (twig e javascript):
 import  { JsonTable } from '@massimo-cassandro/minimo/json-table'; // se non già inizializzato
 import '@massimo-cassandro/minimo/json-table/jq-datatable-mode';   // solo per compatibilita api jquery-datatable, se non già importato
 
-// autocomplete (versione legacy)
-// import { autocompleteDestinazioni } ....
-import { checkAutocomplete } from '@massimo-cassandro/autocomplete';
+// autocomplete (versione transitoria di minimo, richiede @tarekraafat/autocomplete.js; CSS da importare a parte)
+import { autocompleteEngine, checkAutocomplete } from '@massimo-cassandro/minimo/autocomplete';
 
 
 const jtableId = 'jt-xxxx'
@@ -476,8 +475,12 @@ const jtableId = 'jt-xxxx'
   ,acDestField = document.getElementById('ac-dest')
 ;
 
-autocompleteDestinazioni({
+// (oppure un wrapper di progetto che imposta `ac_url` e `fetch_result_function`)
+// al reset del form l'autocomplete azzera da sé il campo hidden, prima che json-table rilegga il form
+autocompleteEngine({
   autocomplete_field: acDestField,
+  ac_url: '/api/destinazioni/autocomplete/',
+  fetch_result_function: data => data.map(item => ({ id: item.id, val: item.nome, list_display: item.nome })),
   extra_query_params: {},
   hidden_id: 'dest'
 });
@@ -1523,6 +1526,7 @@ Note:
 - `stateSave` è attivo di default, ma la chiave dello stato si basa sull'`id` dell'elemento (vedi [Chiave e storage](#statesave-chiave)): conviene sempre assegnarne uno stabile.
 - Lo stato viene salvato dopo ogni aggiornamento della tabella, quindi `extra` riflette il testo presente al momento dell'ultimo submit, di un cambio pagina o di un ordinamento. Se il testo cambia senza che la tabella si aggiorni e lo si vuole salvare subito, chiamare `jtable.saveState()`.
 - Il reset del form svuota anche l'input visibile (il reset agisce su tutti i campi, con o senza `name`) e cancella lo stato salvato, `extra` compreso.
+- I campi hidden valorizzati da JS, invece, **non tornano vuoti da soli**: per un `<input type="hidden">` la proprietà `value` riscrive anche l'attributo `value` (il valore iniziale), quindi il reset li riporta all'ultimo valore assegnato e il filtro resterebbe attivo. L'autocomplete di minimo (`@massimo-cassandro/minimo/autocomplete`) li azzera da sé al reset del form (insieme alle select e ai badge), prima che json-table rilegga il form; con script propri occorre farlo in un listener `reset` sincrono.
 - Con più autocomplete nello stesso form basta usare un oggetto con più proprietà in `extra`, es. `{ clienteLabel, agenteLabel }`.
 
 ### <a id="statesave-reset"></a>Azzerare lo stato

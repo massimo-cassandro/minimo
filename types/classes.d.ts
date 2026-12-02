@@ -141,7 +141,6 @@ export type MinimoClass =
   | 'grid-xxl-9'
   | 'h3'
   | 'h4'
-  | 'hmenu-subsection-emulazione'
   | 'icon'
   | 'icon-4xl'
   | 'icon-lg'

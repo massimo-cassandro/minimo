@@ -6,8 +6,12 @@
   Parametri della query string (nomi di default dei `serverParams` di json-table):
     page, start, perPage, sort, dir, search
   Filtri (form di filtro collegato con `filterForm`, tutti facoltativi):
-    attivo (1|0), importoMin, importoMax, anni[] (anni del campo `date`, valori ripetuti)
+    attivo (1|0), importoMin, importoMax, anni[] (anni del campo `date`, valori ripetuti),
+    id (id del record, usato dalla demo dell'autocomplete)
   Risposta: { data: [...righe della pagina richiesta], totRec, filteredRec }
+
+  Serve anche `/demo-api/autocomplete/<query>` per la demo dell'autocomplete: restituisce al massimo 20 record
+  (id e text) il cui `id` o `text` contiene la query, nella forma [{id, text}].
 
   Non usato nella build di produzione: la demo "server-side" funziona solo in sviluppo.
 */
@@ -57,6 +61,17 @@ export function jsonTableDevApi(req, res, next) {
 
   const url = new URL(req.url ?? '/', 'http://localhost');
 
+  // ricerca per la demo dell'autocomplete
+  if (url.pathname.startsWith('/demo-api/autocomplete/')) {
+    const query = decodeURIComponent(url.pathname.slice('/demo-api/autocomplete/'.length)).trim().toLowerCase();
+    const found = query
+      ? rows.filter(row => String(row.id).includes(query) || String(row.text).toLowerCase().includes(query)).slice(0, 20)
+      : [];
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.end(JSON.stringify(found.map(row => ({ id: row.id, text: row.text }))));
+    return;
+  }
+
   if (url.pathname !== '/demo-api/json-table') {
     next();
     return;
@@ -76,12 +91,14 @@ export function jsonTableDevApi(req, res, next) {
   const importoMin = q.get('importoMin') ? Number(q.get('importoMin')) : null;
   const importoMax = q.get('importoMax') ? Number(q.get('importoMax')) : null;
   const anni = q.getAll('anni[]');
+  const id = q.get('id') ? Number(q.get('id')) : null;
 
   let filtered = rows.filter(row =>
     (attivo !== '1' && attivo !== '0' || row.bool === (attivo === '1'))
     && (importoMin === null || Number.isNaN(importoMin) || row.euro >= importoMin)
     && (importoMax === null || Number.isNaN(importoMax) || row.euro <= importoMax)
     && (!anni.length || anni.includes(String(row.date).slice(0, 4)))
+    && (id === null || Number.isNaN(id) || row.id === id)
   );
 
   if (search) {

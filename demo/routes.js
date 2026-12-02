@@ -47,6 +47,10 @@ export const routes = [
     callback: () => import('./demo-files/json-table/json-table-demo.js').then(m => m.jsonTableDemo())
   },
   {
+    key: 'autocomplete',
+    callback: () => import('./demo-files/autocomplete/autocomplete-demo.js').then(m => m.autocompleteDemo())
+  },
+  {
     key: 'buttons',
     incl: buttons
   },

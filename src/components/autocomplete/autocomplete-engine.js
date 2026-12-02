@@ -110,10 +110,11 @@ export const ac_default_params = {
 
 /**
  * Inizializza un campo autocomplete usando @tarekraafat/autocomplete.js.
+ * Parametri e relativi default in `ac_default_params`.
  * @param {Record<string, any>} [params={}] (default: {})
  * @returns {void}
  */
-export default function (params = {}) {
+export function autocompleteEngine(params = {}) {
 
   try {
 
@@ -142,9 +143,14 @@ export default function (params = {}) {
       params.autocomplete_field.dataset.sel = params.autocomplete_field.value;
 
 
-      params.autocomplete_field.closest(params.autocomplete_parent_selector).classList.add('ac-autocomplete-wrapper');
-      if(params.wrapper_extra_class) {
-        params.autocomplete_field.closest(params.autocomplete_parent_selector).classList.add(params.wrapper_extra_class);
+      const wrapper = params.autocomplete_field.closest(params.autocomplete_parent_selector);
+      if(wrapper) {
+        wrapper.classList.add('ac-autocomplete-wrapper');
+        if(params.wrapper_extra_class) {
+          wrapper.classList.add(params.wrapper_extra_class);
+        }
+      } else {
+        console.warn(`autocomplete: nessun elemento contenitore '${params.autocomplete_parent_selector}' per il campo`, params.autocomplete_field); // eslint-disable-line
       }
 
       let extra_query_params = [];
@@ -188,7 +194,9 @@ export default function (params = {}) {
       }
 
       const autoCompleteJS = new autoComplete({
-        selector: '#' + params.autocomplete_field.id,
+        // si passa l'elemento (tramite funzione) e non un selettore: il campo non deve avere per forza un id
+        // né essere già nel documento (es. callback di domBuilder)
+        selector: () => params.autocomplete_field,
         placeHolder: params.placeholder,
         diacritics: true,
         threshold: 3,
@@ -208,7 +216,8 @@ export default function (params = {}) {
               return params.fetch_result_function(data);
 
             } catch (error) {
-              return error;
+              console.error(error); // eslint-disable-line
+              return [];
             }
           },
           // Chiave dell'oggetto dati in cui cercare
@@ -218,7 +227,7 @@ export default function (params = {}) {
         resultsList: {
           class: params.resultList_extra_class,
 
-          destination: '#' + params.autocomplete_field.id,
+          destination: () => params.autocomplete_field,
           // @ts-ignore — callback della libreria; tipi definiti da autoComplete.js
           element: (list, data) => {
             if (!data.results.length) {
@@ -226,8 +235,9 @@ export default function (params = {}) {
               const message = document.createElement('div');
               // Aggiunge la classe all'elemento creato
               message.setAttribute('class', 'no-result');
-              // Aggiunge il testo del messaggio
-              message.innerHTML = `<span>Nessun risultato per <strong>"${data.query}"</strong></span>`;
+              // Aggiunge il testo del messaggio (la query è inserita come testo, non come HTML)
+              message.innerHTML = '<span>Nessun risultato per <strong></strong></span>';
+              /** @type {HTMLElement} */ (message.querySelector('strong')).textContent = `"${data.query}"`;
               // Accoda l'elemento del messaggio all'elenco dei risultati
               list.prepend(message);
             }
@@ -298,23 +308,52 @@ export default function (params = {}) {
 
       // TODO migliorare e rendere più efficiente l'invocazione della callback
 
+      /**
+       * Azzera la selezione: svuota il campo hidden e la select singola, poi chiama la callback con valori vuoti.
+       * Con `all: true` (reset del form) toglie anche le voci della select multipla con i relativi badge
+       * e rimuove `dataset.sel` dal campo visibile.
+       * @param {{all?: boolean}} [opts] - (default: {all: false})
+       */
+      const clear_selection = ({all = false} = {}) => {
+        if(hidden_field) {
+          // per gli hidden `value` riscrive anche l'attributo: il reset del form non riporta l'id precedente
+          hidden_field.value = '';
+        }
+        if(select_field && (!params.select_multiple || all)) {
+          // le option vengono rimosse (come alla rimozione di un badge), non solo deselezionate
+          select_field.innerHTML = '';
+        }
+        if(all) {
+          badges_container?.replaceChildren();
+          delete params.autocomplete_field.dataset.sel;
+        }
+        if(params.callback && typeof params.callback === 'function') {
+          params.callback('', '', params.autocomplete_field);
+        }
+      };
+
       // azzera il campo hidden quando il valore dell'autocomplete viene cancellato o non corrisponde
       const check_ac = () => {
         if(params.autocomplete_field.value === '' ||
           (params.autocomplete_field.dataset.sel !== undefined &&
             params.autocomplete_field.value !== params.autocomplete_field.dataset.sel)
         ) {
-          if(hidden_field) {
-            hidden_field.value = '';
-          }
-          if(select_field && !params.select_multiple) {
-            select_field.innerHTML = '';
-          }
-          if(params.callback && typeof params.callback === 'function') {
-            params.callback('', '', params.autocomplete_field);
-          }
+          clear_selection();
         }
       };
+
+      /*
+        Reset del form: nessuno degli eventi sopra viene generato, quindi la selezione va azzerata qui.
+        Il listener è sincrono e agisce prima dell'azzeramento dei campi da parte del browser: l'hidden
+        (value = attributo) e le option rimosse non vengono ripristinati, quindi i campi sono già vuoti
+        per chi legge il form subito dopo (es. json-table con `filterForm`, che lo legge in un setTimeout).
+        Se un listener registrato prima di questo annulla il reset (`preventDefault()`), la selezione resta.
+      */
+      params.autocomplete_field.form?.addEventListener('reset', (/** @type {Event} */ e) => {
+        if(!e.defaultPrevented) {
+          clear_selection({all: true});
+        }
+      }, false);
 
       params.autocomplete_field?.addEventListener('search', () => {
         check_ac();
@@ -375,3 +414,5 @@ export default function (params = {}) {
     console.error( e ); // eslint-disable-line
   }
 }
+
+export default autocompleteEngine;
