@@ -93,6 +93,69 @@ export function storageRemove({ storage, key }) {
 }
 
 
+/** Unità di misura accettate da `parseDuration`, in secondi. */
+const DURATION_UNITS = {
+  s: 1, sec: 1,
+  m: 60, min: 60,
+  h: 3600, ore: 3600,
+  d: 86400, g: 86400, gg: 86400,
+  w: 604800, sett: 604800
+};
+
+/**
+ * Converte una durata in secondi (parametro `stateMaxAge`). Accetta un numero (secondi) oppure una stringa composta da
+ * uno o più gruppi `<numero><unità>`, eventualmente separati da spazi: `s`/`sec` secondi, `m`/`min` minuti, `h`/`ore` ore,
+ * `d`/`g`/`gg` giorni, `w`/`sett` settimane. Un numero senza unità è in secondi; maiuscole e minuscole sono equivalenti
+ * e i decimali ammessi (anche con la virgola). Mesi e anni non sono previsti, perché non hanno una durata fissa.
+ *
+ * @param {number|string|null|undefined} value - Durata
+ * @returns {number|null} Secondi (`0` per valori vuoti, nulli o non positivi), `null` se il valore non è valido
+ *
+ * @example
+ * parseDuration(3600);      // → 3600
+ * parseDuration('3gg');     // → 259200
+ * parseDuration('1d 12h');  // → 129600
+ * parseDuration('1,5h');    // → 5400
+ * parseDuration('90');      // → 90
+ * parseDuration('3 mesi');  // → null
+ */
+export function parseDuration(value) {
+
+  if (value == null || value === false || value === '') {
+    return 0;
+  }
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? Math.max(value, 0) : null;
+  }
+  if (typeof value !== 'string') {
+    return null;
+  }
+
+  const str = value.trim().toLowerCase().replace(/,/g, '.');
+  if (str === '') {
+    return 0;
+  }
+  if (/^\d+(\.\d+)?$/.test(str)) {
+    return Number(str);
+  }
+
+  const re = /(\d+(?:\.\d+)?)\s*([a-z]+)\s*/gy;
+  let total = 0;
+  let match;
+  while ((match = re.exec(str)) !== null) {
+    const unit = DURATION_UNITS[match[2]];
+    if (unit === undefined) {
+      return null;
+    }
+    total += Number(match[1]) * unit;
+    if (re.lastIndex === str.length) {
+      return total;
+    }
+  }
+  return null;
+}
+
+
 /**
  * Chiave dello stato: `stateKey` se indicata, altrimenti `json-table:<pathname>:<id>`.
  *

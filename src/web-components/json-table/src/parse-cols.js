@@ -60,7 +60,8 @@ const colIconParams = /** @type {const} */ (['boolTrueIcon', 'boolFalseIcon', 'b
 
 /**
  * Normalizza il parametro `cols`: applica i default delle colonne e i `colDefaults` del data type,
- * risolve l'alias `type`/`dataType`, `condition` e i fallback di `headerClass`/`cellClass`,
+ * risolve l'alias `type`/`dataType` (in assenza di entrambi: `id` se la `key` è `'id'`, altrimenti `string`),
+ * `condition` e i fallback di `headerClass`/`cellClass`,
  * ed elimina le colonne la cui `condition` è false.
  *
  * `cols` è obbligatorio: una definizione vuota o mancante lancia un errore.
@@ -78,7 +79,7 @@ const colIconParams = /** @type {const} */ (['boolTrueIcon', 'boolFalseIcon', 'b
  *
  * @example
  * parseCols([
- *   { key: 'id', dataType: 'id' },                       // title: 'id' (default: key)
+ *   { key: 'id' },                                       // dataType: 'id' (default per `key: 'id'`), title: 'id' (default: key)
  *   { key: 'name', title: 'Nome', cellClass: 'fw-bold' }, // headerClass: 'fw-bold' (default: cellClass)
  *   { key: 'amount', type: 'euro', tfootRender: '@sum' }, // `type` alias di `dataType`
  *   { key: 'notes', condition: false }                     // scartata
@@ -97,7 +98,8 @@ export function parseCols(cols, dataTypes, params) {
         throw new Error(`[json-table] colonna #${idx}: definizione non valida`);
       }
 
-      const dataType = col.dataType ?? col.type ?? 'string';
+      // con `key: 'id'` il tipo predefinito è `id` (sovrascrivibile con `dataType`/`type`)
+      const dataType = col.dataType ?? col.type ?? (col.key === 'id' ? 'id' : 'string');
       const type = dataTypes[dataType];
 
       if (!type) {

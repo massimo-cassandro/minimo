@@ -39,11 +39,12 @@
     - 6.6 [Lato server](#filterform-server)
 7. [Persistenza dello stato (`stateSave`)](#statesave)
     - 7.1 [Chiave e storage](#statesave-chiave)
-    - 7.2 [Pagina di provenienza (`stateReferrers`)](#statesave-referrers)
-    - 7.3 [Cosa viene salvato e ripristinato](#statesave-contenuto)
-    - 7.4 [Dati extra della pagina](#statesave-extra)
-        - 7.4.1 [Esempio completo: autocomplete in un form di filtro](#statesave-extra-autocomplete)
-    - 7.5 [Azzerare lo stato](#statesave-reset)
+    - 7.2 [Scadenza dello stato (`stateMaxAge`)](#statesave-scadenza)
+    - 7.3 [Pagina di provenienza (`stateReferrers`)](#statesave-referrers)
+    - 7.4 [Cosa viene salvato e ripristinato](#statesave-contenuto)
+    - 7.5 [Dati extra della pagina](#statesave-extra)
+        - 7.5.1 [Esempio completo: autocomplete in un form di filtro](#statesave-extra-autocomplete)
+    - 7.6 [Azzerare lo stato](#statesave-reset)
 8. [Ricerca e ordinamento](#ricerca-ordinamento)
     - 8.1 [Esempi rapidi](#ricerca-esempi)
     - 8.2 [Ordinamento: pulsanti e `initialSort`](#ordinamento)
@@ -125,38 +126,40 @@ const other = document.createElement('json-table');
 
 [⬆︎ Torna all'indice](#indice)
 
-```html
+Esempio con twig: 
+
+```twig
 {%- set linkScheda = path('xxx') -%}
 <p class="inner-nav-main"><a href="{{ linkScheda }}">Nuovo xxx</a></p>
-<json-table jsonUrl="{{ path('yyy') }}" data-link-scheda="{{ linkScheda }}"></json-table>
-
 <json-table
-  jsonUrl="/api/rows.json"
+  data-link-scheda="{{ linkScheda }}"
+  jsonUrl="{{ path('yyy') }}" 
+  perPage="25"
   caption="Utenti"
-  initialSort='{ "name": "asc" }'
-  filterForm='jt-filter'
+  initialSort="{{ { name: 'asc' }|json_encode()|e('html_attr') }}"
+  filterForm="jt-filter"
   tfoot="true"
   serverSide="true"
-  searchfields="note, comune.nome, tags" <!-- permette la ricerca nei campi non inclusi in cols -->
-  cols='[
-    { "key": "id", "dataType": "id" },
+  searchfields="note, comune.nome, tags" {# permette la ricerca nei campi non inclusi in cols #}
+  cols="{{ [
+    { key: 'id' },
     { 
-      "key": "name", 
-      "title": "Nome", 
-      "render": "<a href=\"/users/[[id]]\">[[name]]</a>" 
+      key: 'name', 
+      title: 'Nome', 
+      render: '<a href="' ~ linkScheda ~ '/[[id]]">[[categoria]]</a>'
     },
     { 
-      "key": "amount", 
-      "title": "Importo", 
-      "dataType": "euro", 
-      "tfootRender": "@sum"
+      key: 'amount', 
+      title: 'Importo', 
+      dataType: 'euro', 
+      tfootRender: '@sum'
     },
-    { "key": "active", 
-      "title": "Attivo", 
-      "dataType": "bool"
+    { 
+      key: 'active', 
+      title: 'Attivato', 
+      dataType: 'bool'
     }
-  ]'
-></json-table>
+  ]|json_encode()|e('html_attr') }}"></json-table>
 <p class="inner-nav"></p>
 ```
 
@@ -308,7 +311,7 @@ jtable.init({
   filterForm: 'jt-filter', // oppure document.getElementById('jt-filter') (HTMLFormElement)
   tfoot: true,
   cols: [
-    { key: 'id', dataType: 'id'},
+    { key: 'id' }, // se il valore di `key` è 'id', il dataType è 'id' di default, non serve dichiararlo a meno che non sia diverso
     { 
       key: 'name', 
       title: 'Nome', 
@@ -615,7 +618,7 @@ Il rendering prosegue comunque; in produzione il controllo non viene eseguito.
 | `sortDescArrowIcon` | icona, vedi nota (icona `arrow-down`) | Icona del pulsante di ordinamento, ordinamento desc attivo |
 | `sortNoneArrowIcon` | icona, vedi nota (icona `arrows-down-up`) | Icona del pulsante di ordinamento, nessun ordinamento |
 | `stateKey` | string o null (`null`) | Chiave dello stato nello storage; `null` = `json-table:<pathname>:<id>`. Vedi [Persistenza dello stato](#statesave) |
-| `stateMaxAge` | number (`0`) | Durata massima dello stato salvato, in secondi; `0` = nessuna scadenza |
+| `stateMaxAge` | number o string (`0`) | Durata massima dello stato salvato: secondi oppure durata come `'3gg'`, `'12h'`, `'1d 12h'`; `0` = nessuna scadenza. Vedi [Scadenza dello stato](#statesave-scadenza) |
 | `stateReferrers` | array, string o null (`null`) | Pagine di provenienza da cui lo stato viene ripristinato: prefissi di path e, solo da `init()`, `RegExp` o funzioni `(url) => boolean`. `null` = qualunque pagina. Da attributo HTML: array JSON o path separati da virgola. Vedi [Pagina di provenienza](#statesave-referrers) |
 | `stateSave` | boolean (`true`) | Salva pagina, ordinamento, ricerca e valori applicati di `filterForm` e li ripristina al caricamento successivo. Senza `id`, `tableId` e `stateKey` all'elemento viene assegnato un id `json-table-<n>`. Vedi [Persistenza dello stato](#statesave) |
 | `stateStorage` | `'session'` o `'local'` (`'session'`) | Storage dello stato: `sessionStorage` o `localStorage` |
@@ -861,7 +864,7 @@ cols: [
 | `boolTrueIcon` | icona | `null` (icona della tabella) | Solo tipi `bool` e `boolTrueOnly`: icona dei valori `true` della colonna |
 | `cellClass` | string | `null` (classi del tipo di dato) | Classi delle celle body/tfoot, in sostituzione di quelle del tipo. Se solo una tra `headerClass` e `cellClass` è presente, l'altra assume lo stesso valore |
 | `condition` | boolean o `params => boolean` | `true` | Se `false` la colonna non viene renderizzata ([Altre info](#colonne-condition)) |
-| `dataType` | string | `'string'` | Tipo di dato, una delle chiavi di `dataTypes`; `type` è un alias equivalente. Vedi [dataTypes](#datatypes) |
+| `dataType` | string | `'string'` (`'id'` se `key` è `'id'`) | Tipo di dato, una delle chiavi di `dataTypes`; `type` è un alias equivalente. Vedi [dataTypes](#datatypes) |
 | `headerClass` | string | `null` (classi del tipo di dato) | Classi del `<th>`, in sostituzione di quelle del tipo di dato |
 | `key` | string | – | **OBBLIGATORIO**: chiave dell'oggetto riga (ammessa la notazione con punto per valori annidati, es. `'owner.name'`) |
 | `parse` | `(row, subIdx) => valore` | `null` | **[solo JS]** Preelabora il valore della cella prima del tipo di dato, vedi sotto |
@@ -1116,7 +1119,7 @@ cols: [
 ```
 
 Ogni colonna ha un tipo di dato (`dataType`, default `string`) che ne definisce classi, rendering
-e valori di ordinamento/ricerca. Tipi predefiniti:
+e valori di ordinamento/ricerca. Per le colonne con `key: 'id'` il default è invece `id`: per usare un altro tipo basta indicarlo esplicitamente (es. `{ key: 'id', dataType: 'string' }`). Tipi predefiniti:
 
 | Tipo | Descrizione | Classi di default  delle celle |
 |---|---|---|
@@ -1202,22 +1205,22 @@ Il valore è l'`id` del form; con `init()` si può passare anche l'elemento stes
 
 ```html
 <form id="jt-filter" method="post" data-disable-submit="false" data-no-was-validated class="d-print-none">
-    <fieldset class="fset">
-      <legend>Filtri</legend>
+  <fieldset class="fset">
+    <legend>Filtri</legend>
 
-      <div class="grid grid-5">
-        
-        <!-- campi ricerca -->
+    <div class="grid grid-5">
+      
+      <!-- campi ricerca -->
 
-      </div>
+    </div>
 
-      <div class="flex justify-content-space-between mbs">
-        <button id="submitButton" type="submit" class="btn btn-primary">Avvia ricerca</button>
-        <button type="reset" class="btn btn-secondary btn-hollow">Reset</button>
-      </div>
+    <div class="flex justify-content-space-between mbs">
+      <button id="submitButton" type="submit" class="btn btn-primary">Avvia ricerca</button>
+      <button type="reset" class="btn btn-secondary btn-hollow">Reset</button>
+    </div>
 
-    </fieldset>
- </form>   
+  </fieldset>
+</form>
 
 <json-table
   jsonurl="/clienti-json"
@@ -1339,9 +1342,33 @@ Ogni accesso allo storage è protetto: se lo storage non è disponibile o lancia
 | `stateSave` | `true` | Attiva la persistenza |
 | `stateStorage` | `'session'` | `'session'` (`sessionStorage`: lo stato dura quanto la scheda del browser) o `'local'` (`localStorage`: lo stato sopravvive alla chiusura del browser, conviene impostare `stateMaxAge`) |
 | `stateKey` | `null` | Chiave nello storage. Con `null` viene usata `json-table:<pathname>:<id>`, dove `id` è l'id dell'elemento `<json-table>` (o, in sua assenza, `tableId`, o l'id generato) |
-| `stateMaxAge` | `0` | Secondi dopo i quali lo stato salvato viene scartato; `0` = nessuna scadenza |
+| `stateMaxAge` | `0` | Durata dopo la quale lo stato salvato viene scartato, in secondi o come stringa (vedi sotto); `0` = nessuna scadenza |
 
 Senza `id`, `tableId` e `stateKey` all'elemento viene assegnato un id `json-table-<n>`, dove `n` è la sua posizione tra i `<json-table>` della pagina (da 1; con un suffisso se l'id è già usato). Non è casuale, così resta lo stesso a ogni caricamento e lo stato salvato viene ritrovato. Se le tabelle della pagina cambiano numero o ordine, lo stato può finire a una tabella diversa, dove di norma viene scartato perché le colonne non corrispondono. Con `sessionStorage` (default) è un caso raro, limitato in pratica alla fase di sviluppo; con `stateStorage: 'local'` conviene invece indicare un `id` esplicito. Il pathname nella chiave predefinita evita collisioni tra pagine diverse che usano lo stesso id; per condividere lo stato tra URL diversi indicare una `stateKey` esplicita.
+
+### <a id="statesave-scadenza"></a>Scadenza dello stato (`stateMaxAge`)
+
+`stateMaxAge` accetta un numero di secondi oppure una stringa formata da uno o più gruppi `<numero><unità>`, eventualmente separati da spazi:
+
+| Unità | Significato | Esempi |
+|---|---|---|
+| `s`, `sec` | secondi | `'90s'` |
+| `m`, `min` | minuti | `'30m'`, `'30min'` |
+| `h`, `ore` | ore | `'12h'`, `'1,5h'` |
+| `d`, `g`, `gg` | giorni | `'3d'`, `'3gg'` |
+| `w`, `sett` | settimane | `'2w'`, `'2sett'` |
+
+Le unità si possono combinare (`'1d 12h'`), maiuscole e minuscole sono equivalenti e i decimali sono ammessi, anche con la virgola. Una stringa senza unità vale come secondi (`'3600'`). Mesi e anni non sono previsti, perché non hanno una durata fissa (usare ad es. `'30d'` o `'52w'`). Un valore non valido viene ignorato (lo stato non scade) con un avviso in console.
+
+La scadenza vale con entrambi gli storage, ma è utile soprattutto con `localStorage`, dove lo stato sopravvive alla chiusura del browser:
+
+```js
+JsonTable.setDefaults({ stateStorage: 'local', stateMaxAge: '3gg' });
+```
+
+```html
+<json-table id="clienti" statestorage="local" statemaxage="12h" …></json-table>
+```
 
 ### <a id="statesave-referrers"></a>Pagina di provenienza (`stateReferrers`)
 
@@ -2221,7 +2248,7 @@ La persistenza dello stato di jQuery DataTables + auto-datatables-bs5 corrispond
 |---|---|
 | `stateSave: true` (default) | `stateSave: true` (default); per escludere alcuni utenti `JsonTable.setDefaults({ stateSave: false })` |
 | `stateDuration: -1` (sessionStorage) | `stateStorage: 'session'` (default) |
-| `stateDuration` > 0 (localStorage) | `stateStorage: 'local'` + `stateMaxAge` (secondi) |
+| `stateDuration` > 0 (localStorage) | `stateStorage: 'local'` + `stateMaxAge` (secondi, o durata come `'3gg'`) |
 | chiave `DataTables_<id>` | `json-table:<pathname>:<id>` (o `stateKey`) |
 | `storageAllowedReferrers: [path('…_scheda', { id: null })]` | `stateReferrers: ['/…/scheda']` |
 | `storageAllowedReferrers: null` | `stateReferrers: null` (default) |

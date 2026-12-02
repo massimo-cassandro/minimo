@@ -20,7 +20,7 @@ import { calcTotPages, renderPagination } from './src/pagination.js';
 import { bindFilterForm, rereadFilterForm, resolveFilterForm } from './src/filter-form.js';
 import {
   STATE_VERSION, buildStateKey, colsSignature, fillForm, getNavigationType, getStorage, isReferrerAllowed,
-  normalizeReferrers, parseSavedState, restorePage, restoreSort, storageRead, storageRemove, storageWrite
+  normalizeReferrers, parseDuration, parseSavedState, restorePage, restoreSort, storageRead, storageRemove, storageWrite
 } from './src/state-save.js';
 import { domBuilder } from '../../utilities/dom-builder/dom-builder.js';
 import { hScrollIndicator } from '../../components/h-scroll-indicator/h-scroll-indicator.js';
@@ -136,7 +136,7 @@ const emptyState = () => ({
  *   stateStorage: 'session',            // default: 'session' ('local' → localStorage)
  *   stateKey: null,                     // default: null → 'json-table:<pathname>:<id>'
  *   stateReferrers: ['/clienti/scheda'], // default: null (ripristino da qualunque pagina)
- *   stateMaxAge: 0,                     // default: 0 (secondi, 0 = nessuna scadenza)
+ *   stateMaxAge: 0,                     // default: 0 (secondi o durata, es. '3gg', '12h'; 0 = nessuna scadenza)
  *   tfoot: true,                        // default: false (non disponibile in modalità server-side)
  *   updateFooterOnPageChange: false,    // default: false
  *   infoText: null,                     // default: null → labels.info
@@ -487,7 +487,7 @@ export class JsonTable extends HTMLElement {
       return null;
     }
     return parseSavedState(storageRead(this._stateTarget), {
-      sig: colsSignature(this.cols), maxAge: Number(this.params.stateMaxAge) || 0
+      sig: colsSignature(this.cols), maxAge: parseDuration(this.params.stateMaxAge) ?? 0
     }).state;
   }
 
@@ -836,8 +836,11 @@ export class JsonTable extends HTMLElement {
         console.warn(`[json-table] \`stateStorage\`: valore non valido (${params.stateStorage}), viene usato 'session'`);
         params.stateStorage = 'session';
       }
-      const maxAge = Number(params.stateMaxAge);
-      params.stateMaxAge = Number.isFinite(maxAge) && maxAge > 0 ? maxAge : 0;
+      const maxAge = parseDuration(params.stateMaxAge);
+      if (maxAge === null) {
+        console.warn(`[json-table] \`stateMaxAge\`: durata non valida (${params.stateMaxAge}), lo stato non avrà scadenza`);
+      }
+      params.stateMaxAge = maxAge ?? 0;
       params.stateReferrers = normalizeReferrers(params.stateReferrers);
     }
     /* eslint-enable no-console */

@@ -1,5 +1,5 @@
 
-import { defaults, mergedParams, boolOrObjectParams } from './defaults.js';
+import { defaults, mergedParams, boolOrObjectParams, durationParams } from './defaults.js';
 import { getJqMode } from './jq-mode-registry.js';
 
 /** @typedef {import('./defaults.js').JsonTableParams} JsonTableParams */
@@ -61,6 +61,11 @@ export function readAttr(el, name) {
     const lower = trimmed.toLowerCase();
     // stringa vuota = attributo presente senza valore → true (HTML standard)
     return lower !== 'false' && lower !== '0';
+  }
+
+  // durate: numero di secondi o stringa con unità (es. `'3gg'`), convertite in `normalizeParams`
+  if (durationParams.includes(name)) {
+    return trimmed;
   }
 
   if (typeof defaults[name] === 'number') {

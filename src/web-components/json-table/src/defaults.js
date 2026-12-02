@@ -57,7 +57,8 @@ import {
  * @property {string} key - OBBLIGATORIO: chiave dell'oggetto riga (notazione con punto ammessa per i valori annidati, es. `owner.name`)
  * @property {CellContent|(() => CellContent)} [title] - Contenuto dell'intestazione (testo, HTML, Node, array domBuilder o funzione).
  *   Quando la colonna è ordinabile è il testo del pulsante di ordinamento (default: la chiave stessa)
- * @property {string} [dataType] - Data type, una delle chiavi di `dataTypes`. `type` è accettato come alias (default: 'string')
+ * @property {string} [dataType] - Data type, una delle chiavi di `dataTypes`. `type` è accettato come alias.
+ *   Con `key: 'id'` il default è `'id'` (default: 'string')
  * @property {string} [type] - Alias di `dataType`
  * @property {ColParse|null} [parse] - Funzione `(row, subIdx) => value` che preelabora il valore prima del data type,
  *   evitando di scrivere un `render` che ne duplichi la formattazione. Non modifica `row` (default: null)
@@ -347,7 +348,9 @@ import {
  * @property {StateReferrer[]|string|null} stateReferrers - Pagine di provenienza da cui lo stato viene ripristinato (vedi
  *   `StateReferrer`); con un referrer diverso lo stato viene cancellato. `null` = ripristino da qualunque pagina.
  *   Da attributo HTML: array JSON oppure stringa con i path separati da virgola (default: null)
- * @property {number} stateMaxAge - Durata massima dello stato in secondi, `0` = nessuna scadenza (default: 0)
+ * @property {number|string} stateMaxAge - Durata massima dello stato: secondi oppure stringa con una o più unità
+ *   (`s`/`sec`, `m`/`min`, `h`/`ore`, `d`/`g`/`gg`, `w`/`sett`, es. `'3gg'`, `'12h'`, `'1d 12h'`); `0` = nessuna scadenza.
+ *   Un valore non valido viene ignorato (nessuna scadenza) con un avviso in console (default: 0)
  * @property {boolean} tfoot - Se renderizzare il `<tfoot>` (vedi `ColDefinition.tfootRender`); ignorato in
  *   modalità server-side (default: false)
  * @property {boolean} updateFooterOnPageChange - Se true, `tfootRender` riceve solo le righe della pagina corrente
@@ -425,6 +428,13 @@ export const mergedParams = ['classes', 'labels', 'dataTypes', 'serverParams'];
 export const boolOrObjectParams = ['hScrollIndicator'];
 
 /**
+ * Parametri di durata (numero di secondi o stringa come `'3gg'`, vedi `parseDuration` in `state-save.js`): l'attributo HTML
+ * viene passato così com'è invece di essere convertito in numero (vedi `readAttr`).
+ * @type {(keyof JsonTableParams)[]}
+ */
+export const durationParams = ['stateMaxAge'];
+
+/**
  * Default predefiniti.
  *
  * @type {JsonTableParams}
@@ -458,7 +468,7 @@ export const boolOrObjectParams = ['hScrollIndicator'];
  *   stateStorage: 'session',           // oppure 'local'
  *   stateKey: null,                    // → 'json-table:<pathname>:<id>'
  *   stateReferrers: null,              // es. ['/clienti/scheda'] (null = qualunque pagina)
- *   stateMaxAge: 0,                    // secondi, 0 = nessuna scadenza
+ *   stateMaxAge: 0,                    // secondi o durata (es. '3gg', '12h'), 0 = nessuna scadenza
  *   tfoot: false,
  *   updateFooterOnPageChange: false,
  *   infoText: null,                    // → labels.info
