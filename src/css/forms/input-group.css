@@ -44,7 +44,7 @@
 
   /* option/optgroup esclusi: un select con option disabilitate non è un campo disabilitato */
   &:has([disabled]:not(option, optgroup)) {
-    > .btn, .input-group-text {
+    > .btn, > .input-group-text {
       font-style: italic;
       color: var(--text-muted);
       background-color: var(--form-control-disabled-background-color);

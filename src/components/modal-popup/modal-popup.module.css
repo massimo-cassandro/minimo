@@ -37,10 +37,9 @@
 
 }
 
-.closeButton  {
-
-  /* stylelint-disable-next-line declaration-no-important */
-  position: absolute !important;
+/* `.dialog >` porta la specificità a (0,2,0), per prevalere su `.btn-close` (position: relative) indipendentemente dall'ordine dei CSS */
+.dialog > .closeButton {
+  position: absolute;
   top: calc(-1 * var(--mpopup-btn-close-size) / 3);
   right: calc(-1 * var(--mpopup-btn-close-size) / 3);
 }

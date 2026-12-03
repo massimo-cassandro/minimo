@@ -66,9 +66,8 @@ background-image.
   }
 
   .form-label {
-    /* TODO: verificare se `!important` è davvero necessario (probabile conflitto di specificità con form-check) */
-    /* stylelint-disable-next-line declaration-no-important */
-    padding-inline-start: 0 !important;
+    /* annulla il padding della label dei campi obbligatori (form-group.css, specificità 0,1,0) */
+    padding-inline-start: 0;
     cursor: pointer;
     user-select: none;
   }

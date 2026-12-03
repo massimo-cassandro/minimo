@@ -30,29 +30,20 @@ custom properties:
 */
 
 
-/* stylelint-disable declaration-no-important */
-
-html.uspg {
-  &, & body {
-    height: 100%;
-    padding: 0;
-    margin: 0;
-  }
+/*
+  classe `uspg` assegnata all'elemento html dal template (es. pagine di errore dello starter-kit):
+  `:global` evita che il CSS module ne cambi il nome
+*/
+:global(html.uspg), :global(html.uspg body) {
+  height: 100%;
+  padding: 0;
+  margin: 0;
 }
 
-*, *::before, *::after {
-  box-sizing: border-box !important;
+/* limitato al componente, per non intervenire sul resto del documento */
+.container, .container *, .container *::before, .container *::after {
+  box-sizing: border-box;
 }
-
-
-.bodyNoScroll {
-  padding: 0 !important;
-  margin: 0 !important;
-  overflow: hidden !important;
-
-
-}
-/* stylelint-enable declaration-no-important */
 
 .container {
 

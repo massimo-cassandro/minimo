@@ -58,7 +58,7 @@ Quello che la libreria fornisce davvero, nell'uso che ne fa minimo: ascolto dell
 
 Alternativa prudente, se si vuole ridurre il rischio: prima fase con il componente nativo affiancato al vecchio engine (versione transitoria in `src/components/autocomplete/`), sostituzione nei progetti uno alla volta.
 
-In pratica, per i progetti esistenti la sostituzione graduale è già il percorso obbligato: ADA usa oggi il package separato `@massimo-cassandro/autocomplete`, non l'engine di minimo, quindi il nuovo componente non lo sostituisce in automatico. Ogni implementazione va migrata e verificata a mano (checklist in ADA: `ada-frontend/TODO-upg.md`, punto 4.2). Non serve quindi mantenere compatibilità con la vecchia API (`checkAutocomplete`, `dataset.sel`, parametri `snake_case`).
+In pratica, per i progetti esistenti la sostituzione graduale è già il percorso obbligato: ADA usa oggi il package separato `@massimo-cassandro/autocomplete`, non l'engine di minimo, quindi il nuovo componente non lo sostituisce in automatico. Ogni implementazione va migrata e verificata a mano (checklist in ADA: `_private/TODO/autocomplete minimo.md`, punto 4.2). Non serve quindi mantenere compatibilità con la vecchia API (`checkAutocomplete`, `dataset.sel`, parametri `snake_case`). **checkAutocomplete se possibile va eliminato e ele sue funzionalità svolte direttamente dal componente** 
 
 ---
 

@@ -1,26 +1,29 @@
 
 /* TODO rivedere e completare */
 
-a:link, .btn-link {
-  /* TODO rivedere, forse più complicato del necessario */
-  &:not(.btn) {
-    font-weight: var(--link-font-weight);
-    color: var(--link-color);
-    text-decoration: var(--link-text-decoration);
-  }
-}
+/*
+  Specificità:
+  - stati di base (link, visited) dentro `:where()`, quindi (0,0,0): le utility (es. `.text-danger`)
+    e le regole del progetto (es. `.menu a`) prevalgono senza bisogno di `!important`
+  - stati interattivi (focus, hover, active) con la sola specificità della pseudo-classe, (0,1,0)
+  L'ordine delle regole è significativo (a parità di specificità vince l'ultima).
+*/
 
-a:not(.btn) {
+:where(a:not(.btn)) {
   text-decoration: none;
-  &:link {
-    color: var(--link-color);
-  }
-  &:visited {
-    color: var(--link-visited-color);
-  }
 }
 
-a:not(.btn), .btn-link {
+:where(a:link:not(.btn), .btn-link:not(.btn)) {
+  font-weight: var(--link-font-weight);
+  color: var(--link-color);
+  text-decoration: var(--link-text-decoration);
+}
+
+:where(a:visited:not(.btn)) {
+  color: var(--link-visited-color);
+}
+
+:where(a:not(.btn), .btn-link) {
   &:focus {
     outline: none;
   }
@@ -37,9 +40,7 @@ a:not(.btn), .btn-link {
     }
   }
   &:active {
-    /* TODO rivedere, sostituire con colori specifici da custom props */
-    /* stylelint-disable-next-line declaration-no-important */
-    color: var(--link-active-color) !important;
+    color: var(--link-active-color);
     background-color: var(--link-active-background-color);
     offset: 0;
   }

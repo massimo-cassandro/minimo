@@ -17,8 +17,13 @@
   }
 }
 
-/* option/optgroup esclusi: un select con option disabilitate non è un campo disabilitato */
-.form-group:has([required]):not(:has([disabled]:not(option, optgroup))) {
+/*
+  option/optgroup esclusi: un select con option disabilitate non è un campo disabilitato
+  Le condizioni sono dentro `:where()`: la specificità resta quella di `.form-label` (0,1,0),
+  così le regole più specifiche (es. `.form-switch .form-label`) prevalgono senza `!important`
+*/
+/* stylelint-disable selector-max-class */
+:where(.form-group:has([required]):not(:has([disabled]:not(option, optgroup)))) {
 
   /*
     `>` esclude le label all'interno delle form-collection
@@ -26,10 +31,8 @@
     la label è dentro `.form-check`, che deve essere l'unica del gruppo
     per non mostrare l'asterisco su ogni opzione di un gruppo radio/checkbox
   */
-  /* stylelint-disable selector-max-class */
   > .form-label,
-  > .form-check:not(.form-check ~ .form-check,
-  :has(~ .form-check)) > .form-label {
+  > :where(.form-check:not(.form-check ~ .form-check, :has(~ .form-check))) > .form-label {
     position: relative;
     padding-inline-start: var(--form-control-required-label-padding-inline-start);
     &::before {
@@ -42,13 +45,17 @@
       content: var(--form-control-required-flag-content);
     }
   }
-  /* stylelint-enable selector-max-class */
 }
 
-/* le singole checkbox e radio sono centrate verticalmente */
-.form-group:not(.form-collection-fset):has(.form-check:not(.form-check-top-label)) {
+/*
+  le singole checkbox e radio sono centrate verticalmente
+  condizioni dentro `:where()`: `.form-check` resta a (0,1,0) e prevale su form-check.css
+  solo per ordine, lasciando vincere le utility di margine e le regole del progetto
+*/
+:where(.form-group:not(.form-collection-fset):has(.form-check:not(.form-check-top-label))) {
   align-self: center;
   .form-check {
     margin-block-start: 0;
   }
 }
+/* stylelint-enable selector-max-class */

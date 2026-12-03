@@ -14,16 +14,14 @@ Interventi di carattere generale o che riguardano più parti di `src/`. I TODO s
 ## CUSTOM PROPERTIES
   * aggiungere prefisso (`mm-`) a tutte le custom properties **generiche/base** di minimo (`--size-*`, `--color-*`, `--radius-*`, `--text-color`, `--body-background-color`, `--z-index-*`, ...), per evitare collisioni con custom properties di progetti che integrano minimo. Non serve invece sui token già namespaced per componente (`--malert-*`, `--sf-macro-*`, `--up-*`, ...), poco a rischio di collisione. Breaking change: in versione 2. Da accompagnare con uno script di migrazione (find/replace sui nomi noti delle custom properties) per i progetti esistenti.
 
-  * fare in modo di aggiungere all'inizio di ogni gruppo di proprietà di un componente un commento con il nome del componente stesso
+  * eliminare, dove possibile, le custom properties interne `--_*` non necessarie, per semplificare (già segnalato per i pulsanti in `css/buttons/status-buttons.css`, `TODO[epic=v2]`). Sono usate in circa 20 file: pulsanti (`buttons*.css`, `status-buttons.css`, `btn-close.css`), `alerts.css`, `forms/` (`select.css`, `switch.css`, `validation.css`), `grid.css`/`grid-responsive.css` e nei CSS di vari componenti. Valutare caso per caso: vanno mantenute quelle che fanno da meccanismo (es. `--_cols` della grid, le props impostate dal JS come `--_hsi-*` di h-scroll-indicator e `--_digits`/`--_cols` di mini-nav di json-table); le altre vanno sostituite dalle custom properties globali o del componente
 
 ## MINIMO
-  * includere e successivamente archiviare `ckeditor-utilities` (`auto-datatables-bs5` sarà sostituito da json-table + `dt-legacy.js`, vedi [json-table/TODO.md](web-components/json-table/TODO.md))
-
   * completare readme
 
   * docs -> build con JSDoc
 
-  * capire come organizzare la dir `snippets`, recupero di quanto utile da `_wrk/__snippets`
+  * capire come organizzare la dir `snippets`
 
   * analisi di `src/components` e `src/utilities` (esclusi i sotto-dir con prefisso `TODO` e `vanilla-cookie-consent`, non ancora in uno stato stabile)
 
@@ -40,6 +38,7 @@ Interventi di carattere generale o che riguardano più parti di `src/`. I TODO s
   * `utilities/generate-pwd.js` — usa `Math.random()` (non crittograficamente sicuro) invece di `crypto.getRandomValues`, a differenza di `utilities/random-id.js` che lo fa correttamente. Trattandosi di generazione password, andrebbe allineato
 
   * `utilities/dom-builder-helpers/form-tags.js` — usa ancora la sintassi JSDoc `function(...)`, non supportata da TypeScript 7: applicare la stessa correzione già fatta in `dom-builder.js`
+  * completare check vecchi file in _wrk
 
 ## CSS
   * `table.css` — ricontrollare uso custom props, aumentare personalizzazione

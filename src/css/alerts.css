@@ -57,6 +57,14 @@
   border-radius: var(--alert-border-radius);
   box-shadow: var(--alert-box-shadow);
 
+  /*
+    TODO rivedere: la regola forza con `!important` il solo colore del testo su tutti i discendenti.
+    - i pulsanti cambiano solo il testo, sfondo e bordo restano quelli della variante (contrasto a rischio);
+      per adeguarli allo stato usare le loro variabili (`--_button-bg-color`, `--_button-fg-color`, `--_button-border-color`)
+    - colpisce anche badge, testo digitato nei campi di form, utility `.text-*` e componenti inseriti nell'alert
+    - alternativa: `color` solo su `.alert` (ereditato) e ridefinizione in `.alert` delle custom props di link e titoli
+      (`--link-color`, `--link-visited-color`, `--link-hover-color`, `--headings-color`, `--text-muted`)
+  */
   *:not(.btn-close) {
     /* stylelint-disable-next-line declaration-no-important */
     color: var(--_alert-fg-color) !important;

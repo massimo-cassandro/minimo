@@ -51,7 +51,7 @@ legend {
   }
 
 
-  .fset { /* :not(.fupl-wrapper):not(.form-group) { */
+  :where(.fset) { /* :not(.fupl-wrapper):not(.form-group) { */
     padding-top: 2rem;
     margin-bottom: .5rem;
     border: none;

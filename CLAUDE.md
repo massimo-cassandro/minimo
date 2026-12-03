@@ -19,8 +19,7 @@ minimo/
 │   ├── flash-alerts.js
 │   ├── img-viewer-dom-builder.js
 │   ├── create-blurhash-canvas.js
-│   ├── print-icon.js
-│   └── __snippets/                 # snippet di codice da vari progetti (style-dictionary, utilities varie)
+│   └── print-icon.js
 ├── src/
 │   ├── index.js                    # entry point principale (export JS)
 │   ├── minimo.css                  # entry point CSS principale
@@ -293,7 +292,7 @@ TODO aperti su json-table ([src/web-components/TODO json-table/TODO.md](src/web-
 
 ### Altri elementi in `_wrk/`
 
-`js-utilities/` e `recaptcha/` sono stati **cestinati** (rimossi senza migrazione). `modal-popup/` è stato integrato in produzione in `src/components/modal-popup/`. `vanilla-cookie-consent/` è stato spostato in `src/components/vanilla-cookie-consent/` (prefisso `TODO` rimosso e rifattorizzato il 9/11/2026, da verificare nel browser: vedi [src/components/vanilla-cookie-consent/TODO.md](src/components/vanilla-cookie-consent/TODO.md)). `json-table/` è stato spostato in `src/web-components/TODO json-table/` come riferimento per lo sviluppo del nuovo componente (vedi sopra). `unsplash-page-demo/` e `modal-alert-demo/` sono stati rimossi da `_wrk/`; quest'ultimo è ora in `demo/demo-files/TODO modal-alert-demo/`. `charts/` (vecchia versione 1a vers da rifattorizzare) è stato spostato in `charts/TODO charts/`, accanto alla nuova versione. `__snippets/twig/` (snippet Twig/Symfony: form theme, shared includes, select2, sf-macro, contenuti, error-pages, ...) è stato smistato: le parti ancora utili sono confluite in `archived/` e `snippets/`, il resto è stato **cestinato**; sono rimaste in `__snippets/` solo le sottocartelle `style-dictionary/` e `utilities/`. `auto-datatable-customization/` è stato **eliminato definitivamente** (12/9/2026, nessuna migrazione). `js-file-uploader` (progetto esterno, non proveniente da `_wrk/`) è stato aggiunto direttamente in `src/web-components/TODO js-file-uploader/`, in attesa di integrazione (vedi [TODO-refactoring.md](src/web-components/TODO%20js-file-uploader/TODO-refactoring.md)).
+`js-utilities/` e `recaptcha/` sono stati **cestinati** (rimossi senza migrazione). `modal-popup/` è stato integrato in produzione in `src/components/modal-popup/`. `vanilla-cookie-consent/` è stato spostato in `src/components/vanilla-cookie-consent/` (prefisso `TODO` rimosso e rifattorizzato il 9/11/2026, da verificare nel browser: vedi [src/components/vanilla-cookie-consent/TODO.md](src/components/vanilla-cookie-consent/TODO.md)). `json-table/` è stato spostato in `src/web-components/TODO json-table/` come riferimento per lo sviluppo del nuovo componente (vedi sopra). `unsplash-page-demo/` e `modal-alert-demo/` sono stati rimossi da `_wrk/`; quest'ultimo è ora in `demo/demo-files/TODO modal-alert-demo/`. `charts/` (vecchia versione 1a vers da rifattorizzare) è stato spostato in `charts/TODO charts/`, accanto alla nuova versione. `__snippets/twig/` (snippet Twig/Symfony: form theme, shared includes, select2, sf-macro, contenuti, error-pages, ...) è stato smistato: le parti ancora utili sono confluite in `archived/` e `snippets/`, il resto è stato **cestinato**; le restanti sottocartelle `style-dictionary/` e `utilities/` sono state poi eliminate insieme a `__snippets/` (3/12/2026). `auto-datatable-customization/` è stato **eliminato definitivamente** (12/9/2026, nessuna migrazione). `js-file-uploader` (progetto esterno, non proveniente da `_wrk/`) è stato aggiunto direttamente in `src/web-components/TODO js-file-uploader/`, in attesa di integrazione (vedi [TODO-refactoring.md](src/web-components/TODO%20js-file-uploader/TODO-refactoring.md)).
 
 Elementi ancora presenti in `_wrk/`:
 
@@ -306,7 +305,6 @@ Elementi ancora presenti in `_wrk/`:
 | `img-viewer-dom-builder.js` | da valutare | Da integrare o cestinare |
 | `create-blurhash-canvas.js` | da valutare | Correlato a peer dep `blurhash` (già aggiunta in `package.json` per `unsplash-page`) — da integrare o cestinare |
 | `print-icon.js` | da valutare | Da integrare o cestinare |
-| `__snippets/` | archivio | Snippet `style-dictionary/` e `utilities/` da vari progetti |
 
 ---
 
@@ -328,7 +326,7 @@ Da affrontare con calma in futuro (eventualmente con una utility condivisa che r
 |---|---|---|
 | [src/custom-media.css](src/custom-media.css#L1) | 1 | da rivedere: valutare rinomina breakpoint in nomi semantici per evitare collisioni con la scala `sizes`; impatto su molti file consumer e sul template personalizzabile dall'utente |
 | [src/css/visibility.css](src/css/visibility.css#L21) | 21 | da rivedere |
-| [src/css/alerts.css](src/css/alerts.css#L75) | 75 | alerts links da completare |
+| [src/css/alerts.css](src/css/alerts.css#L61) | 61, 83 | `*:not(.btn-close)` con `color !important` su tutti i discendenti (pulsanti, badge, campi, utility `.text-*`): da rivedere; alerts links da completare |
 | [src/css/grid.css](src/css/grid.css#L1) | 1 | unificare regole comuni con flex |
 | [src/css/anchors.css](src/css/anchors.css#L1) | 1, 4, 38 | rivedere e completare; sostituire colori con custom props specifiche |
 | [src/css/table.css](src/css/table.css#L10) | 10 | opzione per alternate row color |
@@ -338,7 +336,6 @@ Da affrontare con calma in futuro (eventualmente con una utility condivisa che r
 | [src/css/forms/select.css](src/css/forms/select.css#L1) | 1–5 | multiselect; con `appearance: base-select` più supportato passare a `select::picker-icon` + `light-dark()` |
 | [src/css/forms/form-check.css](src/css/forms/form-check.css#L1) | 1, 15–16 | gruppi radio/checkbox; eliminare necessità di `.form-group`; esempi d'uso |
 | [src/css/forms/form-group.css](src/css/forms/form-group.css#L1) | 1 | `.form-grid` |
-| [src/css/forms/switch.css](src/css/forms/switch.css#L69) | 69 | verificare se `!important` su `padding-inline-start` di `.form-label` è necessario |
 | [src/css/buttons/status-buttons.css](src/css/buttons/status-buttons.css#L1) | 1 | rivedere tutto |
 | [src/css/buttons/buttons.css](src/css/buttons/buttons.css#L1) | 1, 93 | dividere per variante; button solo-icona da completare o eliminare |
 | [src/css/buttons/btn-close.css](src/css/buttons/btn-close.css#L6) | 6 | controllare allineamento x interna |

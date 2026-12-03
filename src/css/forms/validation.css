@@ -1,11 +1,14 @@
 /* da BS5 */
 .was-validated {
 
-  /* include il campo statico il cui contenitore ha la classe is-valid / is-invalid */
-  .form-group:has(:valid), .form-group:has(.is-valid), .form-group.is-valid .form-control-static{
+  /*
+    `.form-group.is-valid` / `.is-invalid`: per il campo statico, che non ha stato di validazione;
+    la prop è impostata sul gruppo, così la ereditano sia il campo sia la label
+  */
+  .form-group:has(:valid), .form-group:has(.is-valid), .form-group.is-valid {
     --_status-color: var(--status-success-color);
   }
-  .form-group:has(:invalid), .form-group:has(.is-invalid), .form-group.is-invalid .form-control-static{
+  .form-group:has(:invalid), .form-group:has(.is-invalid), .form-group.is-invalid {
     --_status-color: var(--status-danger-color);
   }
 
