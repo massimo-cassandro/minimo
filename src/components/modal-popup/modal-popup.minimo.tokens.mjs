@@ -20,7 +20,7 @@ export default {
     },
     'min-height': {
       $type: 'dimension',
-      $value: '40dvw',
+      $value: '40dvh',
     },
     'max-height': {
       $type: 'dimension',

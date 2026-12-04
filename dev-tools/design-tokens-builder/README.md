@@ -185,7 +185,7 @@ Quando due nomi divergono in un segmento diverso dal primo e quel segmento fa pa
 --mpopup-min-width: 400px;
 --mpopup-max-width: 70dvw;
 --mpopup-height: fit-content;
---mpopup-min-height: 40dvw;
+--mpopup-min-height: 40dvh;
 --mpopup-max-height: 90dvh;
 --mpopup-background-color: var(--body-background-color);
 --mpopup-border-radius: var(--radius-base);

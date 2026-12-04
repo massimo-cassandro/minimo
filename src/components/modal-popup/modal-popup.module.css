@@ -8,10 +8,10 @@
   flex-direction: column;
 
   width: var(--mpopup-width);
-  min-width: var(--mpopup-min-width);
+  min-width: min(var(--mpopup-min-width), var(--mpopup-max-width)); /* con min > max prevarrebbe min-width */
   max-width: var(--mpopup-max-width);
   height: var(--mpopup-height);
-  min-height: var(--mpopup-min-height);
+  min-height: min(var(--mpopup-min-height), var(--mpopup-max-height));
   max-height: var(--mpopup-max-height);
   padding: 0;
   margin: auto;
