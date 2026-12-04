@@ -6,6 +6,8 @@ Interventi di carattere generale o che riguardano più parti di `src/`. I TODO s
 
 ## Da valutare
   * integrazione con https://github.com/amiryxe/easy-number-separator
+  * ripensare il nome della classe per btn-hollow o quanto meno aggiungere un alias btn-outline-* per compatibilità per progetti migrati da bootstrap
+
 
 ## V2
   * vedi TODO con `epic=v2`
@@ -31,6 +33,70 @@ Interventi di carattere generale o che riguardano più parti di `src/`. I TODO s
 
 ## FORM
   * nuovo componente che combini la gestione del submit del form (`disable-btns-on-submit`, `enable-submit-btns`, `validation-error-class`, `form-reset-submit`) in un unico componente. Da valutare. In caso positivo valutare se marcare come `@deprecated` le vecchie funzioni, ma mantenerle per compatibilità (in una nuova dir `deprecated`?) (vedi commento in `validation-error-class`). Considerare che `disableBtnsOnSubmit` ha senso in tutte le situazioni in cui non sia necessario un listener submit ad hoc
+
+### Campi "simulati"
+
+In ADA (ticket biglietteria, file ada-frontend/apps/ticket-biglietteria/tkt-bglt-scheda.shared.css)
+abbiamo creato un elenco di "campi info": coppie etichetta/valore in sola lettura che
+hanno lo stesso aspetto dei campi di un form, ma senza controlli. Vorrei portarlo in minimo
+come componente generico.
+
+Prima di tutto verifica se minimo ha già qualcosa di analogo (description list, campi in sola
+lettura, varianti di `form-group` o di `form-control-plaintext`). Se c'è, proponi come estenderlo
+invece di duplicarlo.
+
+Markup usato in ADA:
+
+```html
+  <dl class="tkt-info">
+    <div>
+      <dt class="form-label">Oggetto</dt>
+      <dd>…</dd>
+    </div>
+    …
+  </dl>
+ ```
+
+- un `<div>` per ogni coppia (è HTML valido dentro `<dl>`): fa da contenitore come `.form-group`
+- `<dt>` usa `.form-label` per avere lo stesso aspetto delle label dei form
+- `<dd>` imita il campo in sola lettura: bordo solo in basso e a sinistra, angolo in basso a sinistra arrotondato
+- se possibile, sarebbe utile poter evitare l'assegnazione della classe `form-label`, se si può far in modo che sia ereditata dalla stessa regola cambiano il selettore (es `.form-label, .tkt-info dt`, riducendo la specificità)
+
+
+CSS usato in ADA:
+
+```css
+.tkt-info {
+  margin-block-end: 0;
+  > div {               /* stessa geometria di .form-group */
+    display: flex;
+    flex-flow: column nowrap;
+    gap: var(--size-xxs);
+    padding-block: var(--form-group-padding-block);
+  }
+  dt { font-weight: inherit; }   /* annulla il bold di dt */
+  dd {
+    padding-block: var(--size-xxs);
+    padding-inline-start: var(--size-sm);
+    margin: 0;
+    border: 1px var(--neutral-30);
+    border-style: none none solid solid;
+    border-radius: 0 0 0 var(--radius-xs);
+  }
+}
+```
+
+Cosa ti chiedo:
+1. scegli un nome di classe coerente con le convenzioni di minimo (tkt-info è specifico di ADA)
+2. sostituisci i valori fissi (colore e raggio del bordo, padding del dd) con custom property
+   del componente, se in minimo è la prassi, con i token attuali come default
+3. valuta se .form-label sul dt è necessaria o se il componente può dare da solo lo stile
+   all'etichetta (per esempio con dt e dd dentro il proprio contenitore), così il markup
+   non dipende dalle classi dei form
+4. controlla che il componente si allinei bene se sta accanto a form-group veri, anche
+   dentro .grid / .grid-responsive
+5. aggiungi documentazione e una pagina di test/demo, come per gli altri componenti
+
 
 ## UTILITIES
   * `utilities/relative-date.js` — `new Intl.RelativeTimeFormat('it', ...)` è hardcoded a `'it'` invece di usare `opts.locale` (che invece viene usato correttamente per `toLocaleString`): bug di correttezza oltre che micro-perf (nessun riuso dell'istanza tra chiamate/tick del `setInterval`)

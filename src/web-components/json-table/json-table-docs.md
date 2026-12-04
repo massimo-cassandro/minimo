@@ -622,6 +622,7 @@ Il rendering prosegue comunque; in produzione il controllo non viene eseguito.
 | `sortNoneArrowIcon` | icona, vedi nota (icona `arrows-down-up`) | Icona del pulsante di ordinamento, nessun ordinamento |
 | `stateKey` | string o null (`null`) | Chiave dello stato nello storage; `null` = `json-table:<pathname>:<id>`. Vedi [Persistenza dello stato](#statesave) |
 | `stateMaxAge` | number o string (`0`) | Durata massima dello stato salvato: secondi oppure durata come `'3gg'`, `'12h'`, `'1d 12h'`; `0` = nessuna scadenza. Vedi [Scadenza dello stato](#statesave-scadenza) |
+| `statePageStorage` | `'session'` o `'local'` (`'session'`) | Solo con `stateStorage: 'local'`: con `'session'` la pagina corrente viene salvata solo in `sessionStorage` (in una nuova sessione si riparte da pagina 1), con `'local'` anche in `localStorage`. Vedi [Chiave e storage](#statesave-chiave) |
 | `stateReferrers` | array, string o null (`null`) | Pagine di provenienza da cui lo stato viene ripristinato: prefissi di path e, solo da `init()`, `RegExp` o funzioni `(url) => boolean`. `null` = qualunque pagina. Da attributo HTML: array JSON o path separati da virgola. Vedi [Pagina di provenienza](#statesave-referrers) |
 | `stateSave` | boolean (`true`) | Salva pagina, ordinamento, ricerca e valori applicati di `filterForm` e li ripristina al caricamento successivo. Senza `id`, `tableId` e `stateKey` all'elemento viene assegnato un id `json-table-<n>`. Vedi [Persistenza dello stato](#statesave) |
 | `stateStorage` | `'session'` o `'local'` (`'session'`) | Storage dello stato: `sessionStorage` o `localStorage` |
@@ -1344,10 +1345,23 @@ Ogni accesso allo storage è protetto: se lo storage non è disponibile o lancia
 |---|---|---|
 | `stateSave` | `true` | Attiva la persistenza |
 | `stateStorage` | `'session'` | `'session'` (`sessionStorage`: lo stato dura quanto la scheda del browser) o `'local'` (`localStorage`: lo stato sopravvive alla chiusura del browser, conviene impostare `stateMaxAge`) |
+| `statePageStorage` | `'session'` | Solo con `stateStorage: 'local'`: dove salvare la pagina corrente, `'session'` (solo in `sessionStorage`) o `'local'` (anche in `localStorage`). Vedi sotto |
 | `stateKey` | `null` | Chiave nello storage. Con `null` viene usata `json-table:<pathname>:<id>`, dove `id` è l'id dell'elemento `<json-table>` (o, in sua assenza, `tableId`, o l'id generato) |
 | `stateMaxAge` | `0` | Durata dopo la quale lo stato salvato viene scartato, in secondi o come stringa (vedi sotto); `0` = nessuna scadenza |
 
 Senza `id`, `tableId` e `stateKey` all'elemento viene assegnato un id `json-table-<n>`, dove `n` è la sua posizione tra i `<json-table>` della pagina (da 1; con un suffisso se l'id è già usato). Non è casuale, così resta lo stesso a ogni caricamento e lo stato salvato viene ritrovato. Se le tabelle della pagina cambiano numero o ordine, lo stato può finire a una tabella diversa, dove di norma viene scartato perché le colonne non corrispondono. Con `sessionStorage` (default) è un caso raro, limitato in pratica alla fase di sviluppo; con `stateStorage: 'local'` conviene invece indicare un `id` esplicito. Il pathname nella chiave predefinita evita collisioni tra pagine diverse che usano lo stesso id; per condividere lo stato tra URL diversi indicare una `stateKey` esplicita.
+
+**Pagina corrente con `localStorage` (`statePageStorage`).** Tornando su un elenco a distanza di giorni ha senso ritrovare ricerca, ordinamento e filtri, meno la pagina visualizzata allora. Per questo, con `stateStorage: 'local'` e `statePageStorage: 'session'` (default), lo stato viene salvato in due copie con la stessa chiave:
+
+- in `sessionStorage` lo stato completo, pagina compresa;
+- in `localStorage` lo stato con pagina 1.
+
+Al caricamento viene letta prima la copia di `sessionStorage` (il caso tipico: ritorno all'elenco dalla scheda di un record, nella stessa scheda del browser), e solo se assente o non valida quella di `localStorage`. Le due copie vengono verificate separatamente (colonne, versione, `stateMaxAge`); `stateReferrers`, `clearState()` e il reset del form agiscono su entrambe, mentre `jt:statesave` viene emesso una sola volta. Con `statePageStorage: 'local'` la pagina viene salvata anche in `localStorage` e `sessionStorage` non viene usato. Con `stateStorage: 'session'` il parametro è ignorato.
+
+```html
+<json-table id="clienti" statestorage="local" statemaxage="30d" …></json-table>                          <!-- pagina solo nella sessione -->
+<json-table id="clienti" statestorage="local" statepagestorage="local" statemaxage="30d" …></json-table> <!-- pagina anche in localStorage -->
+```
 
 ### <a id="statesave-scadenza"></a>Scadenza dello stato (`stateMaxAge`)
 
@@ -1533,9 +1547,9 @@ Note:
 
 | Metodo | Descrizione |
 |---|---|
-| `clearState()` | Cancella lo stato salvato, compresi i dati extra. La tabella non cambia e al prossimo aggiornamento viene salvato un nuovo stato; per tornare anche alla situazione iniziale chiamare poi `reload()` |
+| `clearState()` | Cancella lo stato salvato (entrambe le copie con `statePageStorage: 'session'`), compresi i dati extra. La tabella non cambia e al prossimo aggiornamento viene salvato un nuovo stato; per tornare anche alla situazione iniziale chiamare poi `reload()` |
 | `saveState()` | Salva subito lo stato corrente (emette `jt:statesave`), ad es. dopo una modifica dei dati extra |
-| `getSavedState()` | Restituisce lo stato salvato (formato sopra) oppure `null` |
+| `getSavedState()` | Restituisce lo stato salvato (formato sopra) oppure `null`; con `statePageStorage: 'session'` la copia che verrebbe ripristinata (vedi [Chiave e storage](#statesave-chiave)) |
 
 Il reset del [form di filtro](#filterform) cancella lo stato salvato prima di aggiornare la tabella.
 
@@ -2252,7 +2266,7 @@ La persistenza dello stato di jQuery DataTables + auto-datatables-bs5 corrispond
 |---|---|
 | `stateSave: true` (default) | `stateSave: true` (default); per escludere alcuni utenti `JsonTable.setDefaults({ stateSave: false })` |
 | `stateDuration: -1` (sessionStorage) | `stateStorage: 'session'` (default) |
-| `stateDuration` > 0 (localStorage) | `stateStorage: 'local'` + `stateMaxAge` (secondi, o durata come `'3gg'`) |
+| `stateDuration` > 0 (localStorage) | `stateStorage: 'local'` + `stateMaxAge` (secondi, o durata come `'3gg'`); la pagina corrente resta solo nella sessione, salvo `statePageStorage: 'local'` |
 | chiave `DataTables_<id>` | `json-table:<pathname>:<id>` (o `stateKey`) |
 | `storageAllowedReferrers: [path('…_scheda', { id: null })]` | `stateReferrers: ['/…/scheda']` |
 | `storageAllowedReferrers: null` | `stateReferrers: null` (default) |

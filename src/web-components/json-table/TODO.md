@@ -3,7 +3,7 @@
 ## Da sistemare
 
 ## Punti aperti
-  * `stateSave` (17/11/2026): da verificare nel browser e in ADA (ripristino con `filterForm`, autocomplete tramite `jt:stateload`/`jt:statesave`, navigazione indietro)
+  * `statePageStorage` (4/12/2026): da verificare nel browser (con `stateStorage: 'local'`, pagina ripristinata solo dalla sessione)
 
   * `_collapseKey` di s-datatable (raggruppamento visivo valori ripetuti): da decidere
 

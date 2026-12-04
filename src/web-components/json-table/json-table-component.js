@@ -134,6 +134,7 @@ const emptyState = () => ({
  *   initialSort: { city: 'asc', name: 'desc' }, // default: null
  *   stateSave: true,                    // default: true (senza id e stateKey l'id dell'elemento viene generato)
  *   stateStorage: 'session',            // default: 'session' ('local' → localStorage)
+ *   statePageStorage: 'session',        // default: 'session' (con stateStorage 'local': pagina salvata solo in sessionStorage)
  *   stateKey: null,                     // default: null → 'json-table:<pathname>:<id>'
  *   stateReferrers: ['/clienti/scheda'], // default: null (ripristino da qualunque pagina)
  *   stateMaxAge: 0,                     // default: 0 (secondi o durata, es. '3gg', '12h'; 0 = nessuna scadenza)
@@ -227,6 +228,9 @@ export class JsonTable extends HTMLElement {
     this._filterForm = null;
     /** storage e chiave dello stato salvato, `null` quando `stateSave` non è attivo o disponibile @type {StateTarget|null} */
     this._stateTarget = null;
+    /** con `stateStorage: 'local'` e `statePageStorage: 'session'`: destinazione in `sessionStorage` dello stato completo,
+     * pagina compresa (in `_stateTarget` la pagina non viene salvata), altrimenti `null` @type {StateTarget|null} */
+    this._statePageTarget = null;
     /** dati della pagina salvati con lo stato (vedi `jt:statesave`) @type {*} */
     this._stateExtra = null;
     /** true durante `reload()`: lo stato salvato non viene ripristinato */
@@ -319,6 +323,7 @@ export class JsonTable extends HTMLElement {
     this._filters = null;
     this._filterForm = null;
     this._stateTarget = null;
+    this._statePageTarget = null;
     this._stateExtra = null;
     this._loadStarted = false;
     this._loadGeneration++;
@@ -460,6 +465,9 @@ export class JsonTable extends HTMLElement {
     if (this._stateTarget) {
       storageRemove(this._stateTarget);
     }
+    if (this._statePageTarget) {
+      storageRemove(this._statePageTarget);
+    }
     this._stateExtra = null;
   }
 
@@ -475,7 +483,9 @@ export class JsonTable extends HTMLElement {
 
   /**
    * Restituisce lo stato salvato (vedi `SavedState` in `src/state-save.js`), oppure `null` se assente, non valido o se
-   * `stateSave` non è attivo. Disponibile dopo il primo caricamento.
+   * `stateSave` non è attivo. Con `stateStorage: 'local'` e `statePageStorage: 'session'` restituisce la copia che verrebbe
+   * ripristinata: quella di `sessionStorage` se valida, altrimenti quella di `localStorage` (con pagina 1). Disponibile dopo
+   * il primo caricamento.
    *
    * @returns {SavedState|null}
    *
@@ -486,9 +496,9 @@ export class JsonTable extends HTMLElement {
     if (!this._stateTarget) {
       return null;
     }
-    return parseSavedState(storageRead(this._stateTarget), {
-      sig: colsSignature(this.cols), maxAge: parseDuration(this.params.stateMaxAge) ?? 0
-    }).state;
+    const opts = { sig: colsSignature(this.cols), maxAge: parseDuration(this.params.stateMaxAge) ?? 0 };
+    return (this._statePageTarget ? parseSavedState(storageRead(this._statePageTarget), opts).state : null)
+      ?? parseSavedState(storageRead(this._stateTarget), opts).state;
   }
 
 
@@ -836,6 +846,10 @@ export class JsonTable extends HTMLElement {
         console.warn(`[json-table] \`stateStorage\`: valore non valido (${params.stateStorage}), viene usato 'session'`);
         params.stateStorage = 'session';
       }
+      if (params.statePageStorage !== 'session' && params.statePageStorage !== 'local') {
+        console.warn(`[json-table] \`statePageStorage\`: valore non valido (${params.statePageStorage}), viene usato 'session'`);
+        params.statePageStorage = 'session';
+      }
       const maxAge = parseDuration(params.stateMaxAge);
       if (maxAge === null) {
         console.warn(`[json-table] \`stateMaxAge\`: durata non valida (${params.stateMaxAge}), lo stato non avrà scadenza`);
@@ -851,6 +865,10 @@ export class JsonTable extends HTMLElement {
    * legge lo stato salvato. Lo stato viene cancellato quando la pagina di provenienza non è tra `stateReferrers` e quando
    * non è valido (formato o colonne diversi, scaduto).
    *
+   * Con `stateStorage: 'local'` e `statePageStorage: 'session'` ricava anche `_statePageTarget` (stessa chiave in
+   * `sessionStorage`): viene letta prima la copia di sessione, completa di pagina, e solo in sua assenza (o se non valida)
+   * quella di `localStorage`, salvata con pagina 1.
+   *
    * @param {boolean} restore - Se leggere lo stato salvato (false durante `reload()`)
    * @returns {SavedState|null} Lo stato da ripristinare, oppure `null`
    */
@@ -858,6 +876,7 @@ export class JsonTable extends HTMLElement {
     /* eslint-disable no-console */
     const { params } = this;
     this._stateTarget = null;
+    this._statePageTarget = null;
     this._stateExtra = null;
 
     if (!params.stateSave) {
@@ -888,27 +907,46 @@ export class JsonTable extends HTMLElement {
     const target = { storage, key };
     this._stateTarget = target;
 
+    // copia completa (pagina compresa) in sessionStorage, se disponibile; altrimenti la pagina non viene salvata
+    if (params.stateStorage === 'local' && params.statePageStorage === 'session') {
+      const sessStorage = getStorage('session');
+      if (sessStorage) {
+        this._statePageTarget = { storage: sessStorage, key };
+      } else if (params.debug) {
+        console.warn('[json-table] `statePageStorage`: sessionStorage non disponibile, la pagina corrente non verrà salvata');
+      }
+    }
+
+    /** destinazioni dello stato, nell'ordine di lettura @type {StateTarget[]} */
+    const targets = this._statePageTarget ? [this._statePageTarget, target] : [target];
+
     if (!restore) {
       return null;
     }
 
     if (!isReferrerAllowed(/** @type {import('./src/defaults.js').StateReferrer[]|null} */ (params.stateReferrers),
       document.referrer, location.href, getNavigationType())) {
-      storageRemove(target);
+      targets.forEach(storageRemove);
       if (params.debug) {
         console.log(`[json-table] \`stateSave\`: pagina di provenienza non ammessa da \`stateReferrers\` (${document.referrer}), stato cancellato`);
       }
       return null;
     }
 
-    const { state, reason } = parseSavedState(storageRead(target), { sig: colsSignature(this.cols), maxAge: params.stateMaxAge });
-    if (reason) {
-      storageRemove(target);
-      if (params.debug) {
-        console.log(`[json-table] \`stateSave\`: stato salvato scartato (${reason})`);
+    const opts = { sig: colsSignature(this.cols), maxAge: params.stateMaxAge };
+    for (const t of targets) {
+      const { state, reason } = parseSavedState(storageRead(t), opts);
+      if (reason) {
+        storageRemove(t);
+        if (params.debug) {
+          console.log(`[json-table] \`stateSave\`: stato salvato in ${t === target ? params.stateStorage : 'session'}Storage scartato (${reason})`);
+        }
+      }
+      if (state) {
+        return state;
       }
     }
-    return state;
+    return null;
     /* eslint-enable no-console */
   }
 
@@ -972,7 +1010,17 @@ export class JsonTable extends HTMLElement {
       console.error('[json-table] `stateSave`: stato non serializzabile (verificare `extra`), non salvato', err);
       return;
     }
-    if (!storageWrite(this._stateTarget, json) && params.debug) {
+    // con statePageStorage 'session': stato completo in sessionStorage, in localStorage senza la pagina
+    // (anche quando sessionStorage non è disponibile)
+    let ok = true;
+    if (this._statePageTarget) {
+      ok = storageWrite(this._statePageTarget, json);
+    }
+    if (params.stateStorage === 'local' && params.statePageStorage === 'session') {
+      json = JSON.stringify({ ...saved, page: 1 });
+    }
+    ok = storageWrite(this._stateTarget, json) && ok;
+    if (!ok && params.debug) {
       // eslint-disable-next-line no-console
       console.warn('[json-table] `stateSave`: scrittura dello storage non riuscita');
     }

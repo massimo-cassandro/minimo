@@ -343,6 +343,9 @@ import {
  *   in loro assenza all'elemento viene assegnato un id `json-table-<n>`, con `n` = posizione tra i `<json-table>` della
  *   pagina (default: true)
  * @property {'session'|'local'} stateStorage - Storage dello stato: `sessionStorage` o `localStorage` (default: 'session')
+ * @property {'session'|'local'} statePageStorage - Solo con `stateStorage: 'local'`: dove salvare la pagina corrente.
+ *   `'session'` = lo stato completo va anche in `sessionStorage`, in `localStorage` la pagina non viene salvata (si riparte
+ *   da pagina 1 in una nuova sessione); `'local'` = la pagina viene salvata anche in `localStorage` (default: 'session')
  * @property {string|null} stateKey - Chiave dello stato nello storage; `null` → `json-table:<pathname>:<id>` (con l'id
  *   eventualmente generato, vedi `stateSave`) (default: null)
  * @property {StateReferrer[]|string|null} stateReferrers - Pagine di provenienza da cui lo stato viene ripristinato (vedi
@@ -466,6 +469,7 @@ export const durationParams = ['stateMaxAge'];
  *   initialSort: null,                 // es. { name: 'asc' }
  *   stateSave: true,
  *   stateStorage: 'session',           // oppure 'local'
+ *   statePageStorage: 'session',       // oppure 'local' (solo con stateStorage: 'local')
  *   stateKey: null,                    // → 'json-table:<pathname>:<id>'
  *   stateReferrers: null,              // es. ['/clienti/scheda'] (null = qualunque pagina)
  *   stateMaxAge: 0,                    // secondi o durata (es. '3gg', '12h'), 0 = nessuna scadenza
@@ -540,6 +544,7 @@ export const defaults = {
   initialSort: null,
   stateSave: true,
   stateStorage: 'session',
+  statePageStorage: 'session',
   stateKey: null,
   stateReferrers: null,
   stateMaxAge: 0,
