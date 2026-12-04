@@ -105,6 +105,7 @@ function getDomBuilderContentProps(value) {
  * @param {string | null} [params.ajaxUrl=null] - URL per il caricamento del contenuto via Ajax (default: null)
  * @param {((el: HTMLDialogElement) => void) | null} [params.openCallback=null] - Chiamata dopo l'apertura, riceve l'elemento dialog (`openCallback(dialogEl)`) (default: null)
  * @param {((el: HTMLDialogElement) => void) | null} [params.closeCallback=null] - Chiamata subito prima della rimozione del dialog, riceve l'elemento dialog (`closeCallback(dialogEl)`). NB: `dialogEl` viene rimosso subito dopo la chiusura (default: null)
+ * @param {string} [params.closeBtnClass='btn-close'] - Classe (o classi separate da spazi) del pulsante di chiusura, da modificare in caso di conflitti con altri framework (es. Bootstrap) (default: 'btn-close')
  * @param {((data: *, el: Element) => void) | null} [params.ajaxCallback=null] - Chiamata con la risposta Ajax e l'elemento del contenuto (default: null)
  * @param {boolean} [params.addScrollbarPadding=false] - Aggiunge padding destro per compensare la scrollbar (default: false)
  * @param {string | DomBuilderItem | DomBuilderItem[] | Node | ((container: HTMLElement) => void) | null} [params.headerContent=null] - Contenuto dell'header: testo semplice, HTML, un oggetto domBuilder, un array domBuilder, un nodo DOM o una funzione invocata con l'elemento contenitore dell'header per popolarlo direttamente (default: null)
@@ -117,6 +118,7 @@ function getDomBuilderContentProps(value) {
  *   addScrollbarPadding: false, // padding destro per la scrollbar, FAC
  *   ajaxCallback: null, // callback(data, el) con la risposta Ajax, OBBL*
  *   ajaxUrl: null, // URL del contenuto Ajax, OBBL*
+ *   closeBtnClass: 'btn-close', // classe del pulsante di chiusura, FAC
  *   closeCallback: null, // callback(dialogEl) prima della rimozione, FAC
  *   content: null, // testo, HTML, domBuilder, Node o funzione(container), OBBL*
  *   contentExtraClassName: null, // classi extra del wrapper del contenuto, FAC
@@ -158,6 +160,9 @@ export function modalPopup({
   dialogContentPadding = null,
 
   addFocus = true,
+
+  /** classe del pulsante di chiusura (modificabile per evitare conflitti, es. con Bootstrap) */
+  closeBtnClass = 'btn-close',
 
   /** url dell'iframe */
   iframeUrl = null,
@@ -268,7 +273,7 @@ export function modalPopup({
       children: [
         {
           tag: 'button',
-          className: classnames('btn-close', styles.closeButton),
+          className: classnames(closeBtnClass, styles.closeButton),
           attrs: {
             type: 'button',
             'aria-label': 'Chiudi'
