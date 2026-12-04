@@ -176,6 +176,42 @@ Le seguenti transform vengono registrate in aggiunta a quelle predefinite di Sty
 
 Tutti i token vengono generati come custom properties CSS dentro `:root`, in ordine alfabetico. Fanno eccezione i segmenti del nome (separati da trattini) che appartengono a una scala di taglia (`xxs`, `xs`, `sm`, `base`, `md`, `lg`, `xl`, `2xl`, …) o di peso (`xlight`, `light`, `regular`, `medium`, `semibold`, `bold`, `xbold`, …): questi seguono l'ordine logico della scala e precedono gli altri segmenti (ad es. `--font-size-xs` prima di `--font-size-sm`).
 
+#### Ordine delle proprietà CSS (`propsAlphabeticalOrder`, `propsSortAliases`)
+
+Quando due nomi divergono in un segmento diverso dal primo e quel segmento fa parte del nome di una proprietà CSS, vale l'ordine delle proprietà di [stylelint-config-recess-order](https://github.com/stormwarning/stylelint-config-recess-order) (già tra le dipendenze di minimo), lo stesso usato dallo stylelint-config condiviso:
+
+```css
+--mpopup-width: max-content;
+--mpopup-min-width: 400px;
+--mpopup-max-width: 70dvw;
+--mpopup-height: fit-content;
+--mpopup-min-height: 40dvw;
+--mpopup-max-height: 90dvh;
+--mpopup-background-color: var(--body-background-color);
+--mpopup-border-radius: var(--radius-base);
+--mpopup-backdrop-color: rgb(0 0 0 / .6);
+--mpopup-content-padding: …;
+--mpopup-header-padding: …;
+--mpopup-header-color: …;
+```
+
+- Si cerca la proprietà più lunga che contiene il segmento in cui i nomi divergono (`border-radius` in `--x-border-radius-lg`, `min-width` in `--x-min-width`); i segmenti seguenti (ad es. le scale) vengono poi confrontati come sopra.
+- Una proprietà seguita nel nome da un'altra proprietà indica una parte del componente e non conta: in `--mpopup-content-padding` vale `padding`, non `content`.
+- Se solo uno dei due nomi contiene una proprietà, questo precede l'altro, come in un blocco CSS le dichiarazioni precedono le regole annidate (`--mpopup-height` prima di `--mpopup-header-*`).
+- Le scale di taglia e di peso hanno comunque la precedenza (`--btn-sm-*` prima di `--btn-font-size`).
+- Il primo segmento è escluso: i prefissi diversi stanno in blocchi diversi (vedi sotto), ordinati per etichetta, quindi l'ordine dei blocchi e dei `customPropsGroups` non cambia.
+
+`propsSortAliases` riconduce a una proprietà CSS le abbreviazioni usate nei nomi; la chiave è uno o più segmenti del nome. I valori di default (`bg`, `bg-color` → `background-color`, `bg-image` → `background-image`, `radius` → `border-radius`, `shadow` → `box-shadow`, `ff`, `fs`, `fw` → `font-family`, `font-size`, `font-weight`, `lh` → `line-height`) sono in [build-tokens-src/props-sort-order.mjs](build-tokens-src/props-sort-order.mjs); quelli del progetto si aggiungono e li sostituiscono a parità di chiave, un valore `null` toglie l'alias di default:
+
+```js
+propsSortAliases: {
+  'txt': 'color',
+  'shadow': null,
+},
+```
+
+Con `propsAlphabeticalOrder: true` (default `false`) le proprietà CSS non vengono considerate e l'ordine torna solo alfabetico (con le scale).
+
 I token di tipografia vengono espansi in più proprietà:
 - `--token-name-font` — una shorthand `font` (quando sono presenti sia `fontSize` sia `fontFamily`)
 - `--token-name-letter-spacing`, `--token-name-text-transform`, `--token-name-text-decoration` — proprietà singole

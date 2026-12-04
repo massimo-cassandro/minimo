@@ -118,6 +118,24 @@ const config = {
   // customPropsGroups: [],
 
 
+  /*
+    Ordinamento delle custom properties: oltre alle scale di taglia e di peso, i nomi che
+    contengono una proprietà CSS (dal secondo segmento in poi) seguono l'ordine di
+    stylelint-config-recess-order, es. `--x-width`, `--x-min-width`, `--x-max-width`,
+    `--x-height`; i nomi con una proprietà precedono quelli senza (`--x-height` prima di
+    `--x-header-*`). Vedi README del builder, "Ordine delle proprietà CSS".
+
+    propsAlphabeticalOrder: true = ordine solo alfabetico (con le scale). Default: false.
+
+    propsSortAliases: abbreviazioni usate nei nomi → proprietà CSS, es. `{ bg: 'background-color' }`
+    (la chiave può essere composta da più segmenti). Si aggiungono a quelle di default
+    (build-tokens-src/props-sort-order.mjs) e le sostituiscono a parità di chiave; un
+    valore null toglie l'alias di default.
+  */
+  // propsAlphabeticalOrder: false,
+  // propsSortAliases: {},
+
+
 
   // ---------------------------------------------------------------------------
   // OUTPUT JSON DEI TOKEN

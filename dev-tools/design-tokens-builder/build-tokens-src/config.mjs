@@ -14,6 +14,7 @@ import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { splitSourceEntries } from './source-prefixes.mjs';
 import { commentAnchorsDefault } from '../comment-anchors-default.mjs';
+import { propsSortAliasesDefault } from './props-sort-order.mjs';
 
 // ---------------------------------------------------------------------------
 // Legge il flag --config
@@ -147,6 +148,37 @@ export const customPropsSelector = typeof buildConfig.customPropsSelector === 's
   dark. Default: true.
 */
 export const useLightDarkFunc = buildConfig.useLightDarkFunc !== false;
+
+/*
+  propsAlphabeticalOrder: true = custom properties in ordine solo alfabetico (con le scale
+  di taglia e di peso in ordine logico). Con false (default) i nomi che contengono una
+  proprietà CSS seguono, dal secondo segmento in poi, l'ordine di stylelint-config-recess-order
+  (es. `--mpopup-width`, `--mpopup-min-width`, `--mpopup-max-width`, `--mpopup-height`):
+  vedi props-sort-order.mjs e comparePropNames in formats/css.mjs.
+*/
+export const propsAlphabeticalOrder = buildConfig.propsAlphabeticalOrder === true;
+
+/*
+  propsSortAliases: abbreviazioni usate nei nomi delle custom properties, ricondotte a una
+  proprietà CSS per l'ordinamento: `{ chiave: proprietà }`, dove la chiave è uno o più
+  segmenti del nome (es. `{ bg: 'background-color' }`). Si aggiungono a quelle di default
+  (propsSortAliasesDefault in props-sort-order.mjs) e le sostituiscono a parità di chiave;
+  un valore null toglie l'alias di default con la stessa chiave.
+*/
+export const propsSortAliases = (() => {
+  const projectAliases = buildConfig.propsSortAliases ?? {};
+  if (typeof projectAliases !== 'object' || Array.isArray(projectAliases)) {
+    console.warn('propsSortAliases: deve essere un oggetto, ignorato:', projectAliases);
+    return { ...propsSortAliasesDefault };
+  }
+  const merged = { ...propsSortAliasesDefault, ...projectAliases };
+  return Object.fromEntries(Object.entries(merged).filter(([key, value]) => {
+    if (value === null) return false;
+    const valid = typeof value === 'string' && value.trim() !== '';
+    if (!valid) console.warn('propsSortAliases: voce non valida, ignorata:', key, value);
+    return valid;
+  }).map(([key, value]) => [key.toLowerCase(), value.trim().toLowerCase()]));
+})();
 
 /*
   customPropsGroups: le custom properties il cui primo segmento del nome (separato

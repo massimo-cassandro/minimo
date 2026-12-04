@@ -15,6 +15,7 @@
       build-tokens-src/platforms.mjs      <- costruisce l'oggetto platforms (css + json opzionale)
       build-tokens-src/build-source-modes.mjs  <- percorso di build alternativo usato quando sourceModes è impostato
       build-tokens-src/merge-css.mjs      <- supporta l'opzione mergeCustomProps (flat e per modalità)
+      build-tokens-src/props-sort-order.mjs <- ordine delle proprietà CSS nei nomi (propsAlphabeticalOrder, propsSortAliases)
       build-tokens-src/source-prefixes.mjs <- supporta le voci `{ src, prefix }` in source/sourceModes
       build-tokens-src/source-transforms.mjs <- supporta le voci `{ src, transform }` in source/sourceModes
       build-tokens-src/token-rename-parser.mjs <- parser che applica le mappe di rinomina `transform`
@@ -51,7 +52,13 @@ import {
   addLayer,
   useLightDarkFunc,
   customPropsSelector,
+  propsAlphabeticalOrder,
+  propsSortAliases,
 } from './build-tokens-src/config.mjs';
+
+// ── 1b. Ordinamento delle custom properties (vedi props-sort-order.mjs) ─────
+import { setPropsSortOptions } from './build-tokens-src/props-sort-order.mjs';
+setPropsSortOptions({ alphabetical: propsAlphabeticalOrder, aliases: propsSortAliases });
 
 // ── 2. Transform personalizzate ──────────────────────────────────────────────
 import './build-tokens-src/transforms.mjs';

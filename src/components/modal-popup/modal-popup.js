@@ -113,28 +113,28 @@ function getDomBuilderContentProps(value) {
  * // Tutti i parametri (valori di default dove previsti):
  * // NB: è obbligatorio uno tra `content`, `ajaxUrl` + `ajaxCallback`, `iframeUrl`
  * modalPopup({
- *   dialogExtraClassName: null, // classi extra del dialog, FAC
+ *   addFocus: true, // focus sul dialog all'apertura, FAC
+ *   addScrollbarPadding: false, // padding destro per la scrollbar, FAC
+ *   ajaxCallback: null, // callback(data, el) con la risposta Ajax, OBBL*
+ *   ajaxUrl: null, // URL del contenuto Ajax, OBBL*
+ *   closeCallback: null, // callback(dialogEl) prima della rimozione, FAC
  *   content: null, // testo, HTML, domBuilder, Node o funzione(container), OBBL*
  *   contentExtraClassName: null, // classi extra del wrapper del contenuto, FAC
- *   triggerElement: null, // elemento che apre il popup (gestione aria-*), FAC
- *   addFocus: true, // focus sul dialog all'apertura, FAC
- *   headerExtraClassName: null, // classi extra dell'header, FAC
- *   footerExtraClassName: null, // classi extra del footer, FAC
- *   dialogWidth: null, // larghezza del dialog, FAC
- *   dialogMinWidth: null, // larghezza minima, FAC
- *   dialogMaxWidth: null, // larghezza massima, FAC
- *   dialogHeight: null, // altezza del dialog, FAC
- *   dialogMinHeight: null, // altezza minima, FAC
- *   dialogMaxHeight: null, // altezza massima, FAC
  *   dialogContentPadding: null, // padding del contenuto, FAC
- *   iframeUrl: null, // URL da caricare in un iframe, OBBL*
- *   ajaxUrl: null, // URL del contenuto Ajax, OBBL*
- *   openCallback: null, // callback(dialogEl) dopo l'apertura, FAC
- *   closeCallback: null, // callback(dialogEl) prima della rimozione, FAC
- *   ajaxCallback: null, // callback(data, el) con la risposta Ajax, OBBL*
- *   addScrollbarPadding: false, // padding destro per la scrollbar, FAC
- *   headerContent: null, // contenuto dell'header, FAC
+ *   dialogExtraClassName: null, // classi extra del dialog, FAC
+ *   dialogHeight: null, // altezza del dialog, FAC
+ *   dialogMaxHeight: null, // altezza massima, FAC
+ *   dialogMaxWidth: null, // larghezza massima, FAC
+ *   dialogMinHeight: null, // altezza minima, FAC
+ *   dialogMinWidth: null, // larghezza minima, FAC
+ *   dialogWidth: null, // larghezza del dialog, FAC
  *   footerContent: null, // contenuto del footer, FAC
+ *   footerExtraClassName: null, // classi extra del footer, FAC
+ *   headerContent: null, // contenuto dell'header, FAC
+ *   headerExtraClassName: null, // classi extra dell'header, FAC
+ *   iframeUrl: null, // URL da caricare in un iframe, OBBL*
+ *   openCallback: null, // callback(dialogEl) dopo l'apertura, FAC
+ *   triggerElement: null, // elemento che apre il popup (gestione aria-*), FAC
  * });
  *
  * @returns {HTMLDialogElement} L'elemento dialog.

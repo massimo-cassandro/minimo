@@ -368,6 +368,10 @@ const config = {
   //   template: ['.env', '.env.development'] //, '.env.local', '.env.[mode]', '.env.[mode].local'],
   // },
 
+  // cache in memoria limitata all'ultima generazione: con il default (maxGenerations
+  // Infinity) il dev server conserva i moduli di tutte le build precedenti e, dopo
+  // un paio d'ore di rebuild, node esaurisce l'heap e termina (exit 134, OOM)
+  cache: isDevelopment ? { type: 'memory', maxGenerations: 1 } : false,
   devtool: isDevelopment ? 'inline-source-map' : false,
 
   entry: parsedEntries,

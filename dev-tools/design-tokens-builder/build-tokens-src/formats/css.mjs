@@ -1,7 +1,7 @@
 /*
   build-tokens-src/formats/css.mjs
   Registra il format 'css/variables-sorted'.
-  Genera un blocco :root { ... } con le custom properties ordinate alfabeticamente.
+  Genera un blocco :root { ... } con le custom properties ordinate (vedi comparePropNames).
   I token tipografici vengono scomposti in più proprietà CSS:
     - una shorthand `font` (quando sono presenti sia fontSize sia fontFamily)
     - proprietà singole per letterSpacing, textTransform, textDecoration
@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import StyleDictionary from 'style-dictionary';
 import { mergeCustomProps, parseCustomProps } from '../merge-css.mjs';
 import { commentAnchorsDefault } from '../../comment-anchors-default.mjs';
+import { getCssPropRank } from '../props-sort-order.mjs';
 
 const BASE_FONT_SIZE = 16;
 
@@ -257,10 +258,17 @@ const SCALE_RANK = new Map(SCALE_SEQUENCES.flat().map((segment, idx) => [segment
 
 /**
  * Confronta due nomi di custom property (senza `--` iniziale) per l'ordinamento dell'output.
- * Il confronto avviene segmento per segmento (separatore: trattino): al primo segmento
- * diverso, se entrambi appartengono a una scala di taglia o di peso (vedi SCALE_SEQUENCES)
- * vale la posizione nella scala; se vi appartiene uno solo, questo precede l'altro;
- * altrimenti l'ordine è alfabetico (con i numeri confrontati per valore).
+ * Il confronto avviene segmento per segmento (separatore: trattino), al primo segmento diverso:
+ *   1. se entrambi appartengono a una scala di taglia o di peso (vedi SCALE_SEQUENCES)
+ *      vale la posizione nella scala; se vi appartiene uno solo, questo precede l'altro;
+ *   2. se il segmento diverso non è il primo e fa parte del nome di una proprietà CSS
+ *      (o di un'abbreviazione, vedi props-sort-order.mjs), vale l'ordine delle proprietà di
+ *      stylelint-config-recess-order (es. `mpopup-width`, `mpopup-min-width`,
+ *      `mpopup-max-width`, `mpopup-height`); se lo è in uno solo dei due nomi, questo
+ *      precede l'altro (come le dichiarazioni precedono le regole annidate). Disattivato
+ *      con l'opzione `propsAlphabeticalOrder: true`. Il primo segmento è escluso perché
+ *      i prefissi diversi vanno in blocchi diversi, ordinati per etichetta (vedi buildCssBlock);
+ *   3. altrimenti l'ordine è alfabetico (con i numeri confrontati per valore).
  * @param {string} a - Primo nome
  * @param {string} b - Secondo nome
  * @returns {number} valore negativo, zero o positivo, come per Array.prototype.sort()
@@ -280,6 +288,18 @@ export const comparePropNames = (a, b) => {
     if (rankA !== undefined && rankB !== undefined) return rankA - rankB;
     if (rankA !== undefined) return -1;
     if (rankB !== undefined) return 1;
+
+    if (i > 0) {
+      const propRankA = getCssPropRank(segmentsA, i);
+      const propRankB = getCssPropRank(segmentsB, i);
+      if (propRankA !== undefined && propRankB !== undefined) {
+        if (propRankA !== propRankB) return propRankA - propRankB;
+      } else if (propRankA !== undefined) {
+        return -1;
+      } else if (propRankB !== undefined) {
+        return 1;
+      }
+    }
 
     const result = segA.localeCompare(segB, 'en', { numeric: true, sensitivity: 'base' });
     if (result !== 0) return result;
@@ -472,7 +492,8 @@ export const buildCssBlock = ({
 }) => {
   /*
     L'output finale è sempre ordinato in modo crescente per nome della proprietà
-    (alfabetico, con le scale di taglia e di peso in ordine logico: vedi comparePropNames),
+    (vedi comparePropNames: alfabetico, con le scale di taglia e di peso e le proprietà CSS
+    in ordine logico),
     a prescindere dal merge — questo mantiene in ordine anche le proprietà
     presenti solo nel preesistente (da merge-css.mjs) invece di accodarle alla fine.
   */
@@ -481,7 +502,7 @@ export const buildCssBlock = ({
     getBlockLabel(): il primo segmento del nome o il valore di anchorsMap). I blocchi sono
     in ordine alfabetico di etichetta (così le proprietà con prefissi diversi mappati sulla
     stessa etichetta restano contigue); all'interno di un blocco, ordine crescente per nome
-    (alfabetico, con le scale di taglia e di peso in ordine logico: vedi comparePropNames),
+    (vedi comparePropNames),
     a prescindere dal merge — questo mantiene in ordine anche le proprietà presenti solo
     nel preesistente (da merge-css.mjs) invece di accodarle alla fine.
   */
