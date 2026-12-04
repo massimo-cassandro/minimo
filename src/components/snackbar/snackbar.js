@@ -22,19 +22,19 @@ Riferimenti
  * Mostra una notifica snackbar / toast usando la Popover API.
  * @param {string} message - Il messaggio da mostrare.
  * @param {Object} [options={}] (default: {})
- * @param {string | null} [options.status=null] - Variante di stato: `danger`, `warning`, `info` o `success` (default: null)
- * @param {number | false | null} [options.duration=4000] - Ritardo di chiusura automatica in ms; `false` o `null` disattiva la chiusura automatica (default: 4000)
- * @param {boolean} [options.close_btn=true] - Se mostrare il pulsante di chiusura (default: true)
  * @param {Function | null} [options.action=null] - Callback dell'azione (default: null)
  * @param {string | null} [options.action_text=null] - Etichetta del pulsante di azione (default: null)
+ * @param {boolean} [options.close_btn=true] - Se mostrare il pulsante di chiusura (default: true)
+ * @param {number | false | null} [options.duration=4000] - Ritardo di chiusura automatica in ms; `false` o `null` disattiva la chiusura automatica (default: 4000)
+ * @param {string | null} [options.status=null] - Variante di stato: `danger`, `warning`, `info` o `success` (default: null)
  * @example
  * // Tutti i parametri (valori di default dove previsti):
  * snackbar('...', { // messaggio, OBBL
- *   status: null, // 'danger' | 'warning' | 'info' | 'success', FAC
- *   duration: 4000, // chiusura automatica in ms (false/null = mai), FAC
- *   close_btn: true, // pulsante di chiusura, FAC
  *   action: null, // callback dell'azione, FAC
  *   action_text: null, // etichetta del pulsante di azione, FAC
+ *   close_btn: true, // pulsante di chiusura, FAC
+ *   duration: 4000, // chiusura automatica in ms (false/null = mai), FAC
+ *   status: null, // 'danger' | 'warning' | 'info' | 'success', FAC
  * });
  *
  * @returns {{ close: function(): void }}

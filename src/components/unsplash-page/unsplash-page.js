@@ -12,25 +12,25 @@ import * as styles from './unsplash-page.module.css';
  * Inizializza una foto Unsplash a pagina intera con placeholder blurhash, elemento picture responsive
  * e overlay di attribuzione.
  * @param {Object} settings
- * @param {HTMLElement | null} settings.targetElement - Elemento contenitore in cui verrà renderizzata la foto.
+ * @param {string | null} [settings.backLink=null] - HTML opzionale del link di ritorno (default: null)
  * @param {string | null} [settings.className=null] - Classe extra aggiunta al contenitore (default: null)
+ * @param {boolean} [settings.hidePhotoLink=true] - Se true, il link a Unsplash viene mostrato solo al passaggio del mouse (default: true)
+ * @param {HTMLElement | null} settings.targetElement - Elemento contenitore in cui verrà renderizzata la foto.
+ * @param {string | null} [settings.text=null] - Testo opzionale del corpo (default: null)
+ * @param {string | null} settings.title - Testo del titolo principale.
  * @param {string | null} settings.unsplashDataUrl - URL che restituisce il JSON della foto Unsplash.
  * @param {string | null} settings.utmSource - Valore utm_source per i link di attribuzione.
- * @param {string | null} settings.title - Testo del titolo principale.
- * @param {string | null} [settings.text=null] - Testo opzionale del corpo (default: null)
- * @param {string | null} [settings.backLink=null] - HTML opzionale del link di ritorno (default: null)
- * @param {boolean} [settings.hidePhotoLink=true] - Se true, il link a Unsplash viene mostrato solo al passaggio del mouse (default: true)
  * @example
  * // Tutti i parametri (valori di default dove previsti):
  * unsplashPage({
- *   targetElement: el, // contenitore della foto, OBBL
+ *   backLink: null, // HTML del link di ritorno, FAC
  *   className: null, // classi extra del contenitore, FAC
+ *   hidePhotoLink: true, // link a Unsplash solo al passaggio del mouse, FAC
+ *   targetElement: el, // contenitore della foto, OBBL
+ *   text: null, // testo del corpo, FAC
+ *   title: '...', // titolo principale, OBBL
  *   unsplashDataUrl: '...', // URL del JSON della foto, OBBL
  *   utmSource: '...', // utm_source dei link di attribuzione, OBBL
- *   title: '...', // titolo principale, OBBL
- *   text: null, // testo del corpo, FAC
- *   backLink: null, // HTML del link di ritorno, FAC
- *   hidePhotoLink: true, // link a Unsplash solo al passaggio del mouse, FAC
  * });
  *
  * @returns {Promise<void>}

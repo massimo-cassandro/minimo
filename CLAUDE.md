@@ -115,6 +115,8 @@ minimo/
  */
 ```
 
+**Ordine delle righe `@param`**: le righe `@param` vanno in ordine alfabetico per nome del parametro (senza distinzione tra maiuscole e minuscole). Le proprietà di un oggetto (`params.xxx`) seguono subito il genitore (`params`) e sono ordinate tra loro; le sotto-proprietà (`params.xxx.yyy`) seguono a loro volta la propria proprietà. Eccezione: i parametri posizionali di primo livello (`function f(a, b, c)`) mantengono l'ordine della firma; se la funzione riceve un unico oggetto destrutturato documentato senza genitore, anche il primo livello va in ordine alfabetico. Lo stesso ordine vale per le proprietà degli oggetti nell'`@example` con tutti i parametri (vedi sotto), anche annidati (es. le chiavi di un elemento domBuilder).
+
 **Esempio completo nei JSDoc per funzioni con più di 4 parametri**: nelle funzioni con più di 4 parametri effettivi (contando le singole proprietà di un oggetto opzioni/destrutturato, non l'oggetto in sé; gli alias di uno stesso parametro contano una volta sola), il JSDoc deve includere come primo `@example` una chiamata con **tutti** i parametri, ciascuno su una riga con il valore di default (o un segnaposto se obbligatorio) e un brevissimo commento descrittivo che termina con `OBBL` (obbligatorio) o `FAC` (facoltativo). Serve a copiare rapidamente la chiamata dal tooltip di VSCode. Va tenuto allineato quando si aggiungono, rimuovono o rinominano parametri. Esempio (da `src/utilities/dom-builder-helpers/picture-tag.js`):
 
 ```js

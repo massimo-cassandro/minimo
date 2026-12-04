@@ -28,33 +28,33 @@
  * ogni proprietà) solo quando il tipo base è il letterale `object`; un typedef con nome darebbe errore (TS8032).
  * @param {Date | string} date - Data da mostrare (oggetto Date o stringa ISO)
  * @param {object} [options={}] (default: {})
- * @param {boolean} [options.useRelativeTime=true] - Mostra gli orari vicini alla data come "tra xx minuti" (prima) o "adesso" (entro `relativeTimeMinutesAfter`) (default: true)
+ * @param {Intl.DateTimeFormatOptions} [options.dateFormat] - Formato per le date non relative (oltre dopodomani) (default: { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour12: false, hour: '2-digit', minute: '2-digit' })
+ * @param {boolean} [options.firstLetterUpperCase] - Mette in maiuscolo la prima lettera della stringa restituita (default: true)
+ * @param {string} [options.locale] - Stringa locale per la formattazione di data/ora (default: 'it-IT')
  * @param {string} [options.nowString] - Stringa da mostrare quando la data è proprio adesso (default: 'adesso')
- * @param {number} [options.relativeTimeMinutesBefore] - Minuti prima della data entro i quali mostrare "tra xx minuti" (default: 30)
+ * @param {string[]} [options.relativeStrings] - Etichette per ieri / oggi / domani / dopodomani (in ordine cronologico) (default: ['ieri alle', 'oggi alle', 'domani alle', 'dopodomani alle'])
  * @param {number} [options.relativeTimeMinutesAfter] - Minuti dopo la data entro i quali mostrare la stringa "adesso" (default: 30)
+ * @param {number} [options.relativeTimeMinutesBefore] - Minuti prima della data entro i quali mostrare "tra xx minuti" (default: 30)
  * @param {boolean} [options.relativeTimeShowTime] - Mostra l'orario effettivo accanto alle etichette delle date relative (default: true)
  * @param {string} [options.relativeTimeShowTimeMarkup] - Markup HTML per la parte dell'orario; `@@time@@` viene sostituito dall'orario localizzato (default: ' <span class="time-info">(alle @@time@@)</span>')
- * @param {boolean} [options.firstLetterUpperCase] - Mette in maiuscolo la prima lettera della stringa restituita (default: true)
- * @param {Intl.DateTimeFormatOptions} [options.dateFormat] - Formato per le date non relative (oltre dopodomani) (default: { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour12: false, hour: '2-digit', minute: '2-digit' })
  * @param {Intl.DateTimeFormatOptions} [options.timeFormat] - Formato dell'orario mostrato nelle etichette delle date relative (default: { hour12: false, hour: '2-digit', minute: '2-digit' })
- * @param {string[]} [options.relativeStrings] - Etichette per ieri / oggi / domani / dopodomani (in ordine cronologico) (default: ['ieri alle', 'oggi alle', 'domani alle', 'dopodomani alle'])
- * @param {string} [options.locale] - Stringa locale per la formattazione di data/ora (default: 'it-IT')
+ * @param {boolean} [options.useRelativeTime=true] - Mostra gli orari vicini alla data come "tra xx minuti" (prima) o "adesso" (entro `relativeTimeMinutesAfter`) (default: true)
  * @returns {string} Elemento HTML `<time>` come stringa
  *
  * @example
  * // Tutti i parametri (valori di default dove previsti):
  * relativeDate(date, { // Date o stringa ISO, OBBL
- *   useRelativeTime: true, // "tra xx minuti" / "adesso" vicino alla data, FAC
+ *   dateFormat: { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour12: false, hour: '2-digit', minute: '2-digit' }, // formato date assolute, FAC
+ *   firstLetterUpperCase: true, // prima lettera maiuscola, FAC
+ *   locale: 'it-IT', // locale di formattazione, FAC
  *   nowString: 'adesso', // stringa per "proprio adesso", FAC
- *   relativeTimeMinutesBefore: 30, // minuti prima per "tra xx minuti", FAC
+ *   relativeStrings: ['ieri alle', 'oggi alle', 'domani alle', 'dopodomani alle'], // etichette relative, FAC
  *   relativeTimeMinutesAfter: 30, // minuti dopo per "adesso", FAC
+ *   relativeTimeMinutesBefore: 30, // minuti prima per "tra xx minuti", FAC
  *   relativeTimeShowTime: true, // mostra l'orario nelle date relative, FAC
  *   relativeTimeShowTimeMarkup: ' <span class="time-info">(alle @@time@@)</span>', // markup orario, FAC
- *   firstLetterUpperCase: true, // prima lettera maiuscola, FAC
- *   dateFormat: { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour12: false, hour: '2-digit', minute: '2-digit' }, // formato date assolute, FAC
  *   timeFormat: { hour12: false, hour: '2-digit', minute: '2-digit' }, // formato orario, FAC
- *   relativeStrings: ['ieri alle', 'oggi alle', 'domani alle', 'dopodomani alle'], // etichette relative, FAC
- *   locale: 'it-IT', // locale di formattazione, FAC
+ *   useRelativeTime: true, // "tra xx minuti" / "adesso" vicino alla data, FAC
  * });
  *
  * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/RelativeTimeFormat

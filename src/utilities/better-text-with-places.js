@@ -494,11 +494,11 @@ const SPACE_BEFORE_NON_PARTICLE_REGEX = new RegExp(
  *
  * @param {string} str - stringa da elaborare
  * @param {object} [options] - opzioni (default: {})
- * @param {string[]} [options.custom_words] - elenco di parole di cui va mantenuta la capitalizzazione esatta (es. `['iPhone', 'macOS']`) (default: [])
- * @param {string[]} [options.extra_places] - luoghi aggiuntivi, uniti all'elenco predefinito (default: [])
  * @param {boolean} [options.addNbsp] - se `true`, nei nomi di luogo composti da più parole gli spazi vengono
  * sostituiti da spazi non separabili, tranne quelli che precedono una particella
  * (es. in "Monte Bianco" lo spazio diventa non separabile, in "Lago di Como" solo quello dopo "di") (default: false)
+ * @param {string[]} [options.custom_words] - elenco di parole di cui va mantenuta la capitalizzazione esatta (es. `['iPhone', 'macOS']`) (default: [])
+ * @param {string[]} [options.extra_places] - luoghi aggiuntivi, uniti all'elenco predefinito (default: [])
  * @returns {string} stringa elaborata, oppure stringa vuota se l'input è falsy
  *
  * @example

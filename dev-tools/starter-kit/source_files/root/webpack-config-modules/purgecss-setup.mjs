@@ -31,10 +31,10 @@ import { globSync } from 'glob';
  *   (twig, php, js...); i file di stile vengono comunque scartati dal plugin
  * @param {string[]} [params.criticalEntries=[]] nomi delle entry critical (chiavi di
  *   `entry` con suffisso `.critical`); se vuoto il passaggio critical non viene creato
+ * @param {boolean} [params.debug=false] logga i selettori rimossi a fine build (default: false)
+ * @param {boolean} [params.keyframes=true] rimuove i @keyframes non referenziati (default: true)
  * @param {object} params.safelist { standard, deep, greedy, keyframes } — selettori sempre
  *   mantenuti, indipendentemente dal contenuto scansionato
- * @param {boolean} [params.keyframes=true] rimuove i @keyframes non referenziati (default: true)
- * @param {boolean} [params.debug=false] logga i selettori rimossi a fine build (default: false)
  * @returns {object[]} plugin webpack da inserire in `plugins`
  *   (critical, se ci sono entry critical, + generale, più il logger di debug se `debug: true`)
  *

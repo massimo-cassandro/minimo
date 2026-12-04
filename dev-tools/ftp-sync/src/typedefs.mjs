@@ -26,8 +26,8 @@
  * @param {Object} ctx
  * @param {import('./load-config.mjs').FtpSyncResolvedConfig} ctx.config - Configurazione risolta
  * @param {boolean} ctx.dryRun - Simulazione
- * @param {{info: Function, warn: Function, error: Function}} ctx.logger - Output
  * @param {number} [ctx.exitCode] - Solo postSync: codice di uscita della sincronizzazione (0 = riuscita)
+ * @param {{info: Function, warn: Function, error: Function}} ctx.logger - Output
  * @returns {void|Promise<void>}
  */
 

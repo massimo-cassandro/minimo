@@ -136,9 +136,9 @@ import { createDomElement, normalizeNamespace } from './resolveNamespace.js';
  * ID e classi possono essere indicati come chiavi di primo livello dell'oggetto o dentro `attrs`; le proprietà di primo livello hanno la precedenza (default: [])
  * @param {Element | null} [parent] - Elemento genitore a cui viene agganciata la struttura (vedi `options.insertMode`).
  * @param {Object} [options={}] - Opzioni di configurazione (default: {})
+ * @param {boolean} [options.debug=false] - Se true, scrive `structureArray` in console dopo che ogni elemento stringa è stato analizzato con `parseDomString` (cioè l'array elaborato effettivamente usato per costruire il DOM) (default: false)
  * @param {boolean} [options.emptyParent=false] - Se true, l'elemento genitore viene svuotato prima della costruzione (default: false)
  * @param {'append'|'prepend'|'before'|'after'} [options.insertMode='append'] - Come ogni elemento radice di `structureArray` viene agganciato a `parent`: `append` lo inserisce come ultimo figlio (default), `prepend` come primo figlio, `before`/`after` lo inseriscono come fratello precedente/successivo di `parent`. In ogni modalità l'ordine di `structureArray` viene mantenuto. Si applica solo agli elementi prodotti da questa chiamata — le chiamate annidate a `domBuilder` (`content`, `children`) fanno sempre append (default: 'append')
- * @param {boolean} [options.debug=false] - Se true, scrive `structureArray` in console dopo che ogni elemento stringa è stato analizzato con `parseDomString` (cioè l'array elaborato effettivamente usato per costruire il DOM) (default: false)
  * @param {'html'|'svg'|'math'|string} [options.namespace] - Namespace iniziale (alias o URI completo) usato quando manca il genitore effettivo, ad esempio per costruire più fratelli SVG senza genitore. Non si applica quando il genitore c'è, né agli elementi `svg`/`math` o con `namespace` esplicito (default: assente, cioè HTML)
  * @returns {HTMLElement|null} Il primo elemento creato, oppure null se non è stato creato nulla. Il tipo dichiarato è `HTMLElement` per comodità, ma per gli elementi SVG o MathML il valore restituito è un `SVGElement` o un `MathMLElement`.
  *
@@ -146,22 +146,22 @@ import { createDomElement, normalizeNamespace } from './resolveNamespace.js';
  * // Tutti i parametri (valori di default dove previsti):
  * domBuilder([ // array di configurazione, FAC
  *   {
- *     tag: 'div', // tag o array di tag annidati (alias `tagName`), FAC
- *     className: undefined, // classe/i (alias `class`, `classname`), FAC
- *     id: undefined, // id dell'elemento, FAC
  *     attrs: undefined, // attributi: coppia, array di coppie o oggetto, FAC
- *     content: undefined, // testo, markup, Node, funzione o array domBuilder, FAC
- *     sanitizeContent: true, // sanifica il markup di `content`, FAC
- *     namespace: undefined, // 'html' | 'svg' | 'math' | URI (default: automatico), FAC
- *     text: undefined, // nodo di testo letterale al posto dell'elemento, FAC
- *     condition: true, // se false l'elemento viene saltato, FAC
  *     callback: undefined, // callback(el) dopo la creazione, FAC
  *     children: undefined, // array di configurazione dei figli, FAC
+ *     className: undefined, // classe/i (alias `class`, `classname`), FAC
+ *     condition: true, // se false l'elemento viene saltato, FAC
+ *     content: undefined, // testo, markup, Node, funzione o array domBuilder, FAC
+ *     id: undefined, // id dell'elemento, FAC
+ *     namespace: undefined, // 'html' | 'svg' | 'math' | URI (default: automatico), FAC
+ *     sanitizeContent: true, // sanifica il markup di `content`, FAC
+ *     tag: 'div', // tag o array di tag annidati (alias `tagName`), FAC
+ *     text: undefined, // nodo di testo letterale al posto dell'elemento, FAC
  *   }
  * ], parent, { // elemento genitore, FAC
+ *   debug: false, // log in console dell'array elaborato, FAC
  *   emptyParent: false, // svuota il genitore prima della costruzione, FAC
  *   insertMode: 'append', // 'append' | 'prepend' | 'before' | 'after', FAC
- *   debug: false, // log in console dell'array elaborato, FAC
  *   namespace: undefined, // namespace iniziale senza genitore (default: HTML), FAC
  * });
  *

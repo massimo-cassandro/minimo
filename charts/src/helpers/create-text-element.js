@@ -8,20 +8,20 @@ import { SVG, Text } from '@svgdotjs/svg.js';
  * @example
  * // Tutti i parametri (valori di default dove previsti):
  * await createTextEl(chartInstance, { // istanza di MinimoCharts, OBBL
- *   text: 'Etichetta', // testo da rappresentare, OBBL
- *   textFill: '#000', // colore del testo, FAC
  *   fontAttr: {}, // attributi del font, FAC
  *   fontFilePath: null, // percorso del file del font (solo textToPath), FAC
  *   parentElement: null, // elemento svg.js a cui aggiungere il testo, FAC
+ *   text: 'Etichetta', // testo da rappresentare, OBBL
+ *   textFill: '#000', // colore del testo, FAC
  * });
  *
  * @param {import('./core.js').MinimoCharts} chartInstance - Istanza di `MinimoCharts`
  * @param {Object} params - Parametri del testo
- * @param {string|number} params.text - Testo da rappresentare
- * @param {string} [params.textFill='#000'] - Colore del testo, prevale su `fontAttr.fill` (default: "#000")
  * @param {import('./core.js').ChartFontAttrs} [params.fontAttr={}] - Attributi del font, uniti a `chartInstance.defaults.font` (default: {})
  * @param {string|null} [params.fontFilePath=null] - Percorso del file del font, obbligatorio se `chartInstance.textToPath` è attivo (default: null)
  * @param {import('@svgdotjs/svg.js').Container|null} [params.parentElement=null] - Elemento svg.js a cui aggiungere il testo; se null l'elemento viene creato senza essere aggiunto al documento (default: null)
+ * @param {string|number} params.text - Testo da rappresentare
+ * @param {string} [params.textFill='#000'] - Colore del testo, prevale su `fontAttr.fill` (default: "#000")
  * @returns {Promise<import('@svgdotjs/svg.js').Element>} L'elemento creato (testo o tracciato)
  * @throws {string} Se `text` è assente, o se `fontFilePath` è assente con `textToPath` attivo
  */

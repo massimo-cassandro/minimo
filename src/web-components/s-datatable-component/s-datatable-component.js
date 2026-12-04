@@ -468,9 +468,9 @@ class SimpleDatatableAdapter extends HTMLElement {
    * con possibilità di applicare un filtro contestuale al termine del fetch.
    *
    * @param {object} [overrides] (default: {})
-   * @param {string} [overrides.json]    Nuovo URL dati (ignorato se `data` è presente)
-   * @param {Array}  [overrides.data]    Dati inline (array di oggetti); ha precedenza su `json`
    * @param {Array}  [overrides.cols]    Nuove colonne
+   * @param {Array}  [overrides.data]    Dati inline (array di oggetti); ha precedenza su `json`
+   * @param {string} [overrides.json]    Nuovo URL dati (ignorato se `data` è presente)
    * @param {object} [overrides.search]  Filtro da applicare dopo il caricamento.
    *   Formati supportati:
    *   - { term, columns? }                   → ricerca semplice (search)

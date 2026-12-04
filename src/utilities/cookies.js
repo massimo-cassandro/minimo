@@ -23,10 +23,10 @@ export function getCookie(name, {parseJson = false} = {}) {
 /**
  * Imposta un cookie.
  * @param {object} params
- * @param {string} params.name
- * @param {string} params.value
- * @param {string|null} [params.path=null] (default: null)
  * @param {number|null} [params.expire=null] - Max-Age in secondi (default: null)
+ * @param {string} params.name
+ * @param {string|null} [params.path=null] (default: null)
+ * @param {string} params.value
  * @example
  * // Cookie limitato alla sola pagina corrente, con durata di 15 giorni
  * setCookie({

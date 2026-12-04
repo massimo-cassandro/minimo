@@ -204,9 +204,9 @@ export function disposeSliding(target) {
  *
  * @param {HTMLElement} target
  * @param {object} [options] (default: {})
- * @param {boolean} [options.wrap=true] - genera automaticamente un wrapper `<div class="slide">` attorno a `target` (vedi la documentazione del modulo sopra); se `false`, la classe `.slide` viene aggiunta direttamente a `target` (default: true)
- * @param {number} [options.duration] - sovrascrive la variabile CSS `--slide-duration` (ms); se omesso viene usato il valore CSS.
  * @param {(() => void) | null} [options.callback] - invocata al termine della transizione (default: null)
+ * @param {number} [options.duration] - sovrascrive la variabile CSS `--slide-duration` (ms); se omesso viene usato il valore CSS.
+ * @param {boolean} [options.wrap=true] - genera automaticamente un wrapper `<div class="slide">` attorno a `target` (vedi la documentazione del modulo sopra); se `false`, la classe `.slide` viene aggiunta direttamente a `target` (default: true)
  * @returns {Promise<void>}
  */
 export async function slideUp(target, options = {}) {
@@ -223,9 +223,9 @@ export async function slideUp(target, options = {}) {
  *
  * @param {HTMLElement} target
  * @param {object} [options] (default: {})
- * @param {boolean} [options.wrap=true] - genera automaticamente un wrapper `<div class="slide">` attorno a `target` (vedi la documentazione del modulo sopra); se `false`, la classe `.slide` viene aggiunta direttamente a `target` (default: true)
- * @param {number} [options.duration] - sovrascrive la variabile CSS `--slide-duration` (ms); se omesso viene usato il valore CSS.
  * @param {(() => void) | null} [options.callback] - invocata al termine della transizione (default: null)
+ * @param {number} [options.duration] - sovrascrive la variabile CSS `--slide-duration` (ms); se omesso viene usato il valore CSS.
+ * @param {boolean} [options.wrap=true] - genera automaticamente un wrapper `<div class="slide">` attorno a `target` (vedi la documentazione del modulo sopra); se `false`, la classe `.slide` viene aggiunta direttamente a `target` (default: true)
  * @returns {Promise<void>}
  */
 export async function slideDown(target, options = {}) {
@@ -242,9 +242,9 @@ export async function slideDown(target, options = {}) {
  *
  * @param {HTMLElement} target
  * @param {object} [options] (default: {})
- * @param {boolean} [options.wrap=true] - genera automaticamente un wrapper `<div class="slide">` attorno a `target` (vedi la documentazione del modulo sopra); se `false`, la classe `.slide` viene aggiunta direttamente a `target` (default: true)
- * @param {number} [options.duration] - sovrascrive la variabile CSS `--slide-duration` (ms); se omesso viene usato il valore CSS.
  * @param {(() => void) | null} [options.callback] - invocata al termine della transizione (default: null)
+ * @param {number} [options.duration] - sovrascrive la variabile CSS `--slide-duration` (ms); se omesso viene usato il valore CSS.
+ * @param {boolean} [options.wrap=true] - genera automaticamente un wrapper `<div class="slide">` attorno a `target` (vedi la documentazione del modulo sopra); se `false`, la classe `.slide` viene aggiunta direttamente a `target` (default: true)
  * @returns {Promise<void>}
  */
 export async function slideToggle(target, options = {}) {

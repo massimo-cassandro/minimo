@@ -107,26 +107,26 @@ export function createTooltipLayer(svgCanvas, debug = false) {
  * @example
  * // Tutti i parametri (valori di default dove previsti):
  * await buildTooltip(chartInstance, { // istanza di MinimoCharts, OBBL
+ *   attrs: parseTooltipAttrs(), // attributi del tooltip, OBBL
+ *   bounds: { left: 0, top: 0, right: 600, bottom: 300 }, // limiti entro cui mantenere il tooltip, OBBL
+ *   offset: 0, // distanza dall'ancoraggio, FAC
  *   parent: tooltipGroup, // elemento svg.js a cui aggiungere il tooltip, OBBL
+ *   placement: 'top', // posizione rispetto all'ancoraggio, FAC
  *   text: '120', // testo, OBBL
  *   x: 100, // ascissa del punto di ancoraggio, OBBL
  *   y: 50, // ordinata del punto di ancoraggio, OBBL
- *   placement: 'top', // posizione rispetto all'ancoraggio, FAC
- *   offset: 0, // distanza dall'ancoraggio, FAC
- *   bounds: { left: 0, top: 0, right: 600, bottom: 300 }, // limiti entro cui mantenere il tooltip, OBBL
- *   attrs: parseTooltipAttrs(), // attributi del tooltip, OBBL
  * });
  *
  * @param {import('./core.js').MinimoCharts} chartInstance - Istanza di `MinimoCharts`
  * @param {Object} params - Parametri del tooltip
+ * @param {Required<TooltipAttrs>} params.attrs - Attributi del tooltip (vedi `parseTooltipAttrs`)
+ * @param {{left: number, top: number, right: number, bottom: number}} params.bounds - Limiti entro cui mantenere il tooltip
+ * @param {number} [params.offset] - Distanza tra il tooltip e il punto di ancoraggio (default: 0)
  * @param {import('@svgdotjs/svg.js').G} params.parent - Elemento svg.js a cui aggiungere il tooltip
+ * @param {'top'|'bottom'|'left'|'right'} [params.placement] - Posizione del tooltip rispetto al punto di ancoraggio (default: "top")
  * @param {string|number} params.text - Testo del tooltip
  * @param {number} params.x - Ascissa del punto di ancoraggio
  * @param {number} params.y - Ordinata del punto di ancoraggio
- * @param {'top'|'bottom'|'left'|'right'} [params.placement] - Posizione del tooltip rispetto al punto di ancoraggio (default: "top")
- * @param {number} [params.offset] - Distanza tra il tooltip e il punto di ancoraggio (default: 0)
- * @param {{left: number, top: number, right: number, bottom: number}} params.bounds - Limiti entro cui mantenere il tooltip
- * @param {Required<TooltipAttrs>} params.attrs - Attributi del tooltip (vedi `parseTooltipAttrs`)
  * @returns {Promise<import('@svgdotjs/svg.js').G>} Il gruppo del tooltip
  */
 export async function buildTooltip(chartInstance, {
@@ -193,30 +193,30 @@ export async function buildTooltip(chartInstance, {
  * @example
  * // Tutti i parametri (valori di default dove previsti):
  * await addValueTooltip(chartInstance, { // istanza di MinimoCharts, OBBL
- *   layer: tooltipLayer, // gruppo restituito da createTooltipLayer, OBBL
- *   hitArea: g => g.circle(16).center(100, 50), // funzione che disegna l'area sensibile, OBBL
- *   valueText: '120', // testo del tooltip del valore, null per ometterlo, FAC
- *   valueAnchor: { x: 100, y: 46, placement: 'top' }, // ancoraggio del tooltip del valore, OBBL
- *   categoryText: 'Settembre', // testo del tooltip di categoria, null per ometterlo, FAC
- *   categoryAnchor: { x: 100, y: 270, placement: 'bottom' }, // ancoraggio del tooltip di categoria, OBBL
- *   bounds: { left: 0, top: 0, right: 600, bottom: 300 }, // limiti dei tooltip, OBBL
- *   valueBounds: null, // limiti del tooltip del valore, null = bounds, FAC
  *   attrs: parseTooltipAttrs(), // attributi dei tooltip, OBBL
+ *   bounds: { left: 0, top: 0, right: 600, bottom: 300 }, // limiti dei tooltip, OBBL
+ *   categoryAnchor: { x: 100, y: 270, placement: 'bottom' }, // ancoraggio del tooltip di categoria, OBBL
+ *   categoryText: 'Settembre', // testo del tooltip di categoria, null per ometterlo, FAC
  *   debug: false, // attributo data-debug-info, FAC
+ *   hitArea: g => g.circle(16).center(100, 50), // funzione che disegna l'area sensibile, OBBL
+ *   layer: tooltipLayer, // gruppo restituito da createTooltipLayer, OBBL
+ *   valueAnchor: { x: 100, y: 46, placement: 'top' }, // ancoraggio del tooltip del valore, OBBL
+ *   valueBounds: null, // limiti del tooltip del valore, null = bounds, FAC
+ *   valueText: '120', // testo del tooltip del valore, null per ometterlo, FAC
  * });
  *
  * @param {import('./core.js').MinimoCharts} chartInstance - Istanza di `MinimoCharts`
  * @param {Object} params - Parametri
- * @param {import('@svgdotjs/svg.js').G} params.layer - Gruppo dei tooltip (vedi `createTooltipLayer`)
- * @param {(group: import('@svgdotjs/svg.js').G) => import('@svgdotjs/svg.js').Element} params.hitArea - Funzione che disegna nel gruppo l'area sensibile e la restituisce
- * @param {string|number|null} [params.valueText] - Testo del tooltip del valore; se null o vuoto il tooltip non viene creato (default: null)
- * @param {{x: number, y: number, placement: 'top'|'bottom'|'left'|'right'}} params.valueAnchor - Ancoraggio del tooltip del valore (a cui viene aggiunto `attrs.offset`)
- * @param {string|number|null} [params.categoryText] - Testo del tooltip di categoria; se null o vuoto il tooltip non viene creato (default: null)
- * @param {{x: number, y: number, placement: 'top'|'bottom'|'left'|'right'}} params.categoryAnchor - Ancoraggio del tooltip di categoria (senza offset)
- * @param {{left: number, top: number, right: number, bottom: number}} params.bounds - Limiti entro cui mantenere i tooltip
- * @param {{left: number, top: number, right: number, bottom: number}|null} [params.valueBounds] - Limiti del tooltip del valore (es. l'area del grafico, per non sovrapporlo alle etichette di categoria); se null vengono usati quelli di `bounds` (default: null)
  * @param {Required<TooltipAttrs>} params.attrs - Attributi dei tooltip (vedi `parseTooltipAttrs`)
+ * @param {{left: number, top: number, right: number, bottom: number}} params.bounds - Limiti entro cui mantenere i tooltip
+ * @param {{x: number, y: number, placement: 'top'|'bottom'|'left'|'right'}} params.categoryAnchor - Ancoraggio del tooltip di categoria (senza offset)
+ * @param {string|number|null} [params.categoryText] - Testo del tooltip di categoria; se null o vuoto il tooltip non viene creato (default: null)
  * @param {boolean} [params.debug] - Se true aggiunge l'attributo `data-debug-info` (default: false)
+ * @param {(group: import('@svgdotjs/svg.js').G) => import('@svgdotjs/svg.js').Element} params.hitArea - Funzione che disegna nel gruppo l'area sensibile e la restituisce
+ * @param {import('@svgdotjs/svg.js').G} params.layer - Gruppo dei tooltip (vedi `createTooltipLayer`)
+ * @param {{x: number, y: number, placement: 'top'|'bottom'|'left'|'right'}} params.valueAnchor - Ancoraggio del tooltip del valore (a cui viene aggiunto `attrs.offset`)
+ * @param {{left: number, top: number, right: number, bottom: number}|null} [params.valueBounds] - Limiti del tooltip del valore (es. l'area del grafico, per non sovrapporlo alle etichette di categoria); se null vengono usati quelli di `bounds` (default: null)
+ * @param {string|number|null} [params.valueText] - Testo del tooltip del valore; se null o vuoto il tooltip non viene creato (default: null)
  * @returns {Promise<void>}
  */
 export async function addValueTooltip(chartInstance, {
@@ -274,24 +274,24 @@ export async function addValueTooltip(chartInstance, {
  * @example
  * // Tutti i parametri (valori di default dove previsti):
  * await addCategoryTooltip(chartInstance, { // istanza di MinimoCharts, OBBL
+ *   anchor: { x: 100, y: 270, placement: 'bottom' }, // ancoraggio del tooltip, OBBL
+ *   attrs: parseTooltipAttrs(), // attributi del tooltip, OBBL
+ *   bounds: { left: 0, top: 0, right: 600, bottom: 300 }, // limiti del tooltip, OBBL
+ *   debug: false, // attributo data-debug-info, FAC
+ *   hitArea: (g, box) => g.rect(40, box.height).move(80, box.y), // funzione che disegna l'area sensibile, OBBL
  *   layer: tooltipLayer, // gruppo restituito da createTooltipLayer, OBBL
  *   text: 'Settembre', // testo del tooltip, null per ometterlo, OBBL
- *   anchor: { x: 100, y: 270, placement: 'bottom' }, // ancoraggio del tooltip, OBBL
- *   hitArea: (g, box) => g.rect(40, box.height).move(80, box.y), // funzione che disegna l'area sensibile, OBBL
- *   bounds: { left: 0, top: 0, right: 600, bottom: 300 }, // limiti del tooltip, OBBL
- *   attrs: parseTooltipAttrs(), // attributi del tooltip, OBBL
- *   debug: false, // attributo data-debug-info, FAC
  * });
  *
  * @param {import('./core.js').MinimoCharts} chartInstance - Istanza di `MinimoCharts`
  * @param {Object} params - Parametri
+ * @param {{x: number, y: number, placement: 'top'|'bottom'|'left'|'right'}} params.anchor - Ancoraggio del tooltip (senza offset)
+ * @param {Required<TooltipAttrs>} params.attrs - Attributi del tooltip (vedi `parseTooltipAttrs`)
+ * @param {{left: number, top: number, right: number, bottom: number}} params.bounds - Limiti entro cui mantenere il tooltip
+ * @param {boolean} [params.debug] - Se true aggiunge l'attributo `data-debug-info` (default: false)
+ * @param {(group: import('@svgdotjs/svg.js').G, box: import('@svgdotjs/svg.js').Box) => import('@svgdotjs/svg.js').Element} params.hitArea - Funzione che disegna nel gruppo l'area sensibile e la restituisce; riceve anche il riquadro del tooltip (`box`), utile per dimensionarla
  * @param {import('@svgdotjs/svg.js').G} params.layer - Gruppo dei tooltip (vedi `createTooltipLayer`)
  * @param {string|number|null|undefined} params.text - Testo del tooltip; se null o vuoto il tooltip non viene creato
- * @param {{x: number, y: number, placement: 'top'|'bottom'|'left'|'right'}} params.anchor - Ancoraggio del tooltip (senza offset)
- * @param {(group: import('@svgdotjs/svg.js').G, box: import('@svgdotjs/svg.js').Box) => import('@svgdotjs/svg.js').Element} params.hitArea - Funzione che disegna nel gruppo l'area sensibile e la restituisce; riceve anche il riquadro del tooltip (`box`), utile per dimensionarla
- * @param {{left: number, top: number, right: number, bottom: number}} params.bounds - Limiti entro cui mantenere il tooltip
- * @param {Required<TooltipAttrs>} params.attrs - Attributi del tooltip (vedi `parseTooltipAttrs`)
- * @param {boolean} [params.debug] - Se true aggiunge l'attributo `data-debug-info` (default: false)
  * @returns {Promise<void>}
  */
 export async function addCategoryTooltip(chartInstance, {

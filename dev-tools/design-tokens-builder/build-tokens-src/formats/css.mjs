@@ -456,15 +456,15 @@ export const computeFinalProps = (dictionary, options) => {
  * un'unica dichiarazione `light-dark()` — e ottenere un blocco correttamente ordinato e
  * raggruppato, invece di accodare testo grezzo a posteriori.
  * @param {object} opts
- * @param {Record<string,string>} opts.finalProps  nome → coda della dichiarazione, come restituito da computeFinalProps()
- * @param {string} [opts.selector] selettore CSS che racchiude il blocco (default: ':root')
+ * @param {string|null} [opts.addLayer] racchiude il blocco in `@layer <addLayer> { ... }` (default: null — nessun layer)
+ * @param {Array<[string|RegExp, string]>} [opts.anchorsMap] etichette dei commenti anchor dei blocchi, vedi getBlockLabel() (default: [])
+ * @param {string|null} [opts.anchorsSectionTag] tag di sezione che racchiude i gruppi di customPropsGroups (`SECTION nome` … `!SECTION`); null o stringa vuota = gruppi introdotti da un titolo (default: 'SECTION')
+ * @param {string|null} [opts.anchorsTag] tag dei commenti anchor; null o stringa vuota = nessun commento (default: '=>>')
+ * @param {string} [opts.anchorSuffix] testo accodato all'etichetta di ogni commento anchor, ad es. ' (dark)' (default: '')
  * @param {string} [opts.colorScheme] valore opzionale per una dichiarazione `color-scheme: <valore>;` anteposta al blocco
  * @param {{name:string,prefixes:string[]}[]} [opts.customPropsGroups] gruppi nominati di prefissi di nome, spostati in cima al blocco nell'ordine dell'elenco (default: [])
- * @param {Array<[string|RegExp, string]>} [opts.anchorsMap] etichette dei commenti anchor dei blocchi, vedi getBlockLabel() (default: [])
- * @param {string|null} [opts.anchorsTag] tag dei commenti anchor; null o stringa vuota = nessun commento (default: '=>>')
- * @param {string|null} [opts.anchorsSectionTag] tag di sezione che racchiude i gruppi di customPropsGroups (`SECTION nome` … `!SECTION`); null o stringa vuota = gruppi introdotti da un titolo (default: 'SECTION')
- * @param {string} [opts.anchorSuffix] testo accodato all'etichetta di ogni commento anchor, ad es. ' (dark)' (default: '')
- * @param {string|null} [opts.addLayer] racchiude il blocco in `@layer <addLayer> { ... }` (default: null — nessun layer)
+ * @param {Record<string,string>} opts.finalProps  nome → coda della dichiarazione, come restituito da computeFinalProps()
+ * @param {string} [opts.selector] selettore CSS che racchiude il blocco (default: ':root')
  * @returns {string}
  * @example
  * buildCssBlock({

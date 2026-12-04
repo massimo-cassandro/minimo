@@ -131,33 +131,33 @@ export class CustomPropsPurgeCssPlugin {
    * @param {object} options
    * @param {string} options.definitionsFile - Percorso assoluto del file master con tutte
    *   le definizioni di custom properties
+   * @param {string[]} [options.extraUsageGlobs=[]] - Glob di file css i cui usi di var()
+   *   contano come usati in TUTTI i set: serve solo per css caricati fuori dal bundle
+   *   (i css `?raw` sono già rilevati nei js dei chunk del set). Un glob troppo largo
+   *   porta nel css anche le props di componenti non importati (default: [])
+   * @param {boolean} [options.minify=false] - Serializza le definizioni in forma compatta
+   *   (default: false)
+   * @param {(string|RegExp)[]} [options.seeds=[]] - Props da includere comunque in tutti i
+   *   set (nomi esatti o pattern risolti sui nomi dichiarati nel master), es. override
+   *   consumati da un altro asset (default: [])
+   * @param {string} [options.selector=':root'] - Selettore con cui sostituire i blocchi
+   *   `:root` del master (es. `':where(html)'`); gli altri selettori (temi, ecc.) restano invariati (default: ':root')
    * @param {{ sources: (string|RegExp)[], target?: (string|RegExp) }[]} options.sets - Set
    *   di asset css da elaborare in modo indipendente. `sources`: nomi degli asset css
    *   compilati (con l'hash nel nome), stringhe con `*` come wildcard (es. `'index.*.css'`)
    *   o RegExp. `target`: asset in cui iniettare le definizioni (stesso formato; se il
    *   pattern non corrisponde ad alcun asset e non contiene `*`, viene emesso come nuovo
    *   asset con quel nome). Se omesso, è il primo asset che corrisponde a `sources`
-   * @param {string} [options.selector=':root'] - Selettore con cui sostituire i blocchi
-   *   `:root` del master (es. `':where(html)'`); gli altri selettori (temi, ecc.) restano invariati (default: ':root')
-   * @param {string[]} [options.extraUsageGlobs=[]] - Glob di file css i cui usi di var()
-   *   contano come usati in TUTTI i set: serve solo per css caricati fuori dal bundle
-   *   (i css `?raw` sono già rilevati nei js dei chunk del set). Un glob troppo largo
-   *   porta nel css anche le props di componenti non importati (default: [])
-   * @param {(string|RegExp)[]} [options.seeds=[]] - Props da includere comunque in tutti i
-   *   set (nomi esatti o pattern risolti sui nomi dichiarati nel master), es. override
-   *   consumati da un altro asset (default: [])
-   * @param {boolean} [options.minify=false] - Serializza le definizioni in forma compatta
-   *   (default: false)
    *
    * @example
    * // Tutti i parametri (valori di default dove previsti):
    * new CustomPropsPurgeCssPlugin({
    *   definitionsFile: path.resolve(__dirname, '...'), // file master delle custom props, OBBL
-   *   sets: [{ sources: ['index.*.css'], target: undefined }], // set di asset css da elaborare, OBBL
-   *   selector: ':root', // selettore che sostituisce `:root` del master, FAC
    *   extraUsageGlobs: [], // glob di css extra i cui var() contano come usati, FAC
-   *   seeds: [], // props da includere comunque, FAC
    *   minify: false, // definizioni in forma compatta, FAC
+   *   seeds: [], // props da includere comunque, FAC
+   *   selector: ':root', // selettore che sostituisce `:root` del master, FAC
+   *   sets: [{ sources: ['index.*.css'], target: undefined }], // set di asset css da elaborare, OBBL
    * })
    *
    * @example

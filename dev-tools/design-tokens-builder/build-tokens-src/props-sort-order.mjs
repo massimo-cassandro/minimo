@@ -52,8 +52,8 @@ const rankCache = new Map();
 /**
  * Imposta le opzioni di ordinamento (da chiamare una volta, prima della build).
  * @param {object} opts
- * @param {boolean} [opts.alphabetical] - true = ordine solo alfabetico, senza le proprietà CSS (default: false)
  * @param {Record<string, string>} [opts.aliases] - abbreviazioni → proprietà CSS, già unite ai default (default: propsSortAliasesDefault)
+ * @param {boolean} [opts.alphabetical] - true = ordine solo alfabetico, senza le proprietà CSS (default: false)
  */
 export const setPropsSortOptions = ({ alphabetical = false, aliases: aliasMap = propsSortAliasesDefault } = {}) => {
   isAlphabetical = Boolean(alphabetical);

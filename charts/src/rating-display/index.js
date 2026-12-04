@@ -34,60 +34,60 @@ import { rad30, getDisplayBackgroundPath, calcolaPuntoInterno, normalizeAngle, i
  * @example
  * // Tutti i parametri (valori di default dove previsti):
  * ratingDisplay.call(chartInstance, {
- *   debug: false, // riferimenti grafici per il debug, FAC
- *   container: '#chart', // selettore o elemento DOM, FAC
- *   width: null, // larghezza svg, null = container, FAC
- *   centerGap: r => r/9, // distanza tra i centri (numero o funzione del raggio), FAC
- *   scaleEndThickness: r => r/5, // spessore finale della scala (numero o funzione del raggio), FAC
- *   portions: 5, // numero di porzioni della scala, FAC
- *   portionGap: 2, // gradi tra una porzione e l'altra, FAC
- *   svgAttrs: {}, // attributi svg, FAC
- *   displayBackgroundAttrs: { fill: 'none' }, // attributi arco di sfondo, FAC
- *   displayPadding: 10, // spazio tra sfondo ed elementi interni, FAC
- *   scaleStartValue: 0, // valore minimo della scala, FAC
- *   rodPositionForceCenter: false, // asticella al centro della fascia, FAC
- *   value: 3.5, // valore da rappresentare, OBBL
- *   scaleColors: null, // colori delle porzioni, null = default istanza, FAC
- *   scaleAttrs: null, // attributi delle porzioni, FAC
- *   scaleTicksColor: null, // colore dei segni di separazione, FAC
- *   rodAttrs: { fill: '#000' }, // attributi asticella e anello, FAC
- *   displayLabel: null, // etichette centrali (max 2), FAC
- *   displayLabelTopMargin: 4, // distanza anello / etichetta, FAC
- *   displayLabelRowGap: 2, // spazio tra le righe dell'etichetta, FAC
- *   miniDisplay: null, // mini display secondari (max 2), FAC
- *   miniDisplayTopMargin: 0, // distanza display / mini display, FAC
- *   miniDisplayLabelTopMargin: 0, // distanza arco mini display / etichette, FAC
- *   miniDisplayLabelRowGap: 2, // spazio tra le righe delle etichette dei mini display, FAC
  *   animation: false, // animazione dell'asticella, FAC
+ *   centerGap: r => r/9, // distanza tra i centri (numero o funzione del raggio), FAC
+ *   container: '#chart', // selettore o elemento DOM, FAC
+ *   debug: false, // riferimenti grafici per il debug, FAC
+ *   displayBackgroundAttrs: { fill: 'none' }, // attributi arco di sfondo, FAC
+ *   displayLabel: null, // etichette centrali (max 2), FAC
+ *   displayLabelRowGap: 2, // spazio tra le righe dell'etichetta, FAC
+ *   displayLabelTopMargin: 4, // distanza anello / etichetta, FAC
+ *   displayPadding: 10, // spazio tra sfondo ed elementi interni, FAC
+ *   miniDisplay: null, // mini display secondari (max 2), FAC
+ *   miniDisplayLabelRowGap: 2, // spazio tra le righe delle etichette dei mini display, FAC
+ *   miniDisplayLabelTopMargin: 0, // distanza arco mini display / etichette, FAC
+ *   miniDisplayTopMargin: 0, // distanza display / mini display, FAC
+ *   portionGap: 2, // gradi tra una porzione e l'altra, FAC
+ *   portions: 5, // numero di porzioni della scala, FAC
+ *   rodAttrs: { fill: '#000' }, // attributi asticella e anello, FAC
+ *   rodPositionForceCenter: false, // asticella al centro della fascia, FAC
+ *   scaleAttrs: null, // attributi delle porzioni, FAC
+ *   scaleColors: null, // colori delle porzioni, null = default istanza, FAC
+ *   scaleEndThickness: r => r/5, // spessore finale della scala (numero o funzione del raggio), FAC
+ *   scaleStartValue: 0, // valore minimo della scala, FAC
+ *   scaleTicksColor: null, // colore dei segni di separazione, FAC
+ *   svgAttrs: {}, // attributi svg, FAC
+ *   value: 3.5, // valore da rappresentare, OBBL
+ *   width: null, // larghezza svg, null = container, FAC
  * });
  *
  * @this {import('../helpers/core.js').MinimoCharts}
  * @param {Object} params - Parametri di configurazione
- * @param {boolean} [params.debug=false] - Modalità debug: se attiva mostra i riferimenti grafici (centri di rotazione, angoli) e i metadati `data-debug-info` (default: false)
- * @param {string|HTMLElement|null} [params.container=null] - Elemento DOM o selettore CSS dove iniettare il grafico. Se null, la funzione restituisce l'SVG come stringa (default: null)
- * @param {number|null} [params.width=null] - Larghezza del documento SVG. Obbligatoria se eseguito in ambiente Node (default: null)
- * @param {number|((r: number) => number)} [params.centerGap] - Distanza tra il centro della circonferenza esterna e ciascuna delle circonferenze interne (*dA* e *dB* nella documentazione). Numero o funzione del raggio dato (default: r => r/9)
- * @param {number|((r: number) => number)} [params.scaleEndThickness] - Spessore finale della scala (indicato con *s* nella documentazione). Numero o funzione del raggio dato (default: r => r/5)
- * @param {number} [params.portions=5] - Numero di porzioni (sezioni di colore) in cui è diviso il tachimetro (default: 5)
- * @param {number} [params.portionGap=2] - Distanza tra una porzione e la successiva. Corrisponde all'angolo in gradi tra le due semirette passanti per il centro della circonferenza esterna e i segmenti laterali delle porzioni. Indicato con *gamma* nella documentazione (default: 2)
- * @param {Object} [params.svgAttrs={}] - Attributi aggiuntivi (es. class, id) da applicare al tag SVG radice (default: {})
- * @param {Object} [params.displayBackgroundAttrs] - Attributi grafici (fill, stroke) per l'arco di sfondo esterno (default: { fill: "none" })
- * @param {number} [params.displayPadding=10] - Spazio tra il bordo del background e gli elementi interni del display (default: 10)
- * @param {number} [params.scaleStartValue=0] - Valore minimo della scala numerica da cui parte il calcolo della posizione (default: 0)
- * @param {boolean} [params.rodPositionForceCenter=false] - Se true, l'asticella punta sempre al centro della fascia; se false, segue la proporzione del valore esatto (default: false)
- * @param {number} params.value - Valore numerico da rappresentare. Determina il colore e la posizione dell'asticella. Il default è null, ma è obbligatorio (default: null)
- * @param {string[]|null} [params.scaleColors=null] - Array di colori per le porzioni della scala. Se null, usa i colori di default della chartInstance (default: null)
- * @param {Object|null} [params.scaleAttrs=null] - Attributi SVG aggiuntivi applicati ai percorsi (path) delle porzioni della scala (default: null)
- * @param {string|null} [params.scaleTicksColor=null] - Colore dei segni di separazione tra le porzioni. Se null, usa lo stesso colore della porzione adiacente (default: null)
- * @param {Object} [params.rodAttrs] - Attributi per l'asticella indicatrice e il suo anello centrale (default: { fill: "#000" })
- * @param {RatingDisplayLabel[]|null} [params.displayLabel=null] - Testo centrale sotto l'asticella. Array di max 2 oggetti: {label, font, fill, fontFilePath} (default: null)
- * @param {number} [params.displayLabelTopMargin=4] - Distanza verticale tra l'anello dell'asticella e la prima riga dell'etichetta (default: 4)
- * @param {number} [params.displayLabelRowGap=2] - Spazio verticale tra la prima e la seconda riga dell'etichetta principale (default: 2)
- * @param {RatingMiniDisplay[]|null} [params.miniDisplay=null] - Configurazione dei mini display secondari: array di uno o due oggetti (default: null)
- * @param {number} [params.miniDisplayTopMargin=0] - Distanza verticale tra la base del display principale e l'inizio dei mini display (default: 0)
- * @param {number} [params.miniDisplayLabelTopMargin=0] - Distanza verticale tra la base dell'arco del mini display e le sue etichette (default: 0)
- * @param {number} [params.miniDisplayLabelRowGap=2] - Distanza tra le righe di testo (`mdLabel`) del mini display (default: 2)
  * @param {boolean} [params.animation=false] - Se true, abilita l'animazione dell'asticella (richiede implementazione specifica) (default: false)
+ * @param {number|((r: number) => number)} [params.centerGap] - Distanza tra il centro della circonferenza esterna e ciascuna delle circonferenze interne (*dA* e *dB* nella documentazione). Numero o funzione del raggio dato (default: r => r/9)
+ * @param {string|HTMLElement|null} [params.container=null] - Elemento DOM o selettore CSS dove iniettare il grafico. Se null, la funzione restituisce l'SVG come stringa (default: null)
+ * @param {boolean} [params.debug=false] - Modalità debug: se attiva mostra i riferimenti grafici (centri di rotazione, angoli) e i metadati `data-debug-info` (default: false)
+ * @param {Object} [params.displayBackgroundAttrs] - Attributi grafici (fill, stroke) per l'arco di sfondo esterno (default: { fill: "none" })
+ * @param {RatingDisplayLabel[]|null} [params.displayLabel=null] - Testo centrale sotto l'asticella. Array di max 2 oggetti: {label, font, fill, fontFilePath} (default: null)
+ * @param {number} [params.displayLabelRowGap=2] - Spazio verticale tra la prima e la seconda riga dell'etichetta principale (default: 2)
+ * @param {number} [params.displayLabelTopMargin=4] - Distanza verticale tra l'anello dell'asticella e la prima riga dell'etichetta (default: 4)
+ * @param {number} [params.displayPadding=10] - Spazio tra il bordo del background e gli elementi interni del display (default: 10)
+ * @param {RatingMiniDisplay[]|null} [params.miniDisplay=null] - Configurazione dei mini display secondari: array di uno o due oggetti (default: null)
+ * @param {number} [params.miniDisplayLabelRowGap=2] - Distanza tra le righe di testo (`mdLabel`) del mini display (default: 2)
+ * @param {number} [params.miniDisplayLabelTopMargin=0] - Distanza verticale tra la base dell'arco del mini display e le sue etichette (default: 0)
+ * @param {number} [params.miniDisplayTopMargin=0] - Distanza verticale tra la base del display principale e l'inizio dei mini display (default: 0)
+ * @param {number} [params.portionGap=2] - Distanza tra una porzione e la successiva. Corrisponde all'angolo in gradi tra le due semirette passanti per il centro della circonferenza esterna e i segmenti laterali delle porzioni. Indicato con *gamma* nella documentazione (default: 2)
+ * @param {number} [params.portions=5] - Numero di porzioni (sezioni di colore) in cui è diviso il tachimetro (default: 5)
+ * @param {Object} [params.rodAttrs] - Attributi per l'asticella indicatrice e il suo anello centrale (default: { fill: "#000" })
+ * @param {boolean} [params.rodPositionForceCenter=false] - Se true, l'asticella punta sempre al centro della fascia; se false, segue la proporzione del valore esatto (default: false)
+ * @param {Object|null} [params.scaleAttrs=null] - Attributi SVG aggiuntivi applicati ai percorsi (path) delle porzioni della scala (default: null)
+ * @param {string[]|null} [params.scaleColors=null] - Array di colori per le porzioni della scala. Se null, usa i colori di default della chartInstance (default: null)
+ * @param {number|((r: number) => number)} [params.scaleEndThickness] - Spessore finale della scala (indicato con *s* nella documentazione). Numero o funzione del raggio dato (default: r => r/5)
+ * @param {number} [params.scaleStartValue=0] - Valore minimo della scala numerica da cui parte il calcolo della posizione (default: 0)
+ * @param {string|null} [params.scaleTicksColor=null] - Colore dei segni di separazione tra le porzioni. Se null, usa lo stesso colore della porzione adiacente (default: null)
+ * @param {Object} [params.svgAttrs={}] - Attributi aggiuntivi (es. class, id) da applicare al tag SVG radice (default: {})
+ * @param {number} params.value - Valore numerico da rappresentare. Determina il colore e la posizione dell'asticella. Il default è null, ma è obbligatorio (default: null)
+ * @param {number|null} [params.width=null] - Larghezza del documento SVG. Obbligatoria se eseguito in ambiente Node (default: null)
  * @returns {Promise<string|undefined>} La stringa SVG se `container` è null, altrimenti `undefined` (il grafico viene aggiunto al container)
  */
 export async function ratingDisplay({

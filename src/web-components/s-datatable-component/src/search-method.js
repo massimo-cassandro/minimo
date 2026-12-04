@@ -24,12 +24,12 @@ const PUNCTUATION_RX = /[.,/#!$%^&*;:{}=\-_`~()]/g;
  *
  * @param {*} str Valore da normalizzare (convertito con String()).
  * @param {object} [opts] (default: {})
+ * @param {boolean} [opts.ignorePunctuation=true] (default: true)
  * @param {'base'|'accent'|'case'|'variant'} [opts.sensitivity='base']
  *        'base'    → ignora maiuscole/minuscole e diacritici
  *        'accent'  → ignora maiuscole/minuscole, mantiene i diacritici
  *        'case'    → distingue maiuscole/minuscole, ignora i diacritici
  *        'variant' → distingue tutto (default: 'base')
- * @param {boolean} [opts.ignorePunctuation=true] (default: true)
  * @returns {string}
  */
 export function normalizeSearchString(str, opts = {}) {

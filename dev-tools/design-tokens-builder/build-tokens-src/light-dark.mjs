@@ -89,15 +89,15 @@ const isColorValue = (value) => {
 
 /**
  * @param {object} opts
- * @param {Record<string, Record<string,string>>} opts.modeFinalProps  mappa modalità → (nome → coda della dichiarazione), una voce per ogni chiave di sourceModes — come catturata da computeFinalProps()/lastFinalProps (vedi formats/css.mjs) subito dopo ogni chiamata per modalità a sd.formatPlatform('css') in build-source-modes.mjs
- * @param {Record<string, Record<string,string>>} [opts.modePropTypes]  mappa modalità → (nome → `$type` del token di origine), come catturata da lastPropTypes (vedi formats/css.mjs); le proprietà assenti vengono valutate in base al valore (default: {})
- * @param {string[]} opts.modeNames  tutte le chiavi di sourceModes, nell'ordine della config
- * @param {string}   opts.baseMode   modalità il cui blocco viene stampato come `:root` (o selettore personalizzato) di primo livello, senza condizioni — vedi sourceModesBase in config.mjs
- * @param {string}   [opts.selector] customPropsSelector — passato invariato a buildCssBlock() (default: ':root')
- * @param {{name:string,prefixes:string[]}[]} [opts.customPropsGroups]
  * @param {Array<[string|RegExp, string]>} [opts.anchorsMap] mappatura dei commenti anchor dei blocchi, passata invariata a buildCssBlock() (default: [])
- * @param {string|null} [opts.anchorsTag] tag dei commenti anchor, passato invariato a buildCssBlock() (default: '=>>')
  * @param {string|null} [opts.anchorsSectionTag] tag di sezione dei gruppi, passato invariato a buildCssBlock() (default: 'SECTION')
+ * @param {string|null} [opts.anchorsTag] tag dei commenti anchor, passato invariato a buildCssBlock() (default: '=>>')
+ * @param {string}   opts.baseMode   modalità il cui blocco viene stampato come `:root` (o selettore personalizzato) di primo livello, senza condizioni — vedi sourceModesBase in config.mjs
+ * @param {{name:string,prefixes:string[]}[]} [opts.customPropsGroups]
+ * @param {Record<string, Record<string,string>>} opts.modeFinalProps  mappa modalità → (nome → coda della dichiarazione), una voce per ogni chiave di sourceModes — come catturata da computeFinalProps()/lastFinalProps (vedi formats/css.mjs) subito dopo ogni chiamata per modalità a sd.formatPlatform('css') in build-source-modes.mjs
+ * @param {string[]} opts.modeNames  tutte le chiavi di sourceModes, nell'ordine della config
+ * @param {Record<string, Record<string,string>>} [opts.modePropTypes]  mappa modalità → (nome → `$type` del token di origine), come catturata da lastPropTypes (vedi formats/css.mjs); le proprietà assenti vengono valutate in base al valore (default: {})
+ * @param {string}   [opts.selector] customPropsSelector — passato invariato a buildCssBlock() (default: ':root')
  * @returns {{blocks: Record<string,string>, counts: Record<string,number>, excluded: string[]}|null}
  *   Testo del blocco CSS ricostruito + conteggio delle custom props, indicizzato per modalità, per ogni modalità
  *   toccata dalla riconciliazione (`light`, `dark` e `baseMode`, che possono

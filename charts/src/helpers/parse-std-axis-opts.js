@@ -34,37 +34,37 @@
  * @example
  * // Tutti i parametri (valori di default dove previsti):
  * parseStdAxisOpts({
- *   max_value: null, // valore massimo, null = calcolato da `values`, FAC
- *   min_value: null, // valore minimo, null = calcolato da `values`, FAC
- *   values: [], // array flat dei valori da rappresentare, FAC
- *   legenda: null, // parametri della legenda (viene letta `height`), FAC
- *   padding: 0, // spazio intorno ai bordi del grafico, FAC
- *   padding_right: null, // padding del solo lato destro, FAC
- *   width: 600, // larghezza dell'svg, OBBL
- *   height: 300, // altezza dell'svg, OBBL
  *   eti_asseX_height: 50, // altezza area etichette asse X, OBBL
  *   eti_asseY_width: 60, // larghezza area etichette asse Y, OBBL
- *   stepY_count: 4, // suddivisioni asse dei valori, OBBL
- *   stepX_count: 6, // suddivisioni asse delle categorie, OBBL
- *   ticksLength: 0, // lunghezza dei ticks, FAC
+ *   height: 300, // altezza dell'svg, OBBL
+ *   legenda: null, // parametri della legenda (viene letta `height`), FAC
+ *   max_value: null, // valore massimo, null = calcolato da `values`, FAC
+ *   min_value: null, // valore minimo, null = calcolato da `values`, FAC
  *   orientation: 'vertical', // orientamento del grafico, FAC
+ *   padding: 0, // spazio intorno ai bordi del grafico, FAC
+ *   padding_right: null, // padding del solo lato destro, FAC
+ *   stepX_count: 6, // suddivisioni asse delle categorie, OBBL
+ *   stepY_count: 4, // suddivisioni asse dei valori, OBBL
+ *   ticksLength: 0, // lunghezza dei ticks, FAC
+ *   values: [], // array flat dei valori da rappresentare, FAC
+ *   width: 600, // larghezza dell'svg, OBBL
  * });
  *
  * @param {Object} params - Parametri con cui vengono effettuati i calcoli
- * @param {number|null} [params.max_value] - Valore massimo dell'asse dei valori; se null viene calcolato da `values` (mai inferiore a 0) (default: null)
- * @param {number|null} [params.min_value] - Valore minimo dell'asse dei valori; se null viene calcolato da `values` (default: null)
- * @param {Array<number|null>} [params.values] - Array flat con tutti i valori da rappresentare, usato per il calcolo di `max_value` e `min_value` quando sono null (default: [])
- * @param {{height?: number}|null} [params.legenda] - Parametri della legenda: ne viene letta solo l'altezza complessiva (tutte le righe), per riservarle lo spazio sopra il grafico (default: null)
- * @param {number} [params.padding] - Spazio intorno ai bordi del grafico (default: 0)
- * @param {number|null} [params.padding_right] - Padding del solo lato destro; se null viene usato `padding` (default: null)
- * @param {number} params.width - Larghezza dell'svg (default: null)
- * @param {number} params.height - Altezza dell'svg (default: null)
  * @param {number} params.eti_asseX_height - Altezza dell'area delle etichette dell'asse X (default: null)
  * @param {number} params.eti_asseY_width - Larghezza dell'area delle etichette dell'asse Y (default: null)
- * @param {number} params.stepY_count - Numero di suddivisioni dell'asse dei valori (default: null)
- * @param {number} params.stepX_count - Numero di suddivisioni dell'asse delle categorie (default: null)
- * @param {number} [params.ticksLength] - Lunghezza dei ticks in px (default: 0)
+ * @param {number} params.height - Altezza dell'svg (default: null)
+ * @param {{height?: number}|null} [params.legenda] - Parametri della legenda: ne viene letta solo l'altezza complessiva (tutte le righe), per riservarle lo spazio sopra il grafico (default: null)
+ * @param {number|null} [params.max_value] - Valore massimo dell'asse dei valori; se null viene calcolato da `values` (mai inferiore a 0) (default: null)
+ * @param {number|null} [params.min_value] - Valore minimo dell'asse dei valori; se null viene calcolato da `values` (default: null)
  * @param {'vertical'|'horizontal'} [params.orientation] - Orientamento: con `vertical` l'asse dei valori è l'asse Y, con `horizontal` è l'asse X (default: "vertical")
+ * @param {number} [params.padding] - Spazio intorno ai bordi del grafico (default: 0)
+ * @param {number|null} [params.padding_right] - Padding del solo lato destro; se null viene usato `padding` (default: null)
+ * @param {number} params.stepX_count - Numero di suddivisioni dell'asse delle categorie (default: null)
+ * @param {number} params.stepY_count - Numero di suddivisioni dell'asse dei valori (default: null)
+ * @param {number} [params.ticksLength] - Lunghezza dei ticks in px (default: 0)
+ * @param {Array<number|null>} [params.values] - Array flat con tutti i valori da rappresentare, usato per il calcolo di `max_value` e `min_value` quando sono null (default: [])
+ * @param {number} params.width - Larghezza dell'svg (default: null)
  * @returns {ParsedAxisOpts} I parametri calcolati
  */
 export function parseStdAxisOpts(params) {

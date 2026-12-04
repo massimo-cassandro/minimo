@@ -20,10 +20,10 @@ let abortController = null;
  * l'hover sulla larghezza mostra il valore in rem.
  *
  * @param {object} [options] - Opzioni di configurazione
- * @param {string} [options.framework] - Framework di riferimento per i breakpoint: `minimo` o `bs5` (default: "minimo")
- * @param {object|null} [options.customMedia] - Solo per `minimo`: modulo `custom-media.js` del progetto (di norma `app/css/custom-media.js`, importato con `import('@css/custom-media.js')`), da cui vengono letti `breakpoints` e `mediaLabels`; se assente, o per le proprietà mancanti, vengono usati quelli di `src/custom-media.js` di minimo (default: null)
- * @param {number} [options.remBase] - Solo per `minimo`: dimensione in px di 1rem, per il tooltip con la larghezza del viewport in rem (default: 16)
  * @param {Function|null} [options.clickCallback] - Funzione aggiuntiva invocata al clic sull'indicatore, prima della rimozione dell'indicatore stesso e della toolbar Symfony (che avviene comunque); riceve un oggetto `{event, element}` (default: null)
+ * @param {object|null} [options.customMedia] - Solo per `minimo`: modulo `custom-media.js` del progetto (di norma `app/css/custom-media.js`, importato con `import('@css/custom-media.js')`), da cui vengono letti `breakpoints` e `mediaLabels`; se assente, o per le proprietà mancanti, vengono usati quelli di `src/custom-media.js` di minimo (default: null)
+ * @param {string} [options.framework] - Framework di riferimento per i breakpoint: `minimo` o `bs5` (default: "minimo")
+ * @param {number} [options.remBase] - Solo per `minimo`: dimensione in px di 1rem, per il tooltip con la larghezza del viewport in rem (default: 16)
  * @returns {HTMLDivElement} L'elemento aggiunto alla pagina
  *
  * @example

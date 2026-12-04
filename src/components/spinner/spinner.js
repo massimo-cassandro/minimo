@@ -25,8 +25,8 @@ import { classnames } from '../../utilities/classnames.js';
 /**
  * Restituisce uno spinner di caricamento come stringa HTML (default), elemento DOM o oggetto `domBuilder`.
  * @param {Object} [options={}] - Opzioni (default: {})
- * @param {string|null} [options.spinnerExtraClass=null] - Classi aggiuntive per l'elemento `.spinner`, che si sommano a quella di default (default: null)
  * @param {'html'|'element'|'domBuilder'} [options.output='html'] - Formato di uscita: stringa HTML, elemento wrapper o `DomBuilderItem`. Un valore non valido produce un `console.error` e ripiega su `'html'` (default: 'html')
+ * @param {string|null} [options.spinnerExtraClass=null] - Classi aggiuntive per l'elemento `.spinner`, che si sommano a quella di default (default: null)
  * @returns {string|HTMLDivElement|DomBuilderItem} Lo spinner nel formato richiesto
  * @example
  * spinner({

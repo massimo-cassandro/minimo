@@ -42,11 +42,11 @@ export class MinimoCharts {
 
   /**
    * @param {Object} [customParams] - Impostazioni personalizzate (default: {})
+   * @param {CreateSvgCanvasFn} [customParams.createSvgCanvas] - Funzione alternativa per la creazione dell'svg, es. `createSvgCanvasNode` per l'uso con Node (default: `createSvgCanvas`)
+   * @param {boolean} [customParams.debug] - Se true aggiunge la classe `debug` a tutti gli svg creati (default: false)
    * @param {Object} [customParams.defaults] - Valori di default condivisi da tutti i grafici dell'istanza
    * @param {string[]} [customParams.defaults.colors] - Colori delle serie di dati (default: i colori di `default_colors`)
    * @param {ChartFontAttrs} [customParams.defaults.font] - Attributi dei font, uniti a quelli di default (default: { size: 14, weight: 400, fill: "#999" })
-   * @param {boolean} [customParams.debug] - Se true aggiunge la classe `debug` a tutti gli svg creati (default: false)
-   * @param {CreateSvgCanvasFn} [customParams.createSvgCanvas] - Funzione alternativa per la creazione dell'svg, es. `createSvgCanvasNode` per l'uso con Node (default: `createSvgCanvas`)
    * @param {boolean} [customParams.textToPath] - Se true i testi vengono convertiti in tracciati (solo Node, richiede `opentype.js` e il percorso del file del font nei parametri `*FontFilePath` dei grafici) (default: false)
    */
   constructor(customParams = {}) {

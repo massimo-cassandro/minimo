@@ -853,28 +853,28 @@ function toRoot(root) {
  * @example
  * // Tutti i parametri (valori di default dove previsti; i default contrassegnati con * dipendono dal tipo):
  * mPopover(btn, {
- *   type: 'popup', // 'tooltip' | 'popup', OBBL (se non indicato con data-minimo-popover-type)
- *   trigger: 'click', // * 'hover' (tooltip) | 'click' (popup) | 'manual', FAC
- *   content: null, // stringa, nodo o funzione (trigger, instance) => contenuto (anche async), FAC
- *   template: null, // id o elemento <template> da clonare, se manca content, FAC
- *   html: true, // false: contenuto stringa inserito come testo, FAC
- *   placement: 'bottom', // * 'top' (tooltip) | 'bottom' (popup), con varianti -start/-end, FAC
- *   fallbacks: 'flip', // 'flip' | 'none' | array di posizioni alternative, FAC
- *   offset: null, // distanza dal trigger (numero = px), null = token --ppo-offset, FAC
- *   maxWidth: null, // larghezza massima (numero = px), null = token --ppo-max-width, FAC
- *   extraClass: null, // classi aggiuntive dell'elemento popover, FAC
- *   classes: { content: null, loading: null, error: null }, // classi delle parti interne, FAC
- *   delay: 0, // * ms o [apertura, chiusura]; [200, 100] (tooltip), solo con trigger 'hover', FAC
- *   interactive: true, // * false (tooltip): il contenuto riceve clic e focus, FAC
- *   focusContent: false, // focus nel popover all'apertura (solo interactive), FAC
  *   cache: true, // contenuto da funzione memorizzato per trigger, FAC
+ *   classes: { content: null, loading: null, error: null }, // classi delle parti interne, FAC
+ *   content: null, // stringa, nodo o funzione (trigger, instance) => contenuto (anche async), FAC
+ *   debug: false, // avvisi sui parametri non riconosciuti anche in produzione, FAC
+ *   delay: 0, // * ms o [apertura, chiusura]; [200, 100] (tooltip), solo con trigger 'hover', FAC
+ *   extraClass: null, // classi aggiuntive dell'elemento popover, FAC
+ *   fallbacks: 'flip', // 'flip' | 'none' | array di posizioni alternative, FAC
+ *   focusContent: false, // focus nel popover all'apertura (solo interactive), FAC
  *   haspopup: null, // aria-haspopup del trigger (solo popup), es. 'menu', 'dialog', FAC
+ *   html: true, // false: contenuto stringa inserito come testo, FAC
+ *   interactive: true, // * false (tooltip): il contenuto riceve clic e focus, FAC
  *   labels: { loading: 'Caricamento…', error: 'Impossibile caricare il contenuto' }, // testi, FAC
+ *   maxWidth: null, // larghezza massima (numero = px), null = token --ppo-max-width, FAC
+ *   offset: null, // distanza dal trigger (numero = px), null = token --ppo-offset, FAC
+ *   onHidden: null, // (instance, trigger) => {}, FAC
+ *   onHide: null, // (instance, trigger) => {}, FAC
  *   onShow: null, // (instance, trigger) => {}, restituendo false annulla l'apertura, FAC
  *   onShown: null, // (instance, trigger) => {}, FAC
- *   onHide: null, // (instance, trigger) => {}, FAC
- *   onHidden: null, // (instance, trigger) => {}, FAC
- *   debug: false, // avvisi sui parametri non riconosciuti anche in produzione, FAC
+ *   placement: 'bottom', // * 'top' (tooltip) | 'bottom' (popup), con varianti -start/-end, FAC
+ *   template: null, // id o elemento <template> da clonare, se manca content, FAC
+ *   trigger: 'click', // * 'hover' (tooltip) | 'click' (popup) | 'manual', FAC
+ *   type: 'popup', // 'tooltip' | 'popup', OBBL (se non indicato con data-minimo-popover-type)
  * });
  *
  * @example

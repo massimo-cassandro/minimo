@@ -187,20 +187,20 @@ function buildSection(tag, sectionInput) {
  * - sezione: array piatto di celle (una sola riga), array di righe, oppure oggetto `{ rows | cells, class, attrs }`
  *
  * @param {Object} args
- * @param {string | string[]} [args.classname='table'] - Classe del tag table (default: 'table')
  * @param {Record<string, any>} [args.attrs] - Oggetto opzionale di attributi del tag table (default: null)
- * @param {TableSectionInput | null} [args.thead=null] - Oggetto opzionale per il tag thead (default: null)
+ * @param {string | string[]} [args.classname='table'] - Classe del tag table (default: 'table')
  * @param {TableSectionInput | null} [args.tbody=null] - Oggetto opzionale per il tag tbody (default: null)
  * @param {TableSectionInput | null} [args.tfoot=null] - Oggetto opzionale per il tag tfoot (default: null)
+ * @param {TableSectionInput | null} [args.thead=null] - Oggetto opzionale per il tag thead (default: null)
  *
  * @example
  * // Tutti i parametri (valori di default dove previsti):
  * buildTableTag({
- *   classname: 'table', // classe del tag table, FAC
  *   attrs: null, // attributi del tag table, FAC
- *   thead: null, // celle/righe del thead, FAC
+ *   classname: 'table', // classe del tag table, FAC
  *   tbody: null, // celle/righe del tbody, FAC
  *   tfoot: null, // celle/righe del tfoot, FAC
+ *   thead: null, // celle/righe del thead, FAC
  * });
  *
  * @example

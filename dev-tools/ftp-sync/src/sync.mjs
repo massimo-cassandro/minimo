@@ -70,25 +70,25 @@ const opsCount = diff => diff.upload.length + diff.uploadLast.length + diff.remo
  * Esegue la sincronizzazione.
  *
  * @param {Object} params
- * @param {import('./load-config.mjs').FtpSyncResolvedConfig} params.config - Configurazione risolta
- * @param {import('./transports/index.mjs').Transport} params.transport - Trasporto (non ancora connesso)
- * @param {string} params.stateDir - Dir dei file di stato
- * @param {string} params.logDir - Dir dei file di log: vi viene scritto il log della simulazione, quelli delle esecuzioni reali nella sottodir `log/`
- * @param {SyncOptions} params.options - Opzioni da riga di comando (default: {})
  * @param {(question: string) => Promise<'yes'|'no'|'abort'>} params.ask - Funzione di conferma
+ * @param {import('./load-config.mjs').FtpSyncResolvedConfig} params.config - Configurazione risolta
+ * @param {string} params.logDir - Dir dei file di log: vi viene scritto il log della simulazione, quelli delle esecuzioni reali nella sottodir `log/`
  * @param {typeof consoleLogger} params.logger - Output (default: console)
+ * @param {SyncOptions} params.options - Opzioni da riga di comando (default: {})
+ * @param {string} params.stateDir - Dir dei file di stato
+ * @param {import('./transports/index.mjs').Transport} params.transport - Trasporto (non ancora connesso)
  * @returns {Promise<number>} Codice di uscita
  *
  * @example
  * // Tutti i parametri (valori di default dove previsti):
  * await runSync({
- *   config: resolvedConfig, // configurazione risolta, OBBL
- *   transport: await createTransport(resolvedConfig), // trasporto, OBBL
- *   stateDir: '/path/to/_private/ftp-sync/ftp-sync-state', // dir dei file di stato, OBBL
- *   logDir: '/path/to/_private/ftp-sync', // dir dei file di log, OBBL
- *   options: {}, // opzioni da riga di comando, FAC
  *   ask: askKey, // funzione di conferma, OBBL salvo options.yes
+ *   config: resolvedConfig, // configurazione risolta, OBBL
+ *   logDir: '/path/to/_private/ftp-sync', // dir dei file di log, OBBL
  *   logger: consoleLogger, // output, FAC
+ *   options: {}, // opzioni da riga di comando, FAC
+ *   stateDir: '/path/to/_private/ftp-sync/ftp-sync-state', // dir dei file di stato, OBBL
+ *   transport: await createTransport(resolvedConfig), // trasporto, OBBL
  * });
  */
 export async function runSync({ config, transport, stateDir, logDir, options = {}, ask, logger = consoleLogger }) {

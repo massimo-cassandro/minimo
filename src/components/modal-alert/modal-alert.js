@@ -168,54 +168,54 @@ const defaults = {
  * espande le proprietà `@param` con notazione puntata (necessarie perché IntelliSense dell'editor elenchi
  * ogni proprietà) solo quando il tipo base è il letterale `object`; un typedef con nome darebbe errore (TS8032).
  * @param {object} [params] - Parametri del dialog (uniti ai default in base al tipo) (default: {})
- * @param {string} [params.type] - Tipo di dialog: `success`, `error`, `warning`, `info` o `confirm`.
- * @param {string | null} [params.extraClass] - classe extra opzionale del dialog (default: null)
- * @param {(() => void) | null} [params.onOpen] - callback opzionale all'apertura del dialog (default: null)
- * @param {(() => void) | null} [params.onClose] - callback opzionale alla chiusura del dialog (default: null)
- * @param {boolean} [params.animation] - se true, il dialog viene animato (default: true)
- * @param {boolean} [params.showMarks] - se true, vengono mostrate le icone (default: true)
- * @param {((arg?: *) => void) | null} [params.callback] - callback opzionale invocata dopo la scelta dell'utente (default: null)
- * @param {number | null} [params.timer] - timer di chiusura automatica (ms). `null` per disattivarlo (default: null, tranne il tipo 'success' che ha 4000)
- * @param {string | null} [params.title] - testo del titolo
- * @param {string | null} [params.mes] - messaggio di testo (semplice o html) (default: null)
- * @param {string | null} [params.headingClass] - classe extra opzionale per il titolo (default: null)
- * @param {string | null} [params.textClass] - classe extra opzionale per il testo (default: null)
- * @param {string | null} [params.icon] - Markup dell'icona usata per il dialog; di default è l'icona del tipo.
  * @param {string | null} [params.altIcon] - Markup dell'icona alternativa, usata al posto di `icon` quando `useAltIcon` è `true`.
- * @param {boolean} [params.useAltIcon] - Se `true`, usa `altIcon` al posto di `icon` (ad es. l'icona `danger` su un dialog `warning`, o l'icona `warning` su un dialog `confirm`) (default: false)
- * @param {DomBuilderItem | null} [params.extraBtn] - pulsante extra opzionale (come oggetto domBuilder) (default: null)
- * @param {boolean} [params.extraBtnFocus] - true se il pulsante extra deve ricevere il focus all'apertura del dialog (ha la precedenza sul focus assegnato al pulsante 'cancel') (default: true)
- * @param {string} [params.okBtnText] - testo del pulsante 'ok' (default: 'OK')
- * @param {string} [params.okBtnClass] - classe alternativa per il pulsante 'ok'. Sostituisce quella predefinita
- * @param {string} [params.cancelBtnText] - testo del pulsante 'cancel' (default: 'Annulla', solo tipo 'confirm')
+ * @param {boolean} [params.animation] - se true, il dialog viene animato (default: true)
+ * @param {((arg?: *) => void) | null} [params.callback] - callback opzionale invocata dopo la scelta dell'utente (default: null)
  * @param {string} [params.cancelBtnClass] - classe alternativa per il pulsante 'cancel'. Sostituisce quella predefinita
  * @param {boolean} [params.cancelBtnFocus] - true se il pulsante cancel deve ricevere il focus all'apertura del dialog. Non ha effetto se è impostato un extraBtn (default: true, solo tipo 'confirm')
+ * @param {string} [params.cancelBtnText] - testo del pulsante 'cancel' (default: 'Annulla', solo tipo 'confirm')
+ * @param {DomBuilderItem | null} [params.extraBtn] - pulsante extra opzionale (come oggetto domBuilder) (default: null)
+ * @param {boolean} [params.extraBtnFocus] - true se il pulsante extra deve ricevere il focus all'apertura del dialog (ha la precedenza sul focus assegnato al pulsante 'cancel') (default: true)
+ * @param {string | null} [params.extraClass] - classe extra opzionale del dialog (default: null)
+ * @param {string | null} [params.headingClass] - classe extra opzionale per il titolo (default: null)
+ * @param {string | null} [params.icon] - Markup dell'icona usata per il dialog; di default è l'icona del tipo.
+ * @param {string | null} [params.mes] - messaggio di testo (semplice o html) (default: null)
+ * @param {string} [params.okBtnClass] - classe alternativa per il pulsante 'ok'. Sostituisce quella predefinita
+ * @param {string} [params.okBtnText] - testo del pulsante 'ok' (default: 'OK')
+ * @param {(() => void) | null} [params.onClose] - callback opzionale alla chiusura del dialog (default: null)
+ * @param {(() => void) | null} [params.onOpen] - callback opzionale all'apertura del dialog (default: null)
+ * @param {boolean} [params.showMarks] - se true, vengono mostrate le icone (default: true)
+ * @param {string | null} [params.textClass] - classe extra opzionale per il testo (default: null)
+ * @param {number | null} [params.timer] - timer di chiusura automatica (ms). `null` per disattivarlo (default: null, tranne il tipo 'success' che ha 4000)
+ * @param {string | null} [params.title] - testo del titolo
+ * @param {string} [params.type] - Tipo di dialog: `success`, `error`, `warning`, `info` o `confirm`.
+ * @param {boolean} [params.useAltIcon] - Se `true`, usa `altIcon` al posto di `icon` (ad es. l'icona `danger` su un dialog `warning`, o l'icona `warning` su un dialog `confirm`) (default: false)
  * @example
  * // Tutti i parametri (valori di default dove previsti):
  * // (i default indicati "per tipo" dipendono da `type`)
  * modalAlert({
- *   type: 'info', // 'success' | 'error' | 'warning' | 'info' | 'confirm', OBBL
- *   extraClass: null, // classi extra del dialog, FAC
- *   onOpen: null, // callback all'apertura, FAC
- *   onClose: null, // callback alla chiusura, FAC
- *   animation: true, // dialog animato, FAC
- *   showMarks: true, // mostra le icone, FAC
- *   callback: null, // callback dopo la scelta dell'utente, FAC
- *   timer: null, // chiusura automatica in ms (per tipo: 4000 per success), FAC
- *   title: null, // titolo (default: per tipo), FAC
- *   mes: null, // messaggio (testo o HTML), FAC
- *   headingClass: null, // classi extra del titolo, FAC
- *   textClass: null, // classi extra del testo, FAC
- *   icon: null, // markup dell'icona (default: per tipo), FAC
  *   altIcon: null, // markup dell'icona alternativa (default: per tipo), FAC
- *   useAltIcon: false, // usa altIcon al posto di icon, FAC
- *   extraBtn: null, // pulsante extra (oggetto domBuilder), FAC
- *   extraBtnFocus: true, // focus sul pulsante extra, FAC
- *   okBtnText: 'OK', // testo del pulsante ok, FAC
- *   okBtnClass: undefined, // classe del pulsante ok (default: per tipo), FAC
- *   cancelBtnText: 'Annulla', // testo del pulsante cancel (solo confirm), FAC
+ *   animation: true, // dialog animato, FAC
+ *   callback: null, // callback dopo la scelta dell'utente, FAC
  *   cancelBtnClass: undefined, // classe del pulsante cancel (default: per tipo, solo confirm), FAC
  *   cancelBtnFocus: true, // focus sul pulsante cancel (solo confirm), FAC
+ *   cancelBtnText: 'Annulla', // testo del pulsante cancel (solo confirm), FAC
+ *   extraBtn: null, // pulsante extra (oggetto domBuilder), FAC
+ *   extraBtnFocus: true, // focus sul pulsante extra, FAC
+ *   extraClass: null, // classi extra del dialog, FAC
+ *   headingClass: null, // classi extra del titolo, FAC
+ *   icon: null, // markup dell'icona (default: per tipo), FAC
+ *   mes: null, // messaggio (testo o HTML), FAC
+ *   okBtnClass: undefined, // classe del pulsante ok (default: per tipo), FAC
+ *   okBtnText: 'OK', // testo del pulsante ok, FAC
+ *   onClose: null, // callback alla chiusura, FAC
+ *   onOpen: null, // callback all'apertura, FAC
+ *   showMarks: true, // mostra le icone, FAC
+ *   textClass: null, // classi extra del testo, FAC
+ *   timer: null, // chiusura automatica in ms (per tipo: 4000 per success), FAC
+ *   title: null, // titolo (default: per tipo), FAC
+ *   type: 'info', // 'success' | 'error' | 'warning' | 'info' | 'confirm', OBBL
+ *   useAltIcon: false, // usa altIcon al posto di icon, FAC
  * });
  *
  * @returns {Promise<string | boolean | undefined>} Si risolve alla chiusura del dialog. Se il

@@ -8,25 +8,25 @@ import { polarToCartesianString } from '../helpers/chart-utils.js';
  * @example
  * // Tutti i parametri (valori di default dove previsti):
  * run({
- *   mainDisplayCenter: { x: 100, y: 100 }, // centro del display principale, OBBL
- *   width: 200, // larghezza dell'svg, OBBL
- *   height: 150, // altezza dell'svg, OBBL
- *   mainRadius: 90, // raggio della circonferenza esterna, OBBL
- *   centroSx: { x: 90, y: 105 }, // centro circonferenza sinistra, OBBL
- *   rSx: 80, // raggio circonferenza sinistra, OBBL
  *   centroDx: { x: 110, y: 95 }, // centro circonferenza destra, OBBL
+ *   centroSx: { x: 90, y: 105 }, // centro circonferenza sinistra, OBBL
+ *   height: 150, // altezza dell'svg, OBBL
+ *   mainDisplayCenter: { x: 100, y: 100 }, // centro del display principale, OBBL
+ *   mainRadius: 90, // raggio della circonferenza esterna, OBBL
  *   rDx: 60, // raggio circonferenza destra, OBBL
+ *   rSx: 80, // raggio circonferenza sinistra, OBBL
+ *   width: 200, // larghezza dell'svg, OBBL
  * });
  *
  * @param {Object} params - Parametri degli indicatori
- * @param {{x: number, y: number}} params.mainDisplayCenter - Centro della circonferenza principale (centro di rotazione dell'asticella)
- * @param {number} params.width - Larghezza dell'svg
- * @param {number} params.height - Altezza dell'svg
- * @param {number} params.mainRadius - Raggio della circonferenza esterna
- * @param {{x: number, y: number}} params.centroSx - Centro della circonferenza interna sinistra (C nella documentazione)
- * @param {number} params.rSx - Raggio della circonferenza interna sinistra (c)
  * @param {{x: number, y: number}} params.centroDx - Centro della circonferenza interna destra (B nella documentazione)
+ * @param {{x: number, y: number}} params.centroSx - Centro della circonferenza interna sinistra (C nella documentazione)
+ * @param {number} params.height - Altezza dell'svg
+ * @param {{x: number, y: number}} params.mainDisplayCenter - Centro della circonferenza principale (centro di rotazione dell'asticella)
+ * @param {number} params.mainRadius - Raggio della circonferenza esterna
  * @param {number} params.rDx - Raggio della circonferenza interna destra (b)
+ * @param {number} params.rSx - Raggio della circonferenza interna sinistra (c)
+ * @param {number} params.width - Larghezza dell'svg
  * @returns {import('@svgdotjs/svg.js').G} Il gruppo svg.js con gli indicatori, da aggiungere all'svg
  */
 export function run({

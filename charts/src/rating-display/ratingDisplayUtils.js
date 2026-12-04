@@ -81,22 +81,22 @@ export function isCircleDx(nomalizedAngle) {
  * // Tutti i parametri (valori di default dove previsti):
  * calcolaPuntoInterno({
  *   angoloDeg: 120, // angolo normalizzato (gradi), OBBL
- *   centroSx: { x: 90, y: 105 }, // centro circonferenza sinistra, OBBL
- *   rSx: 80, // raggio circonferenza sinistra, OBBL
- *   centroDx: { x: 110, y: 95 }, // centro circonferenza destra, OBBL
- *   rDx: 60, // raggio circonferenza destra, OBBL
- *   mainCenter: { x: 100, y: 100 }, // centro circonferenza principale, FAC
  *   centerGap: 11, // distanza tra i centri, OBBL
+ *   centroDx: { x: 110, y: 95 }, // centro circonferenza destra, OBBL
+ *   centroSx: { x: 90, y: 105 }, // centro circonferenza sinistra, OBBL
+ *   mainCenter: { x: 100, y: 100 }, // centro circonferenza principale, FAC
+ *   rDx: 60, // raggio circonferenza destra, OBBL
+ *   rSx: 80, // raggio circonferenza sinistra, OBBL
  * });
  *
  * @param {Object} params - Parametri del calcolo
  * @param {number} params.angoloDeg - Angolo in gradi (normalizzato)
- * @param {{x: number, y: number}} params.centroSx - Coordinate del centro della circonferenza sinistra (C)
- * @param {number} params.rSx - Raggio della circonferenza sinistra (c)
- * @param {{x: number, y: number}} params.centroDx - Coordinate del centro della circonferenza destra (B)
- * @param {number} params.rDx - Raggio della circonferenza destra (b)
- * @param {{x: number, y: number}} [params.mainCenter] - Coordinate dell'origine A, centro della circonferenza principale (al momento non utilizzato nel calcolo)
  * @param {number} params.centerGap - Distanza d tra `mainCenter` e i centri delle circonferenze interne
+ * @param {{x: number, y: number}} params.centroDx - Coordinate del centro della circonferenza destra (B)
+ * @param {{x: number, y: number}} params.centroSx - Coordinate del centro della circonferenza sinistra (C)
+ * @param {{x: number, y: number}} [params.mainCenter] - Coordinate dell'origine A, centro della circonferenza principale (al momento non utilizzato nel calcolo)
+ * @param {number} params.rDx - Raggio della circonferenza destra (b)
+ * @param {number} params.rSx - Raggio della circonferenza sinistra (c)
  * @returns {string} Coordinate "x,y" del punto
  */
 export function calcolaPuntoInterno({ angoloDeg, centroSx, rSx, centroDx, rDx, mainCenter, centerGap }) {

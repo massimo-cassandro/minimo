@@ -42,25 +42,25 @@ import { applyLightDarkFunc } from './light-dark.mjs';
 
 /**
  * @param {object}                 opts
- * @param {Record<string,string[]>} opts.sourceModes    Percorsi sorgente risolti per modalità (vedi config.mjs)
+ * @param {string|null}            opts.addLayer
+ * @param {Array<[string|RegExp, string]>} opts.anchorsMap  mappatura normalizzata dei commenti anchor dei blocchi (vedi config.mjs)
+ * @param {string|null} opts.anchorsSectionTag  tag di sezione che racchiude i gruppi di customPropsGroups; null = nessuna sezione (vedi config.mjs)
+ * @param {string|null} opts.anchorsTag  tag dei commenti anchor dei blocchi; null = nessun commento (vedi config.mjs)
  * @param {string}                 opts.baseMode        Modalità il cui blocco resta una regola `<selector> { ... }` di primo livello
  * @param {string}                 opts.buildPath        Percorso assoluto della directory di output CSS
+ * @param {{name:string,prefixes:string[]}[]} opts.customPropsGroups
+ * @param {string}                 opts.customPropsSelector  selettore CSS che racchiude i blocchi generati (default: ':root' — vedi config.mjs)
  * @param {string}                 opts.destFile         Nome del file CSS di output
  * @param {string|null}            opts.jsonBuildPath    Percorso assoluto dell'output JSON (null = disattivato)
  * @param {string|null}            opts.jsonDestFile     Nome base del file JSON aggregato; null = un file per sorgente
- * @param {'json'|'jsonc'}         opts.jsonFormat        Formato di output dei file JSON
  * @param {'keep'|'calc'|'resolve'} opts.jsonExpression   Come gestire le espressioni matematiche nei token dimension
- * @param {{name:string,prefixes:string[]}[]} opts.customPropsGroups
- * @param {Array<[string|RegExp, string]>} opts.anchorsMap  mappatura normalizzata dei commenti anchor dei blocchi (vedi config.mjs)
- * @param {string|null} opts.anchorsTag  tag dei commenti anchor dei blocchi; null = nessun commento (vedi config.mjs)
- * @param {string|null} opts.anchorsSectionTag  tag di sezione che racchiude i gruppi di customPropsGroups; null = nessuna sezione (vedi config.mjs)
- * @param {boolean}                opts.pxToRem
- * @param {string|null}            opts.addLayer
+ * @param {'json'|'jsonc'}         opts.jsonFormat        Formato di output dei file JSON
  * @param {boolean|(string|RegExp)[]} opts.mergeCustomProps  true = unisce tutte le sorgenti, array = solo i file token sorgente corrispondenti
- * @param {boolean}                opts.useLightDarkFunc  riconcilia le proprietà `light`/`dark` condivise in chiamate `light-dark()` (default: true — vedi config.mjs e light-dark.mjs). Ignorato a meno che sourceModes definisca sia una chiave `light` sia una `dark`.
- * @param {string}                 opts.customPropsSelector  selettore CSS che racchiude i blocchi generati (default: ':root' — vedi config.mjs)
  * @param {string[]}               opts.parserNames  nomi dei parser di Style Dictionary a cui far aderire ogni istanza (bridge legacy, più il parser di rinomina dei token quando almeno una sorgente ha un `transform` — vedi build-tokens.mjs)
  * @param {string[]}               opts.preprocessorNames  nomi dei preprocessor di Style Dictionary a cui far aderire ogni istanza (il riscrittore dei riferimenti di rinomina dei token, quando almeno una sorgente ha un `transform` — vedi build-tokens.mjs)
+ * @param {boolean}                opts.pxToRem
+ * @param {Record<string,string[]>} opts.sourceModes    Percorsi sorgente risolti per modalità (vedi config.mjs)
+ * @param {boolean}                opts.useLightDarkFunc  riconcilia le proprietà `light`/`dark` condivise in chiamate `light-dark()` (default: true — vedi config.mjs e light-dark.mjs). Ignorato a meno che sourceModes definisca sia una chiave `light` sia una `dark`.
  * @returns {Promise<{cssDestPath: string, totalCustomProps: number, jsonFilesByMode: Record<string, object[]>, lightDarkExcluded: string[]}>}
  *   lightDarkExcluded: proprietà presenti sia in light sia in dark, con valori diversi, escluse da light-dark() perché non di colore (vedi light-dark.mjs)
  */

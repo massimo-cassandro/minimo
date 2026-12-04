@@ -59,23 +59,23 @@ import { classnames } from '../classnames.js';
  * @example
  * // Tutti i parametri (valori di default dove previsti):
  * buildPictureTag({
- *   baseSrc: 'path/to/viewer/...', // URL base del viewer, OBBL
- *   sizes: [250], // size renderizzate (px, [w, h], {from, size} o {media, size, baseSrc}), FAC
- *   ratio: null, // aspect ratio w/h per le size numeriche, FAC
- *   dpr: 2, // densità massima dei candidati srcset, FAC
- *   imgParams: [['q', '60']], // parametri query aggiunti agli URL (segnaposto {w}, {h}, {f}), FAC
- *   formats: ['avif', 'webp', 'pjpg'], // formati (l'ultimo per l'img), FAC
- *   devMode: false, // esclude avif, FAC
- *   lazy: true, // loading="lazy", FAC
- *   fetchpriority: null, // 'high' | 'low' | null, FAC
- *   onLoad: null, // callback(img) a caricamento completato, FAC
- *   condition: true, // se false restituisce null, FAC
- *   legacyMediaSyntax: false, // (min-width: …) invece di (width >= …), FAC
- *   pictureExtraClass: null, // classi extra picture, FAC
- *   pictureExtraAttrs: {}, // attributi extra picture, FAC
- *   imgExtraClass: null, // classi extra img, FAC
- *   imgExtraAttrs: {}, // attributi extra img, FAC
  *   alt: '', // testo alt, FAC
+ *   baseSrc: 'path/to/viewer/...', // URL base del viewer, OBBL
+ *   condition: true, // se false restituisce null, FAC
+ *   devMode: false, // esclude avif, FAC
+ *   dpr: 2, // densità massima dei candidati srcset, FAC
+ *   fetchpriority: null, // 'high' | 'low' | null, FAC
+ *   formats: ['avif', 'webp', 'pjpg'], // formati (l'ultimo per l'img), FAC
+ *   imgExtraAttrs: {}, // attributi extra img, FAC
+ *   imgExtraClass: null, // classi extra img, FAC
+ *   imgParams: [['q', '60']], // parametri query aggiunti agli URL (segnaposto {w}, {h}, {f}), FAC
+ *   lazy: true, // loading="lazy", FAC
+ *   legacyMediaSyntax: false, // (min-width: …) invece di (width >= …), FAC
+ *   onLoad: null, // callback(img) a caricamento completato, FAC
+ *   pictureExtraAttrs: {}, // attributi extra picture, FAC
+ *   pictureExtraClass: null, // classi extra picture, FAC
+ *   ratio: null, // aspect ratio w/h per le size numeriche, FAC
+ *   sizes: [250], // size renderizzate (px, [w, h], {from, size} o {media, size, baseSrc}), FAC
  * });
  *
  * @example
@@ -174,23 +174,23 @@ import { classnames } from '../classnames.js';
  * });
  *
  * @param {Object} args
- * @param {string} args.baseSrc - URL base dell'immagine (endpoint del viewer); i suoi parametri di query vengono conservati. Un URL relativo (es. `/img/abc123`) viene risolto rispetto alla location corrente; se relativo alla root (inizia con `/`, ma non con `//`), resta tale anche negli URL generati.
- * @param {(number | [number, number] | PictureSizeEntry)[]} [args.sizes=[250]] - Dimensioni renderizzate dell'immagine, in qualsiasi ordine. Ogni entry è un oggetto `{from, size}` o, per un'immagine diversa dal `baseSrc` generale, `{media, size, baseSrc}` (vedi {@link PictureSizeEntry}); un numero semplice o una coppia `[width, height]` è la scorciatoia per l'entry predefinita mobile-first (quella senza `from`), attesa esattamente una volta: se tra le entry non ne resta nessuna utilizzabile, viene emesso un avviso e la funzione restituisce `null` (default: [250])
- * @param {number|null} [args.ratio=null] - Aspect ratio predefinito (larghezza / altezza, come nella proprietà CSS `aspect-ratio`) usato per calcolare l'altezza delle size numeriche. Se null, l'altezza non viene calcolata: gli output legati all'altezza (attributo `height`, altezza nel parametro `bb`) vengono omessi e il viewer mantiene il ratio originale dell'immagine (default: null)
- * @param {number} [args.dpr=2] - Densità di pixel massima (intero): i candidati di `srcset` vengono generati per ogni densità da 1 a `dpr` (default: 2)
- * @param {[string, string|number][]} [args.imgParams=[['q','60']]] - Parametri di query (coppie `[name, value]`) aggiunti a ogni URL generato. Nei valori si possono usare i segnaposto `{w}` e `{h}` (dimensioni del candidato, già moltiplicate per la densità) e `{f}` (formato), per i servizi con convenzioni diverse da quelle del viewer interno. Se non ci sono segnaposto vengono aggiunti automaticamente `f` e `bb` (`bb=<w>x<h>`), altrimenti nessuno dei due. In assenza di altezza un parametro che vale solo `{h}` viene omesso, mentre dentro un valore più lungo `{h}` diventa vuoto (default: [['q','60']])
- * @param {string[]} [args.formats=['avif','webp','pjpg']] - Formati dell'immagine: l'ultimo viene usato per l'elemento `img` di fallback, gli altri per gli elementi `source` (default: ['avif','webp','pjpg'])
- * @param {boolean} [args.devMode=false] - Se true, `avif` viene escluso da `formats` (non supportato dall'ambiente di sviluppo locale) (default: false)
- * @param {boolean} [args.lazy=true] - Se true, l'elemento `img` riceve `loading="lazy"` (default: true)
- * @param {'high'|'low'|null} [args.fetchpriority=null] - Attributo `fetchpriority` per l'elemento `img`: usare `high` per l'immagine LCP/above-the-fold (tipicamente con `lazy: false`). Se null l'attributo viene omesso (default del browser `auto`) (default: null)
- * @param {((img: HTMLImageElement) => void) | null} [args.onLoad=null] - Chiamata al termine del caricamento dell'immagine, riceve l'elemento `img` (chiamata subito se l'immagine è già completa) (default: null)
- * @param {boolean} [args.condition=true] - Se false, la funzione restituisce `null` senza costruire nulla (default: true)
- * @param {boolean} [args.legacyMediaSyntax=false] - Se true, le condizioni media di `sizes` usano `(min-width: …)` invece della sintassi range `(width >= …)`, per i browser più vecchi (precedenti a Chrome/Edge 104, Firefox 102, Safari 16.4). Non riguarda `media` delle entry di `sizes` (default: false)
- * @param {string|null} [args.pictureExtraClass=null] - Classe/i extra per l'elemento `picture`. (default: null)
- * @param {Object<string, *>} [args.pictureExtraAttrs={}] - Attributi extra per l'elemento `picture`. (default: {})
- * @param {string|null} [args.imgExtraClass=null] - Classe/i extra per l'elemento `img`. (default: null)
- * @param {Object<string, *>} [args.imgExtraAttrs={}] - Attributi extra per l'elemento `img`. (default: {})
  * @param {string} [args.alt=''] - Testo `alt` per l'elemento `img`. (default: '')
+ * @param {string} args.baseSrc - URL base dell'immagine (endpoint del viewer); i suoi parametri di query vengono conservati. Un URL relativo (es. `/img/abc123`) viene risolto rispetto alla location corrente; se relativo alla root (inizia con `/`, ma non con `//`), resta tale anche negli URL generati.
+ * @param {boolean} [args.condition=true] - Se false, la funzione restituisce `null` senza costruire nulla (default: true)
+ * @param {boolean} [args.devMode=false] - Se true, `avif` viene escluso da `formats` (non supportato dall'ambiente di sviluppo locale) (default: false)
+ * @param {number} [args.dpr=2] - Densità di pixel massima (intero): i candidati di `srcset` vengono generati per ogni densità da 1 a `dpr` (default: 2)
+ * @param {'high'|'low'|null} [args.fetchpriority=null] - Attributo `fetchpriority` per l'elemento `img`: usare `high` per l'immagine LCP/above-the-fold (tipicamente con `lazy: false`). Se null l'attributo viene omesso (default del browser `auto`) (default: null)
+ * @param {string[]} [args.formats=['avif','webp','pjpg']] - Formati dell'immagine: l'ultimo viene usato per l'elemento `img` di fallback, gli altri per gli elementi `source` (default: ['avif','webp','pjpg'])
+ * @param {Object<string, *>} [args.imgExtraAttrs={}] - Attributi extra per l'elemento `img`. (default: {})
+ * @param {string|null} [args.imgExtraClass=null] - Classe/i extra per l'elemento `img`. (default: null)
+ * @param {[string, string|number][]} [args.imgParams=[['q','60']]] - Parametri di query (coppie `[name, value]`) aggiunti a ogni URL generato. Nei valori si possono usare i segnaposto `{w}` e `{h}` (dimensioni del candidato, già moltiplicate per la densità) e `{f}` (formato), per i servizi con convenzioni diverse da quelle del viewer interno. Se non ci sono segnaposto vengono aggiunti automaticamente `f` e `bb` (`bb=<w>x<h>`), altrimenti nessuno dei due. In assenza di altezza un parametro che vale solo `{h}` viene omesso, mentre dentro un valore più lungo `{h}` diventa vuoto (default: [['q','60']])
+ * @param {boolean} [args.lazy=true] - Se true, l'elemento `img` riceve `loading="lazy"` (default: true)
+ * @param {boolean} [args.legacyMediaSyntax=false] - Se true, le condizioni media di `sizes` usano `(min-width: …)` invece della sintassi range `(width >= …)`, per i browser più vecchi (precedenti a Chrome/Edge 104, Firefox 102, Safari 16.4). Non riguarda `media` delle entry di `sizes` (default: false)
+ * @param {((img: HTMLImageElement) => void) | null} [args.onLoad=null] - Chiamata al termine del caricamento dell'immagine, riceve l'elemento `img` (chiamata subito se l'immagine è già completa) (default: null)
+ * @param {Object<string, *>} [args.pictureExtraAttrs={}] - Attributi extra per l'elemento `picture`. (default: {})
+ * @param {string|null} [args.pictureExtraClass=null] - Classe/i extra per l'elemento `picture`. (default: null)
+ * @param {number|null} [args.ratio=null] - Aspect ratio predefinito (larghezza / altezza, come nella proprietà CSS `aspect-ratio`) usato per calcolare l'altezza delle size numeriche. Se null, l'altezza non viene calcolata: gli output legati all'altezza (attributo `height`, altezza nel parametro `bb`) vengono omessi e il viewer mantiene il ratio originale dell'immagine (default: null)
+ * @param {(number | [number, number] | PictureSizeEntry)[]} [args.sizes=[250]] - Dimensioni renderizzate dell'immagine, in qualsiasi ordine. Ogni entry è un oggetto `{from, size}` o, per un'immagine diversa dal `baseSrc` generale, `{media, size, baseSrc}` (vedi {@link PictureSizeEntry}); un numero semplice o una coppia `[width, height]` è la scorciatoia per l'entry predefinita mobile-first (quella senza `from`), attesa esattamente una volta: se tra le entry non ne resta nessuna utilizzabile, viene emesso un avviso e la funzione restituisce `null` (default: [250])
  * @returns {DomBuilderItem|null} L'elemento domBuilder `picture`, oppure `null` quando `baseSrc` manca, `condition` è false o `sizes` non contiene entry utilizzabili.
  */
 export function buildPictureTag({

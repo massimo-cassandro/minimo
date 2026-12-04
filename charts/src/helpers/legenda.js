@@ -21,28 +21,28 @@ import { createTextEl } from './create-text-element.js';
  * @example
  * // Tutti i parametri (valori di default dove previsti):
  * await legenda(chartInstance, { // istanza di MinimoCharts, OBBL
- *   height: 20, // altezza di ogni riga della legenda, FAC
- *   elements_gap: 20, // spazio orizzontale tra le voci, FAC
- *   rows_gap: 8, // spazio verticale tra le righe, FAC
- *   max_width: null, // larghezza massima, oltre la quale si va a capo, FAC
- *   lines_width: 20, // lunghezza delle forme `line`, FAC
  *   circles_radius: 20, // diametro delle forme `circle`, FAC
+ *   elements_gap: 20, // spazio orizzontale tra le voci, FAC
  *   fontAttrs: null, // attributi font dei testi, FAC
  *   fontFilePath: null, // percorso file font (solo textToPath), FAC
+ *   height: 20, // altezza di ogni riga della legenda, FAC
  *   items: [{ shape: 'line', attrs: {}, text: 'Serie 1' }], // voci della legenda, OBBL
+ *   lines_width: 20, // lunghezza delle forme `line`, FAC
+ *   max_width: null, // larghezza massima, oltre la quale si va a capo, FAC
+ *   rows_gap: 8, // spazio verticale tra le righe, FAC
  * });
  *
  * @param {import('./core.js').MinimoCharts} chartInstance - Istanza di `MinimoCharts`
  * @param {Object} params - Parametri della legenda
- * @param {number} [params.height=20] - Altezza di ogni riga della legenda in px (default: 20)
- * @param {number} [params.elements_gap=20] - Spazio orizzontale tra una voce e l'altra (default: 20)
- * @param {number} [params.rows_gap=8] - Spazio verticale tra una riga e l'altra (default: 8)
- * @param {number|null} [params.max_width=null] - Larghezza massima della legenda in px; se superata le voci vanno a capo. Con null la legenda è sempre su una riga (default: null)
- * @param {number} [params.lines_width=20] - Lunghezza delle forme di tipo `line` (default: 20)
  * @param {number} [params.circles_radius=20] - Dimensione delle forme di tipo `circle`; nonostante il nome corrisponde al diametro (default: 20)
+ * @param {number} [params.elements_gap=20] - Spazio orizzontale tra una voce e l'altra (default: 20)
  * @param {import('./core.js').ChartFontAttrs|null} [params.fontAttrs=null] - Attributi svg.js dei font dei testi; se null vengono usati quelli di default dell'istanza (default: null)
  * @param {string|null} [params.fontFilePath=null] - Percorso del file del font, per la conversione dei testi in tracciati (default: null)
+ * @param {number} [params.height=20] - Altezza di ogni riga della legenda in px (default: 20)
  * @param {LegendaItem[]} params.items - Voci della legenda, almeno una (default: [])
+ * @param {number} [params.lines_width=20] - Lunghezza delle forme di tipo `line` (default: 20)
+ * @param {number|null} [params.max_width=null] - Larghezza massima della legenda in px; se superata le voci vanno a capo. Con null la legenda è sempre su una riga (default: null)
+ * @param {number} [params.rows_gap=8] - Spazio verticale tra una riga e l'altra (default: 8)
  * @returns {Promise<import('@svgdotjs/svg.js').G>} Il gruppo svg.js della legenda
  */
 export async function legenda(chartInstance, {

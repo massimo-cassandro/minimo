@@ -58,23 +58,23 @@ export function polarToCartesianString(degrees_angle, cx, cy, circleRadius) {
  * Lo `start_angle` è il punto di inizio e `percentage` è la lunghezza percentuale dell'arco rispetto a `max_angle`.
  *
  * @param {Object} options - Opzioni di configurazione.
- * @param {number} [options.start_angle=0] - Angolo di partenza in gradi. (default: 0)
- * @param {number|null} options.percentage - Lunghezza dell'arco in percentuale (da 0 a 1).
- * @param {number} [options.max_arc=360] - L'estensione massima dell'arco in gradi. (default: 360)
  * @param {Object} options.center - Coordinate del centro.
  * @param {number|null} options.center.x - Coordinata X del centro.
  * @param {number|null} options.center.y - Coordinata Y del centro.
- * @param {number|null} options.radius - Raggio dell'arco.
  * @param {boolean} [options.clockwise=true] - Direzione oraria se true. (default: true)
+ * @param {number} [options.max_arc=360] - L'estensione massima dell'arco in gradi. (default: 360)
+ * @param {number|null} options.percentage - Lunghezza dell'arco in percentuale (da 0 a 1).
+ * @param {number|null} options.radius - Raggio dell'arco.
+ * @param {number} [options.start_angle=0] - Angolo di partenza in gradi. (default: 0)
  * @example
  * // Tutti i parametri (valori di default dove previsti):
  * calcArcCoords({
- *   start_angle: 0, // angolo di partenza (gradi), FAC
- *   percentage: 0.5, // lunghezza dell'arco (0–1), OBBL
- *   max_arc: 360, // estensione massima dell'arco (gradi), FAC
  *   center: { x: 0, y: 0 }, // coordinate del centro, OBBL
- *   radius: 100, // raggio dell'arco, OBBL
  *   clockwise: true, // direzione oraria, FAC
+ *   max_arc: 360, // estensione massima dell'arco (gradi), FAC
+ *   percentage: 0.5, // lunghezza dell'arco (0–1), OBBL
+ *   radius: 100, // raggio dell'arco, OBBL
+ *   start_angle: 0, // angolo di partenza (gradi), FAC
  * });
  *
  * @returns {{arc_length: number, start: {x: number, y: number}, end: {x: number, y: number}}} Coordinate di inizio, fine e lunghezza.
@@ -156,8 +156,8 @@ export function getElementFromContainer(container) {
  * Analizza il contenitore e restituisce informazioni sulle sue dimensioni, eseguendo alcune azioni di base.
  * @param {Object} params - Parametri di input.
  * @param {string|HTMLElement|null} [params.container=null] - Il contenitore del grafico. (default: null)
- * @param {number|null} [params.width=null] - Larghezza predefinita (opzionale). (default: null)
  * @param {number|null} [params.height=null] - Altezza predefinita (opzionale). (default: null)
+ * @param {number|null} [params.width=null] - Larghezza predefinita (opzionale). (default: null)
  * @returns {[HTMLElement|null, number|null, number|null]} Un array contenente l'elemento, la larghezza e l'altezza.
  */
 export function parseContainer({ container = null, width = null, height = null }) {
@@ -179,8 +179,8 @@ export function parseContainer({ container = null, width = null, height = null }
  * la promise resta in sospeso.
  * @param {Element|null} containerElement - L'elemento container (può essere null).
  * @param {Object} [size] - Dimensioni già note. (default: {})
- * @param {number|null} [size.width=null] - Larghezza già nota (se valida, non si attende il container). (default: null)
  * @param {number|null} [size.height=null] - Altezza già nota (se valida, non si attende il container). (default: null)
+ * @param {number|null} [size.width=null] - Larghezza già nota (se valida, non si attende il container). (default: null)
  * @param {boolean} [debug=false] - Se true, logga in console quando l'attesa ha inizio. (default: false)
  * @returns {Promise<{width: number, height: number}>} Le dimensioni effettive una volta disponibili.
  */

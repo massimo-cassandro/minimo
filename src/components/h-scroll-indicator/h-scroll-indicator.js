@@ -411,10 +411,10 @@ function toElements(target) {
  * @example
  * // Tutti i parametri (valori di default):
  * hScrollIndicator(el, {
- *   position: 'top', // 'top' | 'bottom' | 'both', FAC
- *   sticky: false, // indicatore superiore sticky durante lo scroll della pagina, FAC
  *   className: null, // classi aggiuntive dell'indicatore, FAC
  *   debug: false, // avvisi sui parametri non riconosciuti anche in produzione, FAC
+ *   position: 'top', // 'top' | 'bottom' | 'both', FAC
+ *   sticky: false, // indicatore superiore sticky durante lo scroll della pagina, FAC
  * });
  *
  * @example

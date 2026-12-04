@@ -12,10 +12,10 @@ import { classnames } from '../../utilities/classnames.js';
  * (ripristinato da `removeOverlay`). Con un contesto scorrevole, l'overlay copre solo
  * l'area visibile iniziale e scorre insieme al contenuto.
  * @param {Object} [options={}] - Opzioni (default: {})
+ * @param {string|null} [options.className=null] - Classi aggiuntive, che si sommano a quella dell'overlay (default: null)
+ * @param {Node|string|null} [options.content=null] - Contenuto opzionale: un nodo DOM o una stringa HTML (default: null)
  * @param {HTMLElement} [options.context=document.body] - Elemento a cui aggiungere l'overlay (default: document.body)
  * @param {boolean} [options.scroll_lock=false] - Se true, blocca lo scroll del body tramite `overflow-hidden` (default: false)
- * @param {Node|string|null} [options.content=null] - Contenuto opzionale: un nodo DOM o una stringa HTML (default: null)
- * @param {string|null} [options.className=null] - Classi aggiuntive, che si sommano a quella dell'overlay (default: null)
  * @returns {HTMLDivElement} L'elemento overlay creato
  * @example
  * overlay({

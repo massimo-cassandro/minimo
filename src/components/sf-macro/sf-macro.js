@@ -11,29 +11,29 @@ import './sf-macro.css';
 /**
  * Inizializza i campi collection macro di Symfony (fieldset ripetibili).
  * @param {Object} [options={}] (default: {})
- * @param {string} [options.wrapper_selector='.sf-macro-wrapper'] - Selettore dell'elemento wrapper esterno. (default: '.sf-macro-wrapper')
- * @param {string} [options.row_selector='.sf-macro-riga'] - Selettore di ogni riga ripetibile. (default: '.sf-macro-riga')
- * @param {string} [options.closeBtnClass='sf-macro-close-btn'] - Nome della classe del pulsante di rimozione riga. (default: 'sf-macro-close-btn')
- * @param {string} [options.addBtnClass='sf-macro-riga-add'] - Nome della classe del pulsante di aggiunta riga. (default: 'sf-macro-riga-add')
- * @param {string} [options.containerClass='sf-macro-container'] - Nome della classe del contenitore delle righe. (default: 'sf-macro-container')
  * @param {((newRow: Element | null, addBtn: Element | null) => void) | null} [options.add_callback=null] - Chiamata dopo l'aggiunta di una riga; riceve la nuova riga e il pulsante di aggiunta. (default: null)
- * @param {((row: Element | null, closeBtn: Element | null) => boolean | Promise<boolean>) | null} [options.preDelCallback=null] - Chiamata alla pressione del pulsante di rimozione riga, prima che la riga venga rimossa; riceve la riga e il pulsante di chiusura. Può restituire una Promise (ad es. per attendere una finestra di conferma): la riga viene rimossa solo se il valore risolto non è `false`. (default: null)
+ * @param {string} [options.addBtnClass='sf-macro-riga-add'] - Nome della classe del pulsante di aggiunta riga. (default: 'sf-macro-riga-add')
+ * @param {string} [options.closeBtnClass='sf-macro-close-btn'] - Nome della classe del pulsante di rimozione riga. (default: 'sf-macro-close-btn')
+ * @param {string} [options.containerClass='sf-macro-container'] - Nome della classe del contenitore delle righe. (default: 'sf-macro-container')
  * @param {((row: Element | null, closeBtn: Element | null) => void) | null} [options.del_callback=null] - Chiamata dopo la rimozione di una riga; riceve la riga rimossa (ormai scollegata) e il pulsante di chiusura. (default: null)
  * @param {boolean} [options.insertAtTop=false] - Se true, le nuove righe vengono inserite in cima. (default: false)
+ * @param {((row: Element | null, closeBtn: Element | null) => boolean | Promise<boolean>) | null} [options.preDelCallback=null] - Chiamata alla pressione del pulsante di rimozione riga, prima che la riga venga rimossa; riceve la riga e il pulsante di chiusura. Può restituire una Promise (ad es. per attendere una finestra di conferma): la riga viene rimossa solo se il valore risolto non è `false`. (default: null)
+ * @param {string} [options.row_selector='.sf-macro-riga'] - Selettore di ogni riga ripetibile. (default: '.sf-macro-riga')
+ * @param {string} [options.wrapper_selector='.sf-macro-wrapper'] - Selettore dell'elemento wrapper esterno. (default: '.sf-macro-wrapper')
  * @returns {void}
  *
  * @example
  * // Tutti i parametri (valori di default dove previsti):
  * sf_macro({
- *   wrapper_selector: '.sf-macro-wrapper', // selettore del wrapper esterno, FAC
- *   row_selector: '.sf-macro-riga', // selettore delle righe ripetibili, FAC
- *   closeBtnClass: 'sf-macro-close-btn', // classe del pulsante di rimozione, FAC
- *   addBtnClass: 'sf-macro-riga-add', // classe del pulsante di aggiunta, FAC
- *   containerClass: 'sf-macro-container', // classe del contenitore delle righe, FAC
  *   add_callback: null, // callback(newRow, addBtn) dopo l'aggiunta, FAC
- *   preDelCallback: null, // callback(row, closeBtn) prima della rimozione (false = annulla), FAC
+ *   addBtnClass: 'sf-macro-riga-add', // classe del pulsante di aggiunta, FAC
+ *   closeBtnClass: 'sf-macro-close-btn', // classe del pulsante di rimozione, FAC
+ *   containerClass: 'sf-macro-container', // classe del contenitore delle righe, FAC
  *   del_callback: null, // callback(row, closeBtn) dopo la rimozione, FAC
  *   insertAtTop: false, // nuove righe in cima, FAC
+ *   preDelCallback: null, // callback(row, closeBtn) prima della rimozione (false = annulla), FAC
+ *   row_selector: '.sf-macro-riga', // selettore delle righe ripetibili, FAC
+ *   wrapper_selector: '.sf-macro-wrapper', // selettore del wrapper esterno, FAC
  * });
  *
  * @example

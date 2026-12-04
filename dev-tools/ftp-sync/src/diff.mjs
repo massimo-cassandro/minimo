@@ -35,25 +35,25 @@ const depth = rel => rel.split('/').length;
  * remota; in assenza di una voce nel file di stato si confronta solo la dimensione.
  *
  * @param {Object} params
+ * @param {Array<string|RegExp>} params.alwaysLoad - File da caricare sempre (default: [])
+ * @param {boolean} params.deleteRemote - Cancella i file remoti non presenti in locale (default: true)
+ * @param {boolean} params.full - Ricarica tutto (default: false)
  * @param {import('./local-files.mjs').LocalScan} params.local - File locali (con hash se `uniqueName: false`)
  * @param {import('./remote-files.mjs').RemoteScan} params.remote - File remoti
  * @param {Object<string, {hash: string, size: number}>|null} params.state - File di stato (default: null)
  * @param {boolean} params.uniqueName - Ogni file ha un hash nel nome (default: false)
- * @param {Array<string|RegExp>} params.alwaysLoad - File da caricare sempre (default: [])
- * @param {boolean} params.deleteRemote - Cancella i file remoti non presenti in locale (default: true)
- * @param {boolean} params.full - Ricarica tutto (default: false)
  * @returns {Diff}
  *
  * @example
  * // Tutti i parametri (valori di default dove previsti):
  * computeDiff({
+ *   alwaysLoad: [], // file da caricare sempre, FAC
+ *   deleteRemote: true, // cancellazione dei file remoti obsoleti, FAC
+ *   full: false, // ricarica tutto, FAC
  *   local: localScan, // file locali, OBBL
  *   remote: remoteScan, // file remoti, OBBL
  *   state: null, // file di stato, FAC
  *   uniqueName: false, // confronto solo per nome, FAC
- *   alwaysLoad: [], // file da caricare sempre, FAC
- *   deleteRemote: true, // cancellazione dei file remoti obsoleti, FAC
- *   full: false, // ricarica tutto, FAC
  * });
  */
 export function computeDiff({

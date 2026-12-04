@@ -13,8 +13,8 @@ import { styleText } from 'util';
  * per non attivare inutilmente il watcher di webpack.
  *
  * @param {object} [options]
- * @param {string} [options.src] modulo JS con l'export default delle custom media
  * @param {string} [options.dest] file css da generare (default: file in `src` con estensione cambiata in `.css`)
+ * @param {string} [options.src] modulo JS con l'export default delle custom media
  * @returns {Promise<boolean>} `true` se il file è stato riscritto
  *
  * @example

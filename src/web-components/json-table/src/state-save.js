@@ -309,9 +309,9 @@ export function isReferrerAllowed(referrers, referrer, currentHref, navigationTy
  *
  * @param {string|null} raw - Contenuto dello storage
  * @param {Object} opts
- * @param {string} opts.sig - Firma delle colonne correnti (vedi `colsSignature`)
  * @param {number} [opts.maxAge=0] - Durata massima in secondi, 0 = nessuna scadenza (default: 0)
  * @param {number} [opts.now=Date.now()] - Timestamp corrente in ms (default: Date.now())
+ * @param {string} opts.sig - Firma delle colonne correnti (vedi `colsSignature`)
  * @returns {{state: SavedState|null, reason: string|null}} Lo stato normalizzato, oppure `null` con il motivo dello scarto
  *   (`reason` è `null` anche quando non c'è nessuno stato salvato)
  *

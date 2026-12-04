@@ -86,19 +86,19 @@ import { buildSections, resolveConfig } from './src/resolve-config.js';
  * @example
  * // Tutti i parametri (valori di default dove previsti):
  * initCookieConsent({
- *   privacyPolicyUrl: '/privacy-policy', // URL pagina privacy, FAC
- *   modules: { // moduli opzionali, FAC
- *     recaptcha: { enabled: false, siteKey: '' }, // reCAPTCHA v3, FAC
- *     analytics: { enabled: false, measurementId: '' }, // GA4, FAC
- *     googleMaps: { enabled: false }, // Google Maps, FAC
- *   },
- *   services: {}, // servizi personalizzati, FAC
- *   cookies: { necessary: [], functionality: [], analytics: [] }, // righe del sito, FAC
  *   categories: {}, // testi e opzioni delle categorie, FAC
+ *   cookies: { necessary: [], functionality: [], analytics: [] }, // righe del sito, FAC
  *   cookieTableHeaders: {}, // intestazioni della tabella, FAC
  *   guiOptions: {}, // opzioni grafiche vanilla-cookieconsent, FAC
- *   onConsent: undefined, // callback al consenso, FAC
+ *   modules: { // moduli opzionali, FAC
+ *     analytics: { enabled: false, measurementId: '' }, // GA4, FAC
+ *     googleMaps: { enabled: false }, // Google Maps, FAC
+ *     recaptcha: { enabled: false, siteKey: '' }, // reCAPTCHA v3, FAC
+ *   },
  *   onChange: undefined, // callback alla modifica, FAC
+ *   onConsent: undefined, // callback al consenso, FAC
+ *   privacyPolicyUrl: '/privacy-policy', // URL pagina privacy, FAC
+ *   services: {}, // servizi personalizzati, FAC
  * });
  * @param {CookieConsentConfig} [config] - Configurazione (default: {})
  * @returns {Promise<typeof CookieConsent>} - L'API di vanilla-cookieconsent (es. per `showPreferences()`)
