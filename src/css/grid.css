@@ -1,11 +1,10 @@
-/* TODO[epic=v2] unificare regole comuni flex e grid */
-
 /*
   - `.grid`: colonne con passaggi impliciti (1 → 2 da medium → 4 da large),
     `.grid-{n}` e `.span-{n}` agiscono da large in su
   - `.grid-responsive`: nessun passaggio implicito (1 colonna finché non indicato altro),
     colonne e span si impostano per breakpoint con le classi di grid-responsive.css
     (`.grid-xs-{n}`, `.grid-md-{n}`, `.span-lg-{n}`, ecc.), utilizzabili anche con `.grid`
+  - classi di utilità comuni a flex e grid (allineamenti, gap): v. grid-flex-responsive-utilities.css
 */
 
 /* regole comuni (specificità zero, facilmente sovrascrivibili) */
@@ -18,10 +17,6 @@
   gap: var(--flex-grid-gap);
   /* align-items: center; */
   /* justify-items: start; */
-
-  &.justify-content-end {
-    justify-content: end;
-  }
 }
 
 /* grid items: specificità di `.grid > .classe`, prevalgono sugli span */
@@ -99,9 +94,3 @@
   grid-column-start: 1;
 }
 
-.justify-self-end {
-  justify-self: end;
-}
-.justify-self-start {
-  justify-self: start;
-}

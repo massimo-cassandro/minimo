@@ -42,7 +42,7 @@ La cartella [`dev-tools`](./dev-tools/README.md) contiene un insieme di utilità
 
 ## Grid
 
-File: `src/css/grid.css` e `src/css/grid-responsive.css` (vanno importati entrambi, in quest'ordine; `minimo.css` li include già).
+File: `src/css/grid.css`, `src/css/grid-responsive.css` e `src/css/grid-flex-responsive-utilities.css` (vanno importati tutti, in quest'ordine; `minimo.css` li include già). Le classi di allineamento e gap sono in comune con `.flex` (v. [Utilità flex e grid](#utilità-flex-e-grid)).
 
 Due classi contenitore, con le stesse regole di base (`display: grid`, colonne di uguale larghezza, `gap: var(--flex-grid-gap)`):
 
@@ -77,11 +77,36 @@ Utilizzabili sia con `.grid-responsive` che con `.grid` (in questo caso sovrascr
 - `.grid-full-row` (figlio): occupa tutta la riga
 - `.grid-item-last` (figlio): si posiziona nell'ultima colonna
 - `.grid-new-row`: inizia una nuova riga
-- `.justify-content-end` (contenitore), `.justify-self-start`, `.justify-self-end`
 
 Le regole di base hanno specificità zero (`:where()`) e si possono sovrascrivere facilmente.
 
 `grid-responsive.css` è generato da `npm run build-grid-responsive-css` (`scripts/build-grid-responsive-css.mjs`, dove si configurano breakpoint e intervalli di colonne e span): non modificarlo a mano.
+
+## Utilità flex e grid
+
+File: `src/css/grid-flex-responsive-utilities.css`, da importare dopo `flex.css` e/o `grid.css` (`minimo.css` lo include già).
+
+Classi del contenitore, valide con `.flex`, `.grid` e `.grid-responsive` (specificità 0,2,0: prevalgono sulle regole base indipendentemente dall'ordine degli import):
+
+- `.align-items-{start|center|end|stretch|baseline}`
+- `.justify-content-{start|center|end|space-between|space-around|space-evenly}`
+- `.align-content-{start|center|end|space-between}`
+- `.gap-{0|2}`, `.row-gap-{0|2}`, `.column-gap-{0|2}` (multipli di `--flex-grid-gap`)
+
+Classi degli elementi figli (globali):
+
+- `.align-self-{start|center|end|stretch}`
+- `.justify-self-{start|center|end|stretch}` (senza effetto negli elementi flex)
+
+Ogni classe ha la variante responsive con l'infisso del breakpoint (`sm`, `md`, `lg`, `xl`, `xxl`, stessi valori delle classi responsive della grid), es. `.align-items-md-center`, `.justify-content-lg-space-between`, `.gap-md-2`, `.align-self-xl-end`. La cascata è mobile-first.
+
+```html
+<div class="flex justify-content-space-between align-items-md-center">…</div>
+```
+
+`.justify-content-flex-end` è stata sostituita da `.justify-content-end`.
+
+Il file è generato da `npm run build-grid-flex-responsive-utilities-css` (`scripts/build-grid-flex-responsive-utilities-css.mjs`, dove si configurano breakpoint e classi): non modificarlo a mano.
 
 ## Documentazione e demo
 

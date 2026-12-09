@@ -32,6 +32,7 @@ minimo/
 │   │   ├── buttons/                # buttons, status-buttons, btn-close, ...
 │   │   ├── badge.css, text.css, anchors.css, headings.css, alerts.css
 │   │   ├── icons.css, svg.css, table.css, flex.css, grid.css, details.css
+│   │   ├── grid-responsive.css, grid-flex-responsive-utilities.css  # generati da scripts/build-*.mjs (npm run build-grid-responsive-css / build-grid-flex-responsive-utilities-css); il secondo contiene le utilità comuni a flex e grid (allineamenti, gap) con varianti per breakpoint
 │   │   └── dimensions.css, display.css, margin-padding.css, overflow.css, position.css, visibility.css
 │   ├── icons/                      # SVG (Phosphor icons)
 │   ├── utilities/                  # utilità JS
@@ -329,7 +330,6 @@ Da affrontare con calma in futuro (eventualmente con una utility condivisa che r
 | [src/custom-media.css](src/custom-media.css#L1) | 1 | da rivedere: valutare rinomina breakpoint in nomi semantici per evitare collisioni con la scala `sizes`; impatto su molti file consumer e sul template personalizzabile dall'utente |
 | [src/css/visibility.css](src/css/visibility.css#L21) | 21 | da rivedere |
 | [src/css/alerts.css](src/css/alerts.css#L61) | 61, 83 | `*:not(.btn-close)` con `color !important` su tutti i discendenti (pulsanti, badge, campi, utility `.text-*`): da rivedere; alerts links da completare |
-| [src/css/grid.css](src/css/grid.css#L1) | 1 | unificare regole comuni con flex |
 | [src/css/anchors.css](src/css/anchors.css#L1) | 1, 4, 38 | rivedere e completare; sostituire colori con custom props specifiche |
 | [src/css/table.css](src/css/table.css#L10) | 10 | opzione per alternate row color |
 | [src/css/text.css](src/css/text.css#L7) | 7 | rivedere |

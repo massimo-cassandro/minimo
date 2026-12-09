@@ -1,6 +1,6 @@
 {
   "name": "@massimo-cassandro/minimo",
-  "version": "1.83.4",
+  "version": "1.83.5",
   "description": "Light css framework & utilities",
   "type": "module",
   "main": "./src/index.js",
@@ -58,6 +58,7 @@
     "prepack": "npm run generate:types",
     "build custom media": "node ./dev-tools/custom-media-builder/custom-media-builder.mjs --src=./src/custom-media.js",
     "build-grid-responsive-css": "node ./scripts/build-grid-responsive-css.mjs",
+    "build-grid-flex-responsive-utilities-css": "node ./scripts/build-grid-flex-responsive-utilities-css.mjs",
     "check unresolved props": "node ./dev-tools/design-tokens-builder/check-unresolved-custom-props.mjs --config ./design-tokens/tokens-config.mjs",
     "test": "node --test \"test/**/*.test.mjs\"",
     "test sideEffects tree-shaking": "node ./test/sideEffects-tree-shaking/run-test.mjs",

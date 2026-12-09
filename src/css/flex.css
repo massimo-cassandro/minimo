@@ -1,4 +1,4 @@
-/* TODO[epic=v2] unificare regole comuni flex e grid */
+/* classi di utilità (allineamenti, gap): v. grid-flex-responsive-utilities.css */
 
 .flex {
   display: flex;
@@ -7,39 +7,4 @@
   align-content: flex-start;
   align-items: flex-start;
   justify-content: flex-start;
-
-  &.align-items-center {
-    align-items: center;
-  }
-
-  &.gap-0 {
-    gap: 0;
-  }
-
-  &.gap-2 {
-    gap: calc(var(--flex-grid-gap) * 2);
-  }
-  &.column-gap-2 {
-    column-gap: calc(var(--flex-grid-gap) * 2);
-  }
-
-  &.justify-content-space-between {
-    justify-content: space-between;
-  }
-  &.justify-content-flex-end {
-    justify-content: flex-end;
-  }
-  &.justify-content-center {
-    justify-content: center;
-  }
-
-}
-
-/* utilizzata anche da grid */
-
-.align-self-center {
-  align-self: center;
-}
-.align-self-end {
-  align-self: end;
 }
