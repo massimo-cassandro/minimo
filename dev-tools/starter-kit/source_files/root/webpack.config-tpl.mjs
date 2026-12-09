@@ -1,5 +1,5 @@
 // webpack.config.mjs __project_name__
-// v.3.6
+// v.3.7
 import path from 'path';
 import { fileURLToPath } from 'url';
 import webpack from 'webpack';
