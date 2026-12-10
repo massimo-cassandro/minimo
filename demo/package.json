@@ -10,7 +10,7 @@
   },
   "devDependencies": {
     "@babel/core": "^8.0.7",
-    "@babel/preset-env": "^8.0.7",
+    "@babel/preset-env": "^8.1.4",
     "@csstools/postcss-global-data": "^4.0.0",
     "@principalstudio/html-webpack-inject-preload": "^1.2.7",
     "autoprefixer": "^10.6.1",
