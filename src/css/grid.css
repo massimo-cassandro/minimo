@@ -29,6 +29,11 @@
   }
 }
 
+.grid-new-row {
+  grid-column-start: 1;
+}
+
+
 /* passaggi impliciti, solo per .grid */
 .grid {
 
@@ -89,8 +94,3 @@
     }
   } /* end @media */
 }
-
-.grid-new-row {
-  grid-column-start: 1;
-}
-

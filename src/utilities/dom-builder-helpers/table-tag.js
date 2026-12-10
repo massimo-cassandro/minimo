@@ -41,6 +41,19 @@
  */
 
 /**
+ * @typedef {Object} TableCaption
+ * @property {string | string[] | null} [class=null] - Classname della caption (default: null)
+ * @property {Record<string, any>} [attrs] - Attributi opzionali della caption (default: null)
+ * @property {TableCellContent} content - Contenuto della caption: testo, html, `Node`, funzione, oggetto o array domBuilder.
+ */
+
+/**
+ * @typedef {string | number | Node | Function | DomBuilderItem[] | TableCaption} TableCaptionInput
+ * Caption in forma abbreviata (= `content`) o estesa (oggetto `TableCaption`).
+ * Per usare un singolo oggetto domBuilder come contenuto indicarlo in forma estesa: `{ content: { tag: ... } }`.
+ */
+
+/**
  * @typedef {TableCellInput[] | TableRowInput[] | TableSection} TableSectionInput
  * Sezione in forma abbreviata o estesa:
  * - array piatto di celle → una sola riga
@@ -178,6 +191,31 @@ function buildSection(tag, sectionInput) {
 
 
 /**
+ * Costruisce l'item domBuilder della caption.
+ *
+ * @param {TableCaptionInput | null} captionInput
+ * @returns {DomBuilderItem | null} `null` se la caption non è definita.
+ */
+function buildCaption(captionInput) {
+
+  if (captionInput == null || captionInput === '') {
+    return null;
+  }
+
+  const caption = isPlainObject(captionInput)
+    ? /** @type {TableCaption} */ (captionInput)
+    : { content: /** @type {TableCellContent} */ (captionInput) };
+
+  return {
+    tag: 'caption',
+    class: caption.class ?? undefined,
+    attrs: caption.attrs,
+    content: normalizeCellContent(caption.content)
+  };
+}
+
+
+/**
  * Table builder
  * Restituisce un oggetto domBuilder per una tabella.
  *
@@ -186,8 +224,12 @@ function buildSection(tag, sectionInput) {
  * - riga: array di celle, oppure oggetto `{ cells, class, attrs }`
  * - sezione: array piatto di celle (una sola riga), array di righe, oppure oggetto `{ rows | cells, class, attrs }`
  *
+ * Anche `caption` accetta il solo contenuto (stringa, numero, `Node`, funzione o array domBuilder)
+ * oppure un oggetto `{ content, class, attrs }`.
+ *
  * @param {Object} args
  * @param {Record<string, any>} [args.attrs] - Oggetto opzionale di attributi del tag table (default: null)
+ * @param {TableCaptionInput | null} [args.caption=null] - Caption opzionale della tabella (default: null)
  * @param {string | string[]} [args.classname='table'] - Classe del tag table (default: 'table')
  * @param {TableSectionInput | null} [args.tbody=null] - Oggetto opzionale per il tag tbody (default: null)
  * @param {TableSectionInput | null} [args.tfoot=null] - Oggetto opzionale per il tag tfoot (default: null)
@@ -197,6 +239,7 @@ function buildSection(tag, sectionInput) {
  * // Tutti i parametri (valori di default dove previsti):
  * buildTableTag({
  *   attrs: null, // attributi del tag table, FAC
+ *   caption: null, // contenuto o oggetto { content, class, attrs } della caption, FAC
  *   classname: 'table', // classe del tag table, FAC
  *   tbody: null, // celle/righe del tbody, FAC
  *   tfoot: null, // celle/righe del tfoot, FAC
@@ -207,6 +250,7 @@ function buildSection(tag, sectionInput) {
  * buildTableTag({
  *   classname: 'table', // default: 'table'
  *   attrs: { id: 'my-table' }, // default: null
+ *   caption: 'Elenco ordini', // oppure { content: 'Elenco ordini', class: 'text-start' }; default: null
  *
  *   // array piatto di celle: una sola riga (caso più comune)
  *   thead: ['Nome', 'Email', { content: 'Importo', class: 'text-end' }],
@@ -250,6 +294,7 @@ function buildSection(tag, sectionInput) {
 export function buildTableTag({
   classname = 'table',
   attrs,
+  caption = null,
   thead = null,
   tbody = null,
   tfoot = null
@@ -260,6 +305,7 @@ export function buildTableTag({
     class: classname,
     attrs: attrs,
     children: [
+      buildCaption(caption), // la caption deve essere il primo figlio di table
       buildSection('thead', thead),
       buildSection('tbody', tbody),
       buildSection('tfoot', tfoot)

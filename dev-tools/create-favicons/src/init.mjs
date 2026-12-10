@@ -1,4 +1,4 @@
-/* eslint-env node */
+/* global process */
 
 import { URL } from 'url';
 import * as fs from 'fs';

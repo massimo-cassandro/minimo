@@ -168,6 +168,9 @@ const defaults = {
  * espande le proprietà `@param` con notazione puntata (necessarie perché IntelliSense dell'editor elenchi
  * ogni proprietà) solo quando il tipo base è il letterale `object`; un typedef con nome darebbe errore (TS8032).
  * @param {object} [params] - Parametri del dialog (uniti ai default in base al tipo) (default: {})
+ * @param {string} [params.type] - Tipo di dialog: `success`, `error`, `warning`, `info` o `confirm`.
+ * @param {string | null} [params.title] - testo del titolo
+ * @param {string | null} [params.mes] - messaggio di testo (semplice o html) (default: null)
  * @param {string | null} [params.altIcon] - Markup dell'icona alternativa, usata al posto di `icon` quando `useAltIcon` è `true`.
  * @param {boolean} [params.animation] - se true, il dialog viene animato (default: true)
  * @param {((arg?: *) => void) | null} [params.callback] - callback opzionale invocata dopo la scelta dell'utente (default: null)
@@ -179,7 +182,6 @@ const defaults = {
  * @param {string | null} [params.extraClass] - classe extra opzionale del dialog (default: null)
  * @param {string | null} [params.headingClass] - classe extra opzionale per il titolo (default: null)
  * @param {string | null} [params.icon] - Markup dell'icona usata per il dialog; di default è l'icona del tipo.
- * @param {string | null} [params.mes] - messaggio di testo (semplice o html) (default: null)
  * @param {string} [params.okBtnClass] - classe alternativa per il pulsante 'ok'. Sostituisce quella predefinita
  * @param {string} [params.okBtnText] - testo del pulsante 'ok' (default: 'OK')
  * @param {(() => void) | null} [params.onClose] - callback opzionale alla chiusura del dialog (default: null)
@@ -187,8 +189,6 @@ const defaults = {
  * @param {boolean} [params.showMarks] - se true, vengono mostrate le icone (default: true)
  * @param {string | null} [params.textClass] - classe extra opzionale per il testo (default: null)
  * @param {number | null} [params.timer] - timer di chiusura automatica (ms). `null` per disattivarlo (default: null, tranne il tipo 'success' che ha 4000)
- * @param {string | null} [params.title] - testo del titolo
- * @param {string} [params.type] - Tipo di dialog: `success`, `error`, `warning`, `info` o `confirm`.
  * @param {boolean} [params.useAltIcon] - Se `true`, usa `altIcon` al posto di `icon` (ad es. l'icona `danger` su un dialog `warning`, o l'icona `warning` su un dialog `confirm`) (default: false)
  * @example
  * // Tutti i parametri (valori di default dove previsti):
