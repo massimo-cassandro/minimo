@@ -87,7 +87,7 @@ export default {
       },
       color: {
         $type: 'color',
-        $value: '{text.color}'
+        $value: '{body.text.color}'
       },
       background: {
         color: {
@@ -109,7 +109,7 @@ export default {
       },
       color: {
         $type: 'color',
-        $value: '{text.color}'
+        $value: '{body.text.color}'
       },
       background: {
         color: {

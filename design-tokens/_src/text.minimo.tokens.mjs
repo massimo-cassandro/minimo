@@ -18,10 +18,6 @@ export default {
       $type: 'color',
       $value: '#ffffff'
     },
-    color: {
-      $type: 'color',
-      $value: '#000'
-    },
     selected: {
       background: {
         color: {
@@ -31,7 +27,7 @@ export default {
       },
       color: {
         $type: 'color',
-        $value: '{body.text}'
+        $value: '{body.text.color}'
       }
     }
   }

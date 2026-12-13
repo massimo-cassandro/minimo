@@ -19,7 +19,7 @@
       },
       "color": {
         "$type": "color",
-        "$value": "{text.color}"
+        "$value": "{body.text.color}"
       }
     },
     "group": {
@@ -52,7 +52,7 @@
       "text": {
         "color": {
           "$type": "color",
-          "$value": "{text.color}"
+          "$value": "{body.text.color}"
         }
       },
       "font": {
@@ -338,7 +338,7 @@
       },
       "color": {
         "$type": "color",
-        "$value": "{text.color}"
+        "$value": "{body.text.color}"
       }
     },
     "end": {

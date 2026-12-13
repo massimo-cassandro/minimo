@@ -9,6 +9,12 @@ export default {
         $type: 'color',
         $value: '#000'
       }
+    },
+    text: {
+      color: {
+        $type: 'color',
+        $value: '#fff'
+      }
     }
   }
 };

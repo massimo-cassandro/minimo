@@ -2930,7 +2930,7 @@ Definite in `json-table.minimo.tokens.mjs` (namespace `--jt-*`):
 | `--jt-mini-nav-input-border-width` | `1px` |
 | `--jt-mini-nav-input-focus-border-style` | `solid` (sottolineatura con il focus, al posto dell'outline) |
 | `--jt-mini-nav-input-line-height` | `1` |
-| `--jt-mini-nav-option-active-outline-color` | `{text.color}` (opzione attiva da tastiera) |
+| `--jt-mini-nav-option-active-outline-color` | `{body.text.color}` (opzione attiva da tastiera) |
 | `--jt-mini-nav-option-active-outline-offset` | `-2px` |
 | `--jt-mini-nav-option-active-outline-width` | `2px` |
 | `--jt-mini-nav-option-current-background-color` | `{jt.pagination.current.background.color}` |
@@ -2951,7 +2951,7 @@ Definite in `json-table.minimo.tokens.mjs` (namespace `--jt-*`):
 | `--jt-mini-nav-popover-border-color` | `{jt.pagination.border.color}` |
 | `--jt-mini-nav-popover-border-width` | `{jt.pagination.border.width}` |
 | `--jt-mini-nav-popover-box-shadow` | `{box-shadow.base}` |
-| `--jt-mini-nav-popover-color` | `{text.color}` |
+| `--jt-mini-nav-popover-color` | `{body.text.color}` |
 | `--jt-mini-nav-popover-columns` | `5` (colonne della griglia delle pagine suggerite) |
 | `--jt-mini-nav-popover-font-size` | `{jt.pagination.font.size}` |
 | `--jt-mini-nav-popover-gap` | `{size.xxs}` |

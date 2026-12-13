@@ -23,7 +23,7 @@ export default {
       },
       color: {
         $type: 'color',
-        $value: '{text.color}'
+        $value: '{body.text.color}'
       },
       outer: {
         padding: {
@@ -401,7 +401,7 @@ export default {
         },
         color: {
           $type: 'color',
-          $value: '{text.color}'
+          $value: '{body.text.color}'
         },
         border: {
           width: {
@@ -480,7 +480,7 @@ export default {
             },
             color: {
               $type: 'color',
-              $value: '{text.color}'
+              $value: '{body.text.color}'
             },
             offset: {
               $type: 'dimension',

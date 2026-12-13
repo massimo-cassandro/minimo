@@ -46,7 +46,7 @@
 
     @media (hover: hover) { /* @media (any-hover: hover) { */
       &:hover {
-        background-color: color-mix(in srgb, var(--text-color) 10%, transparent);
+        background-color: color-mix(in srgb, var(--body-text-color) 10%, transparent);
       }
     }
 

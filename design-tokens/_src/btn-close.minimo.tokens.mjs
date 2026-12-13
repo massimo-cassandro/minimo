@@ -33,7 +33,7 @@ export default {
       },
       icon: {
         color: {
-          $value: '{text.color}',
+          $value: '{body.text.color}',
           $type: 'color'
         },
         bar: {

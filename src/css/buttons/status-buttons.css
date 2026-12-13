@@ -123,7 +123,7 @@
 
     &:active {
       --_button-bg-color: color-mix(in srgb, var(--_button-bg-color) 30%, transparent);
-      --_button-fg-color: var(--text-color);
+      --_button-fg-color: var(--body-text-color);
     }
   }
 } */

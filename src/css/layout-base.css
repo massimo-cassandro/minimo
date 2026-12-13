@@ -7,7 +7,7 @@ html, body {
   font-family: var(--font-family);
   font-style: var(--font-style-base);
   line-height: var(--line-height-base);
-  color: var(--text-color);
+  color: var(--body-text-color);
   accent-color: var(--accent);
   background-color: var(--body-background-color);
 

@@ -13,7 +13,7 @@ export default {
         }
       },
       color: {
-        $value: '{text.color}',
+        $value: '{body.text.color}',
         $type: 'color'
       }
     },
@@ -49,7 +49,7 @@ export default {
 
       text: {
         color: {
-          $value: '{text.color}',
+          $value: '{body.text.color}',
           $type: 'color'
         }
       },
@@ -353,7 +353,7 @@ export default {
         }
       },
       color: {
-        $value: '{text.color}',
+        $value: '{body.text.color}',
         $type: 'color'
       }
     },

@@ -233,7 +233,7 @@ npm run upd@m                 # Aggiorna dipendenze
 
 ## Indipendenza dei design token nei componenti
 
-Ogni componente/web-component con CSS (`src/components/*`, `src/web-components/*`) deve essere indipendente dal resto di minimo dal punto di vista dei design token: il CSS del componente fa riferimento **solo** alle proprie custom properties, namespaced sul componente (es. `--malert-*`, `--inner-nav-*`), mai a token generici di minimo referenziati direttamente (es. `--size-lg`, `--text-color`).
+Ogni componente/web-component con CSS (`src/components/*`, `src/web-components/*`) deve essere indipendente dal resto di minimo dal punto di vista dei design token: il CSS del componente fa riferimento **solo** alle proprie custom properties, namespaced sul componente (es. `--malert-*`, `--inner-nav-*`), mai a token generici di minimo referenziati direttamente (es. `--size-lg`, `--body-text-color`).
 
 A questo scopo ogni cartella componente/web-component ha un proprio file `<nome-componente>.minimo.tokens.mjs` colocato al suo interno (accanto al CSS/JS). Il file token del componente può referenziare token generici di minimo (es. `{status.success.background.color}`) — la risoluzione avviene in fase di build tramite `build-tokens` — ma il CSS del componente vede solo l'output namespaced, non la catena di riferimenti. Questo rende più semplice portare il componente in framework diversi da minimo (basta il proprio file token, non l'intero `custom-properties.css`).
 

@@ -4,10 +4,6 @@
 */
 export default {
   text: {
-    color: {
-      $type: 'color',
-      $value: '#fff'
-    },
     selected: {
       background: {
         color: {

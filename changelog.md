@@ -60,3 +60,4 @@
 * 1.81 (02 dic 2026) - Autocomplete (versione transitoria)
 * 1.82 (04 dic 2026) - design-tokens-builder: ordinamento custom-props secondo le regole di stylelint-recess-order
 * 1.83 (04 dic 2026) - modalPopup: close button personalizzabile
+* 1.84 (13 dic 2026) - tokens upd

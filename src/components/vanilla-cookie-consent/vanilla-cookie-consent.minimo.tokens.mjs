@@ -22,7 +22,7 @@ export default {
     },
     'primary-color': {
       $type: 'color',
-      $value: '{text.color}'
+      $value: '{body.text.color}'
     },
     'secondary-color': {
       $type: 'color',

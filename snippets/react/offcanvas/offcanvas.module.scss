@@ -38,10 +38,10 @@
   min-width: 280px;
   max-width: 100dvw;
   // height: 100%;
-  color: var(--text-color);
+  color: var(--body-text-color);
   background-color: var(--body-bg-color);
   background-clip: padding-box;
-  border-left: var(--text-color);
+  border-left: var(--body-text-color);
   outline: 0;
   box-shadow: var(--shadow-3);
   // opacity: 0;
@@ -50,7 +50,7 @@
   transform: translateX(100%);
 
   .show & {
-    box-shadow: -.5rem 0 .5rem var(--text-color);
+    box-shadow: -.5rem 0 .5rem var(--body-text-color);
     // opacity: 1;
     transform: none;
   }

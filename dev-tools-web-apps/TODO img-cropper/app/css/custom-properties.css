@@ -10,7 +10,7 @@
   --badge-lg-font-size: var(--font-size-base);
   --badge-lg-font-weight: var(--badge-font-weight);
   --body-background-color: #dcddda;
-  --body-text: var(--text-color);
+  --body-text-color: #000;
   --btn-border-radius: var(--form-control-border-radius);
   --btn-border-width: var(--form-control-border-width);
   --btn-close-active-background-color: var(--link-active-background-color);
@@ -25,7 +25,7 @@
   --btn-close-hover-background-color: var(--btn-close-icon-color);
   --btn-close-hover-icon-color: var(--btn-close-background-color);
   --btn-close-icon-bar-size: .125rem;
-  --btn-close-icon-color: var(--text-color);
+  --btn-close-icon-color: var(--body-text-color);
   --btn-close-padding: .1875rem;
   --btn-close-size: 1.5rem;
   --btn-disabled-opacity: var(--form-control-disabled-opacity);
@@ -124,7 +124,7 @@
   --form-control-sm-padding-inline: var(--size-xs);
   --form-control-static-background-color: transparent;
   --form-control-static-color: var(--form-control-text-color);
-  --form-control-text-color: var(--text-color);
+  --form-control-text-color: var(--body-text-color);
   --form-control-xl-font-size: var(--font-size-xl);
   --form-control-xl-padding-block: var(--size-md);
   --form-control-xl-padding-inline: var(--size-xl);
@@ -136,11 +136,11 @@
   --form-fieldset-border-width: .0625rem;
   --form-group-padding-block: 0 var(--size-base);
   --form-input-group-background-color: transparent;
-  --form-label-color: var(--text-color);
+  --form-label-color: var(--body-text-color);
   --form-label-font-size: var(--font-size-sm);
   --form-label-font-weight: var(--font-weight-semibold);
   --form-legend-background-color: transparent;
-  --form-legend-color: var(--text-color);
+  --form-legend-color: var(--body-text-color);
   --form-user-info-color: var(--text-muted);
   --form-user-info-font-size: var(--font-size-xs);
   --gray-base: #747275;
@@ -152,7 +152,7 @@
   --gray-xxlight: #f4f4f4;
   --grid-cols: 3;
   --grid-min-col-width: 6rem;
-  --headings-color: var(--text-color);
+  --headings-color: var(--body-text-color);
   --headings-font-weight: var(--font-weight-semibold);
   --headings-h1-font-size: var(--font-size-2xl);
   --headings-h1-font-weight: var(--headings-font-weight);
@@ -176,7 +176,7 @@
   --primary-gradient-low: linear-gradient(90deg, var(--primary-low) 0%, color-mix(in srgb, var(--primary-low) 90%, transparent) 70%, transparent 100%);
   --primary-low: #cad7b3;
   --primary-on-base: #fff;
-  --primary-on-low: var(--text-color);
+  --primary-on-low: var(--body-text-color);
   --radius-base: var(--size-base);
   --radius-lg: var(--size-lg);
   --radius-md: var(--size-md);
@@ -223,11 +223,10 @@
   --table-cell-padding-inline: .6rem;
   --table-thead-background-color: #ddd;
   --table-thead-border-width: .1875rem;
-  --text-color: #000;
   --text-dim: var(--text-muted);
   --text-muted: var(--neutral-base);
   --text-negative: #fff;
   --text-selected-background-color: #ddd;
-  --text-selected-text: var(--body-text);
+  --text-selected-text: var(--body-text-color);
   --z-index-overlay: 99;
 }

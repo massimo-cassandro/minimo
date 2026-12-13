@@ -27,7 +27,7 @@
       },
       "color": {
         "$type": "color",
-        "$value": "{text.color}"
+        "$value": "{body.text.color}"
       },
       "outer": {
         "padding": {
@@ -382,7 +382,7 @@
         },
         "color": {
           "$type": "color",
-          "$value": "{text.color}"
+          "$value": "{body.text.color}"
         },
         "border": {
           "width": {
@@ -458,7 +458,7 @@
             },
             "color": {
               "$type": "color",
-              "$value": "{text.color}"
+              "$value": "{body.text.color}"
             },
             "offset": {
               "$type": "dimension",

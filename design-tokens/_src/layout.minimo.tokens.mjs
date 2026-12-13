@@ -18,8 +18,10 @@ export default {
       }
     },
     text: {
-      $type: 'color',
-      $value: '{text.color}'
+      color: {
+        $type: 'color',
+        $value: '#000'
+      }
     }
   },
 };

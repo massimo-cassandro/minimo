@@ -11,7 +11,7 @@ https://projects.lukehaas.me/css-loaders/ (#6)
   /* margin: 2rem auto; */
   overflow: hidden;
   font-size: 3.5rem;
-  color: var(--text-color);
+  color: var(--body-text-color);
   text-indent: -9999em;
   border-radius: 50%;
   transform: translateZ(0);
