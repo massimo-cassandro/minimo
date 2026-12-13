@@ -4,13 +4,7 @@ Sincronizza una o più dir del progetto con un server remoto via FTP, FTPS o SFT
 
 ## Installazione
 
-ftp-sync fa parte di `@massimo-cassandro/minimo`. Il trasporto usa un pacchetto esterno, da installare a seconda del protocollo:
-
-```bash
-npm i -D basic-ftp ssh2-sftp-client # basic-ftp: ftp e ftps, ssh2-sftp-client: sftp
-```
-
-Se il pacchetto necessario manca, lo script si ferma indicando il comando d'installazione.
+ftp-sync fa parte di `@massimo-cassandro/minimo` e non richiede installazioni aggiuntive: i pacchetti usati per il trasporto (`basic-ftp` per ftp e ftps, `ssh2-sftp-client` per sftp) sono dipendenze di minimo e vengono installati insieme al pacchetto.
 
 ## Utilizzo
 

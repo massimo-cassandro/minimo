@@ -1,6 +1,6 @@
 {
   "name": "@massimo-cassandro/minimo",
-  "version": "1.84.0",
+  "version": "1.84.1",
   "description": "Light css framework & utilities",
   "type": "module",
   "main": "./src/index.js",
@@ -96,9 +96,7 @@
   "peerDependencies": {
     "@svgdotjs/svg.js": "^3.2.8",
     "@tarekraafat/autocomplete.js": "^10.2.7",
-    "basic-ftp": "^6.2.6",
     "blurhash": "^2.0.5",
-    "ssh2-sftp-client": "^12.1.1 || ^13.0.0",
     "style-dictionary": "^5.0.0",
     "vanilla-cookieconsent": "^3.3.0"
   },
@@ -109,13 +107,7 @@
     "@tarekraafat/autocomplete.js": {
       "optional": true
     },
-    "basic-ftp": {
-      "optional": true
-    },
     "blurhash": {
-      "optional": true
-    },
-    "ssh2-sftp-client": {
       "optional": true
     },
     "style-dictionary": {
@@ -127,17 +119,17 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.5",
-    "basic-ftp": "^6.2.6",
     "jsdom": "^31.0.1",
     "style-dictionary": "^5.7.0",
     "vanilla-cookieconsent": "^3.3.0"
   },
   "dependencies": {
     "@eslint/js": "^10.0.1",
-    "@inquirer/input": "^5.1.7",
-    "@inquirer/select": "^5.2.6",
+    "@inquirer/input": "^6.0.0",
+    "@inquirer/select": "^6.0.0",
     "@stylistic/stylelint-config": "^6.1.0",
     "@stylistic/stylelint-plugin": "^6.0.1",
+    "basic-ftp": "^6.2.6",
     "clipboardy": "^5.3.2",
     "eslint": "^10.14.0",
     "globals": "^17.14.0",
@@ -145,11 +137,12 @@
     "postcss-selector-parser": "^7.2.1",
     "sharp": "^0.35.5",
     "sharp-ico": "^0.1.5",
+    "ssh2-sftp-client": "^13.0.1",
     "stylelint": "^18.0.0",
     "stylelint-config-recess-order": "^7.10.1",
     "stylelint-config-standard": "^41.0.0",
     "stylelint-config-standard-scss": "^18.0.0",
-    "stylelint-order": "^8.1.2",
+    "stylelint-order": "^9.0.0",
     "stylelint-scss": "^7.3.0",
     "svgo": "^4.1.0"
   },
@@ -158,6 +151,8 @@
     "test": "test"
   },
   "allowScripts": {
-    "fsevents@2.3.3": true
+    "cpu-features": true,
+    "fsevents": true,
+    "ssh2": true
   }
 }

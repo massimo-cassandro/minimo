@@ -1,8 +1,8 @@
 /*
   Caricamento del trasporto in base al protocollo.
 
-  I pacchetti esterni (`basic-ftp`, `ssh2-sftp-client`) sono peer dependency opzionali di minimo: vengono
-  importati solo quando servono, e se mancano viene emesso un errore con il comando d'installazione.
+  I pacchetti esterni (`basic-ftp`, `ssh2-sftp-client`) sono dipendenze di minimo, installate insieme al pacchetto:
+  vengono importati solo quando servono, in base al protocollo.
 */
 
 /**
@@ -39,7 +39,7 @@ const PACKAGES = {
  * Crea il trasporto per il protocollo indicato in configurazione.
  * @param {import('../load-config.mjs').FtpSyncResolvedConfig} config - Configurazione risolta
  * @returns {Promise<Transport>}
- * @throws {Error} Se il pacchetto richiesto non è installato
+ * @throws {Error} Se il pacchetto richiesto non è stato trovato
  */
 export async function createTransport(config) {
   const pkg = PACKAGES[config.protocol];
@@ -48,7 +48,7 @@ export async function createTransport(config) {
     lib = await import(pkg);
   } catch (err) {
     if (err.code === 'ERR_MODULE_NOT_FOUND' && err.message.includes(pkg)) {
-      throw new Error(`Il protocollo '${config.protocol}' richiede il pacchetto '${pkg}', non installato.\n  Installalo con: npm i -D ${pkg}`, { cause: err });
+      throw new Error(`Il protocollo '${config.protocol}' richiede il pacchetto '${pkg}', non trovato.\n  È una dipendenza di @massimo-cassandro/minimo: prova a reinstallare i pacchetti (npm i)`, { cause: err });
     }
     throw err;
   }
