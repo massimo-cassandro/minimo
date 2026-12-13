@@ -67,7 +67,7 @@
     "UPD-version": "npx update-version  # --config=./dev-utilities.config.mjs",
     "npm outdated": "npm outdated --omit=peer",
     "upd minimo": "npm update @massimo-cassandro/minimo --save",
-    "npm upd": "npm update"
+    "npm upd": "npm update --save"
   },
   "license": "MIT",
   "author": "Massimo Cassandro",
@@ -127,6 +127,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.5",
+    "basic-ftp": "^6.2.6",
     "jsdom": "^31.0.1",
     "style-dictionary": "^5.7.0",
     "vanilla-cookieconsent": "^3.3.0"
