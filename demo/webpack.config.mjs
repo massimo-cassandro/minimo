@@ -304,7 +304,13 @@ const config = {
             use: {
               loader: 'babel-loader',
               options: {
-                presets: [['@babel/preset-env', { targets: 'defaults' }]]
+                /*
+                  Nessun `targets`: il browser target è letto da `.browserslistrc` nella root di
+                  minimo (copia di quello dello starter-kit, unica fonte, la stessa di autoprefixer),
+                  trovato risalendo da `demo/`. Modifica corrispondente alla v3.9 del config
+                  webpack dello starter-kit (questo config non è versionato)
+                */
+                presets: ['@babel/preset-env']
               }
             }
           }

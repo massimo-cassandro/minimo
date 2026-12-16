@@ -31,3 +31,8 @@ unresolved-unused-props.md
 orphan-classes.md
 **/TODO*.md
 .symfony.*.y*ml
+
+# skill per agenti AI Modern Web Guidance: installata con `npx modern-web-guidance install`,
+# ripristinabile con `npx skills install` a partire da skills-lock.json (che invece va versionato)
+.agents/skills/modern-web-guidance/
+.claude/skills/modern-web-guidance

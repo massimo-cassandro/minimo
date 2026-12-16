@@ -1,6 +1,6 @@
 # Docker locale per la demo: serve solo gli script PHP usati da alcune demo
 # (es. demo-files/unsplash-page-demo/getUnsplashPhotosLocal.php).
-# Immagine condivisa php-dev (~/Sites/_config/docker/php-dev), vedi ~/Sites/_config/docs/switch a docker.md
+# Immagine condivisa php-dev (~/Sites/_config/docker/php-dev), vedi ~/Sites/minimo/dev-docs/docker.md, "Switch di un progetto a Docker"
 name: minimo-demo
 
 services:

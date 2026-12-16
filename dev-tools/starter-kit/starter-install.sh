@@ -134,6 +134,16 @@ if [ "$DEBUG" != "TRUE" ]; then
       fi
     fi
   done
+
+  # Modern Web Guidance non è una dipendenza npm ma una skill per agenti AI:
+  # `npx modern-web-guidance install` la copia in .agents/skills/ (con link
+  # simbolico in .claude/skills/, entrambi esclusi da git tramite il .gitignore
+  # dello starter-kit) e la registra in skills-lock.json, da versionare:
+  # chi clona il progetto la ripristina con `npx skills install`
+  installModernWebGuidance=false
+  if ask_optional_pkg "modern-web-guidance" "skill per agenti AI con guide sulla piattaforma web e dati Baseline (Modern Web Guidance)"; then
+    installModernWebGuidance=true
+  fi
 fi
 
 BASE_URL=${0:A:h}
@@ -473,6 +483,12 @@ if [ ${#selectedOptionalDevPkgs[@]} -gt 0 ] || [ ${#selectedOptionalDepPkgs[@]} 
     echo -e "${YELLOW}  - $pkg${NC}"
   done
   echo -e "${YELLOW}Potrebbe essere necessaria una modifica alla configurazione webpack e/o postcss per utilizzare questi pacchetti.${NC}"
+fi
+
+if [ "$installModernWebGuidance" = "true" ]; then
+  echo -e "\n${GREEN}...MODERN WEB GUIDANCE${NC}"
+  npx -y modern-web-guidance@latest install --telemetry=false \
+    || echo -e "${RED}Installazione di Modern Web Guidance non riuscita: eseguire 'npx modern-web-guidance@latest install' dalla root del progetto.${NC}"
 fi
 
 set +C

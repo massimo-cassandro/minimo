@@ -13,7 +13,7 @@ services:
     build: !reset null
     # parte solo con `docker compose up -d`, mai da solo all'avvio di Docker
     restart: "no"
-    # porta di questo ambiente (5704 / 8004, vedi ~/Sites/_config/docs/ambienti-sviluppo.md)
+    # porta di questo ambiente (5704 / 8004)
     ports: !override
       - "[[port8000]]:80"
     volumes:

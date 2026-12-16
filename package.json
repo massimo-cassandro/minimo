@@ -1,6 +1,6 @@
 {
   "name": "@massimo-cassandro/minimo",
-  "version": "1.84.3",
+  "version": "1.85.0",
   "description": "Light css framework & utilities",
   "type": "module",
   "main": "./src/index.js",
@@ -89,6 +89,7 @@
     "design-tokens/_src/**/*.{tokens.json,tokens.jsonc,mjs,js,md}",
     "charts/**/*.{js,mjs,md}",
     "dev-tools/**/*",
+    "dev-docs/**/*.md",
     "snippets/**/*",
     "!**/TODO*/**",
     "!**/TODO*"

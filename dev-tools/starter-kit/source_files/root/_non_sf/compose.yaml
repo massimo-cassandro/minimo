@@ -14,7 +14,7 @@ services:
     # (`npm run "docker up"`), mai da solo all'avvio di Docker. Valori possibili: "no",
     # "always" (riparte a ogni avvio di Docker, anche se fermato a mano), "unless-stopped"
     # (riparte se non fermato a mano), "on-failure" (riparte solo se termina con errore).
-    # Vedi ~/Sites/_config/docs/docker-quickstart.md, "Avvio automatico dei container".
+    # Vedi ~/Sites/minimo/dev-docs/docker.md, "Avvio automatico dei container".
     restart: "no"
     ports:
       - "[[port8000]]:[[port8000]]"

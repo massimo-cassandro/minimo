@@ -1,27 +1,12 @@
 # https://github.com/browserslist/browserslist
 # https://browsersl.ist/
+# https://web.dev/baseline
+#
+# Target standard dei progetti: Baseline 2023
+# (vedi dev-tools/_impostazioni-condivise/claude-impostazioni-condivise.md di minimo).
+# Le query `baseline` richiedono browserslist >= 4.25;
+# `with downstream` include i browser derivati da Chromium (Opera, Samsung Internet, ...).
+# Elenco risultante: `npx browserslist`
 
-last 2 major versions
-since 2023
+baseline 2023 with downstream
 not dead
-
-not op_mini all
-not op_mob > 0
-not and_uc > 0
-not and_qq > 0
-not baidu > 0
-not kaios > 0
-not android > 0
-not ie > 0
-not ie_mob > 0
-not bb > 0
-
-safari >= 16
-ios_saf >= 16
-edge >= 109
-chrome >= 109
-firefox esr
-opera >= 95
-samsung >= 20
-
-> 3% in IT

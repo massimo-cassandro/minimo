@@ -1,5 +1,5 @@
 // webpack.config.mjs __project_name__
-// v.3.8
+// v.3.9
 import path from 'path';
 import { fileURLToPath } from 'url';
 import webpack from 'webpack';
@@ -799,7 +799,12 @@ const config = {
             use: {
               loader: 'babel-loader',
               options: {
-                presets: [['@babel/preset-env', { targets: 'defaults' }]]
+                /*
+                  Nessun `targets`: il browser target è letto da `.browserslistrc` nella root del
+                  progetto (unica fonte, la stessa di autoprefixer). Senza `.browserslistrc` Babel 8
+                  usa la query `defaults` di browserslist
+                */
+                presets: ['@babel/preset-env']
               }
             }
           }

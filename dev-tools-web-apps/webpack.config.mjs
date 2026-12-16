@@ -1,10 +1,11 @@
 // @ts-nocheck
 // webpack.config.mjs __project_name__
-// v.3.2
+// v.3.9
 import path from 'path';
 import { fileURLToPath } from 'url';
 import webpack from 'webpack';
 import fs from 'fs';
+import { spawn } from 'child_process';
 import * as process from 'process'; // Rende 'process' disponibile nel contesto ESM
 // import { styleText } from 'node:util';
 // import { createRequire } from 'node:module';
@@ -50,6 +51,49 @@ const htmlWebpackPluginsItems = [
   }
 ];
 
+// =>> CopyWebpackPlugin patterns
+// (null o array vuoto per disattivare)
+// https://github.com/webpack/copy-webpack-plugin/tree/main?tab=readme-ov-file#copy-webpack-plugin
+const CopyWebpackPluginPatterns = [
+
+  // {
+  //   from: 'app/api',
+  //   to: 'api',
+  //   globOptions: {
+  //     dot: true,
+  //     gitignore: true,
+  //     ignore: [
+  //       '**/.DS_Store',
+  //       // config.php e config-prod.php sono
+  //       // gestiti a parte nei pattern successivi (config.php è sempre
+  //       // scritto a mano per ambiente, mai copiato dalla build)
+  //       // '**/config.php',
+  //       // '**/config-prod.php',
+  //     ]
+  //   }
+  // },
+  // {
+  //   from: 'app/api/config-prod.php',
+  //   to: 'api/config.php'
+  // },
+  // {
+  //   from: './app/assets/root_htaccess',
+  //   to: '.htaccess',
+  //   toType: 'file'
+  // },
+  // {
+  //   from: './app/assets/robots.txt',
+  //   to: 'robots.txt',
+  //   toType: 'file'
+  // },
+  // {
+  //   from: './app/assets/api_htaccess',
+  //   to: 'api/.htaccess',
+  //   toType: 'file',
+  //   // context: 'app/api'
+  // },
+];
+
 // --- config ---
 
 // Risolve un percorso a partire dalla root del progetto, che coincide con la dir
@@ -62,6 +106,12 @@ const htmlWebpackPluginsItems = [
 
 const devServerPort = 5702
   // ,apiPort = 8002
+
+  /* profilo di Chrome aperto dal dev server: nome della dir del profilo
+  ('Default', 'Profile 1', ...), non il nome visualizzato. L'elenco è in
+  `~/Library/Application Support/Google/Chrome/Local State` (profile.info_cache).
+  Sovrascrivibile con la variabile d'ambiente CHROME_PROFILE; null o '' = profilo predefinito */
+  ,chromeProfile = process.env.CHROME_PROFILE ?? 'Profile 3' //'Profile 1' = mbn / 'Profile 3' = mg2
   ,useSass = false
 
   // css in dev: true = iniettato con style-loader (veloce, nessun asset css);
@@ -213,49 +263,6 @@ const shared_chunk_paths = (module) => {
 
 // hash: https://medium.com/@web_developer/hash-vs-chunkhash-vs-contenthash-e94d38a32208
 
-// =>> CopyWebpackPlugin patterns
-// (null o array vuoto per disattivare)
-// https://github.com/webpack/copy-webpack-plugin/tree/main?tab=readme-ov-file#copy-webpack-plugin
-const CopyWebpackPluginPatterns = [
-
-  // {
-  //   from: 'app/api',
-  //   to: 'api',
-  //   globOptions: {
-  //     dot: true,
-  //     gitignore: true,
-  //     ignore: [
-  //       '**/.DS_Store',
-  //       // config.php e config-prod.php sono
-  //       // gestiti a parte nei pattern successivi (config.php è sempre
-  //       // scritto a mano per ambiente, mai copiato dalla build)
-  //       // '**/config.php',
-  //       // '**/config-prod.php',
-  //     ]
-  //   }
-  // },
-  // {
-  //   from: 'app/api/config-prod.php',
-  //   to: 'api/config.php'
-  // },
-  // {
-  //   from: './app/assets/root_htaccess',
-  //   to: '.htaccess',
-  //   toType: 'file'
-  // },
-  // {
-  //   from: './app/assets/robots.txt',
-  //   to: 'robots.txt',
-  //   toType: 'file'
-  // },
-  // {
-  //   from: './app/assets/api_htaccess',
-  //   to: 'api/.htaccess',
-  //   toType: 'file',
-  //   // context: 'app/api'
-  // },
-];
-
 // =>> PurgeCSS
 // Istanze e opzioni sono in webpack-config-modules/purgecss-setup.mjs: qui restano
 // solo i flag e i dati di progetto (vedi createPurgeCSSPlugins nei `plugins`).
@@ -339,13 +346,19 @@ const config = {
   //   template: ['.env', '.env.development'] //, '.env.local', '.env.[mode]', '.env.[mode].local'],
   // },
 
+  // cache in memoria limitata all'ultima generazione: con il default (maxGenerations
+  // Infinity) il dev server conserva i moduli di tutte le build precedenti e, dopo
+  // un paio d'ore di rebuild, node esaurisce l'heap e termina (exit 134, OOM)
+  cache: isDevelopment ? { type: 'memory', maxGenerations: 1 } : false,
+
   devtool: isDevelopment ? 'inline-source-map' : false,
 
   entry: parsedEntries,
 
   output: {
     path: output_dir,
-    filename: '[name].[contenthash].js',
+    // contenthash solo se non si usa Dev Server
+    filename: process.env.WEBPACK_SERVE ? '[name].js' : '[name].[contenthash].js',
     publicPath: isDevelopment? '/' : './', // nel caso in cui l'output di produzione non sia sulla root
     clean: !isDevelopment
   },
@@ -406,7 +419,16 @@ const config = {
       directory: path.join(__dirname, '/'),
       serveIndex: true
     },
-    open: { app: { name: 'Google Chrome' } },
+    /* apertura automatica del browser all'avvio. Con un profilo specifico Chrome
+    viene lanciato in onListening con `open -n`: senza -n, se Chrome è già in
+    esecuzione macOS ignora gli argomenti (e lo schema di devServer.open non
+    accetta `newInstance`); il nuovo processo li passa all'istanza esistente */
+    open: chromeProfile ? false : { app: { name: 'Google Chrome' } },
+    onListening: chromeProfile
+      ? () => spawn('open', ['-n', '-a', 'Google Chrome', '--args',
+        `--profile-directory=${chromeProfile}`, `http://localhost:${devServerPort}/`
+      ], { stdio: 'ignore', detached: true }).unref()
+      : undefined,
     compress: true,
     hot: true,
     port: devServerPort,
@@ -430,7 +452,13 @@ const config = {
     // =>> plugins: RemoveEmptyScriptsPlugin
     new RemoveEmptyScriptsPlugin({
       enabled: !isDevelopment,
-      verbose: true
+      verbose: true,
+      /*
+        I CSS Modules sono sempre importati da un js: senza questa esclusione il plugin può
+        considerare vuota, ed eliminare, una entry il cui js ha invece del contenuto
+        (succede se gli altri moduli che importa sono condivisi con entry già elaborate)
+      */
+      ignore: [/\.module\.css$/]
     }),
 
     // =>> plugins: CopyWebpackPlugin
@@ -547,6 +575,10 @@ const config = {
     ...(usePurgeCss && (!isDevelopment || purgeCssInDev)
       ? createPurgeCSSPlugins({
 
+        // entry critical per nome (con purgecss-webpack-plugin v9 `only` è
+        // confrontato con il nome del chunk, non con il path dell'asset)
+        criticalEntries: Object.keys(entries).filter(name => name.endsWith('.critical')),
+
         // SOLO file che generano markup o classi (twig, php, js);
         // i file di stile vengono comunque scartati dal plugin
         contentGlobs: [
@@ -659,7 +691,12 @@ const config = {
             use: {
               loader: 'babel-loader',
               options: {
-                presets: [['@babel/preset-env', { targets: 'defaults' }]]
+                /*
+                  Nessun `targets`: il browser target è letto da `.browserslistrc` nella root del
+                  progetto (unica fonte, la stessa di autoprefixer). Senza `.browserslistrc` Babel 8
+                  usa la query `defaults` di browserslist
+                */
+                presets: ['@babel/preset-env']
               }
             }
           }
