@@ -134,16 +134,6 @@ if [ "$DEBUG" != "TRUE" ]; then
       fi
     fi
   done
-
-  # Modern Web Guidance non è una dipendenza npm ma una skill per agenti AI:
-  # `npx modern-web-guidance install` la copia in .agents/skills/ (con link
-  # simbolico in .claude/skills/, entrambi esclusi da git tramite il .gitignore
-  # dello starter-kit) e la registra in skills-lock.json, da versionare:
-  # chi clona il progetto la ripristina con `npx skills install`
-  installModernWebGuidance=false
-  if ask_optional_pkg "modern-web-guidance" "skill per agenti AI con guide sulla piattaforma web e dati Baseline (Modern Web Guidance)"; then
-    installModernWebGuidance=true
-  fi
 fi
 
 BASE_URL=${0:A:h}
@@ -485,10 +475,26 @@ if [ ${#selectedOptionalDevPkgs[@]} -gt 0 ] || [ ${#selectedOptionalDepPkgs[@]} 
   echo -e "${YELLOW}Potrebbe essere necessaria una modifica alla configurazione webpack e/o postcss per utilizzare questi pacchetti.${NC}"
 fi
 
-if [ "$installModernWebGuidance" = "true" ]; then
+# Modern Web Guidance non è una dipendenza npm ma una skill per agenti AI:
+# `npx modern-web-guidance install` la copia in .agents/skills/ (con link
+# simbolico in .claude/skills/, entrambi esclusi da git tramite il .gitignore
+# dello starter-kit) e la registra in skills-lock.json, da versionare:
+# chi clona il progetto la ripristina con `npx skills install`
+if [ "$DEBUG" != "TRUE" ]; then
   echo -e "\n${GREEN}...MODERN WEB GUIDANCE${NC}"
-  npx -y modern-web-guidance@latest install --telemetry=false \
-    || echo -e "${RED}Installazione di Modern Web Guidance non riuscita: eseguire 'npx modern-web-guidance@latest install' dalla root del progetto.${NC}"
+  # installazione standard senza domande (default) o nessuna installazione, vedi
+  # dev-docs/baseline e modern web guidance.md, "Installazione standard senza domande".
+  # Installazione nel progetto (-p), solo per Claude Code (-a claude-code) con link simbolico
+  # da .claude/skills a .agents/skills (--symlink), senza domande (-y)
+  MWG_INSTALL_CMD=(npx -y modern-web-guidance@latest install --telemetry=false -p -a claude-code --symlink -y)
+  echo -e "${DIM}Installazione nel progetto, solo Claude Code, link simbolico, senza opzioni di installazione${NC}"
+  read "mwgReply?Installare Modern Web Guidance? [Y/n]: "
+  if [[ "$mwgReply" =~ ^[Nn]$ ]]; then
+    echo -e "${YELLOW}Modern Web Guidance non installata: per installarla in seguito eseguire '${MWG_INSTALL_CMD[*]}' dalla root del progetto.${NC}"
+  else
+    "${MWG_INSTALL_CMD[@]}" \
+      || echo -e "${RED}Installazione di Modern Web Guidance non riuscita: eseguire '${MWG_INSTALL_CMD[*]}' dalla root del progetto.${NC}"
+  fi
 fi
 
 set +C

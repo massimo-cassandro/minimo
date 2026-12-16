@@ -53,6 +53,10 @@
         "group": "Default"
       },
       {
+        "filePath": "node_modules/@massimo-cassandro/minimo/dev-docs",
+        "group": "Default"
+      },
+      {
         "filePath": "node_modules/@massimo-cassandro/minimo/src/web-components/json-table/json-table-docs.md",
         "group": "Default"
       }

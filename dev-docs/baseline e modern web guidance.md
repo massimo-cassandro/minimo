@@ -111,6 +111,40 @@ Non è una dipendenza npm: `package.json` e `node_modules` non vengono toccati. 
 
 Per disattivare la telemetria aggiungere `--telemetry=false`. La skill è disponibile dalla sessione di Claude Code successiva all'installazione.
 
+### Installazione standard senza domande
+
+`install` lancia la CLI `skills` (`npx skills add GoogleChrome/modern-web-guidance --skill modern-web-guidance`) e le passa le opzioni ricevute, a parte `--choose` e `--telemetry`. La configurazione standard si può quindi dare tutta da riga di comando, senza procedura guidata:
+
+```bash
+npx modern-web-guidance@latest install --telemetry=false -p -a claude-code --symlink -y
+```
+
+- `-p`: installazione nel progetto (*Project*)
+- `-a claude-code`: solo Claude Code; la copia in `.agents/skills/`, letta dagli agenti *Universal*, viene creata comunque
+- `--symlink`: un link simbolico in `.claude/skills/` verso `.agents/skills/` (senza questa opzione, con un solo agente, la CLI sceglierebbe la copia)
+- `-y`: nessuna conferma e nessuna proposta di `find-skills`
+- `--telemetry=false`: disattiva la telemetria sia di Modern Web Guidance sia di `skills` (imposta `DISABLE_TELEMETRY=1`)
+
+Il risultato è identico a quello della procedura guidata con le risposte della tabella qui sotto (`.agents/skills/modern-web-guidance/`, link `.claude/skills/modern-web-guidance` e `skills-lock.json`). Il comando non fa domande, quindi funziona anche negli script e nel terminale di un agente.
+
+In alternativa si potrebbe usare un file di configurazione di `skills` (`skills.config.yaml` nel progetto o `~/.config/skills/config.yaml`, gestibili con `npx skills config`), ma non conviene: la chiave `scope` vale solo nella configurazione globale, che però resterebbe sulla singola macchina e influirebbe su tutte le altre installazioni di skill. I parametri da riga di comando bastano e sono espliciti.
+
+### Risposte alla procedura guidata
+
+Lanciato senza parametri, `install` pone alcune domande. Quali compaiono dipende dagli agenti installati sulla macchina; quando compaiono, le risposte per i nostri progetti sono queste:
+
+| Domanda                                     | Risposta                                    | Motivo                                                                                                                                                                                                                         |
+| ------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| *Installation scope*                        | **Project**                                 | La skill va nel progetto (`.agents/skills/…` e `skills-lock.json`), così chi lavora sul progetto la ripristina con `npx skills install` e la versione è fissata dal lock file. *Global* la metterebbe nella home, fuori dal progetto |
+| *Which agents do you want to install to?*   | **solo Claude Code**                        | Gli agenti della sezione *Universal (.agents/skills)* sono già inclusi e non si possono deselezionare; degli altri va selezionato solo Claude Code, togliendo quelli eventualmente preselezionati (Cursor, Codex, …)         |
+| *Installation method*                       | **Symlink (Recommended)**                   | Una sola copia in `.agents/skills/` e un link simbolico in `.claude/skills/`, che sono i due percorsi esclusi dal `.gitignore`. *Copy to all agents* creerebbe copie indipendenti, da aggiornare una per una               |
+| *Proceed with installation?*                | **Yes**                                     |                                                                                                                                                                                                                                |
+| *Install the find-skills skill?*            | **No**                                      | Skill di Vercel per cercare e suggerire altre skill, installata a livello globale (non nel progetto): non serve. La domanda compare una sola volta per macchina                                                                 |
+
+La lista degli agenti propone come preselezionati quelli scelti l'ultima volta: dopo la prima installazione la risposta di solito è già quella giusta, ma va comunque controllata. Se sulla macchina è rilevato un solo agente, le domande sugli agenti e sul metodo possono non comparire.
+
+Al termine, controllare che `.claude/skills/modern-web-guidance` sia un link simbolico e che `git status` mostri solo `skills-lock.json` (oltre a eventuali file già modificati).
+
 ### Versionamento e lavoro in team
 
 Si versiona solo `skills-lock.json`; i file della skill restano fuori da git. Chi clona il progetto (o lo aggiorna dopo un cambio di versione della skill) ripristina la skill dal lock file:
@@ -132,7 +166,7 @@ Il `.gitignore` di ogni progetto deve contenere queste righe, già presenti nel 
 
 Vengono esclusi solo i percorsi di Modern Web Guidance e non le intere cartelle `.agents/` e `.claude/skills/`, così eventuali skill proprie del progetto restano versionate. In un progetto nuovo o il cui `.gitignore` non contiene ancora queste righe, aggiungerle prima di installare la skill. Per controllare: `git check-ignore -v .agents/skills/modern-web-guidance/SKILL.md`.
 
-Nei nuovi progetti, `starter-install.sh` chiede se installare Modern Web Guidance e, in caso affermativo, esegue `npx -y modern-web-guidance@latest install --telemetry=false` alla fine dell'installazione.
+Nei nuovi progetti, alla fine dell'installazione `starter-install.sh` chiede se installare Modern Web Guidance (default: sì): rispondendo sì, o premendo Invio, esegue il comando standard senza domande (v. sopra); rispondendo no, salta l'installazione e mostra il comando da eseguire in seguito.
 
 Disinstallazione:
 
