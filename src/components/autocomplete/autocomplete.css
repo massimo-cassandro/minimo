@@ -27,7 +27,7 @@
     max-height: 14rem;
     padding: 0;
     margin: .2rem 0 0;
-    overflow-y: scroll;
+    overflow-y: auto;
     color: var(--ac-color);
     outline: none;
     background-color: var(--ac-bg-color);

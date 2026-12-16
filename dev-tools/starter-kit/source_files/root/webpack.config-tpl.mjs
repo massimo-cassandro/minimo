@@ -1,5 +1,5 @@
 // webpack.config.mjs __project_name__
-// v.3.7
+// v.3.8
 import path from 'path';
 import { fileURLToPath } from 'url';
 import webpack from 'webpack';
@@ -529,7 +529,13 @@ const config = {
     // =>> plugins: RemoveEmptyScriptsPlugin
     new RemoveEmptyScriptsPlugin({
       enabled: !isDevelopment,
-      verbose: true
+      verbose: true,
+      /*
+        I CSS Modules sono sempre importati da un js: senza questa esclusione il plugin può
+        considerare vuota, ed eliminare, una entry il cui js ha invece del contenuto
+        (succede se gli altri moduli che importa sono condivisi con entry già elaborate)
+      */
+      ignore: [/\.module\.css$/]
     }),
 
     // =>> plugins: CopyWebpackPlugin

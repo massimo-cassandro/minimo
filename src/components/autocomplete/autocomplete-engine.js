@@ -101,6 +101,9 @@ export const ac_default_params = {
   */
   callback: null,
 
+  // numero massimo di risultati mostrati nell'elenco (Infinity = nessun limite)
+  max_results: Infinity,
+
   // classe extra opzionale per l'elenco dei risultati
   resultList_extra_class: null,
 
@@ -226,6 +229,7 @@ export function autocompleteEngine(params = {}) {
         },
         resultsList: {
           class: params.resultList_extra_class,
+          maxResults: params.max_results,
 
           destination: () => params.autocomplete_field,
           // @ts-ignore — callback della libreria; tipi definiti da autoComplete.js

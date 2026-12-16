@@ -6,6 +6,12 @@
   ],
   "settings": {
 
+    // Stylelint: applica gli autofix al salvataggio (es. rgb(1, 2, 3) → rgb(1 2 3))
+    // le regole sono in stylelint.config.mjs
+    "editor.codeActionsOnSave": {
+      "source.fixAll.stylelint": "explicit"
+    },
+
     "cssvar.files": [
       "app/css/custom-properties.css",
 

@@ -1,0 +1,198 @@
+/*
+  Gruppo di radio (o checkbox) visualizzati come pulsanti uniti
+  (vedi https://getbootstrap.com/docs/6.0/components/button-group/#radio)
+
+  Le classi variante (`.btn-primary`, `.btn-secondary`, `.btn-hollow`) si assegnano
+  solo al wrapper `.btn-group` e vengono applicate alle label discendenti tramite le
+  custom properties locali `--_btn-group-*`, mappate qui sotto per ogni variante.
+
+  Le label NON usano le `--_button-*` di buttons.css: le regole :hover/:active delle
+  varianti scattano sul wrapper e, dato che le custom properties vengono ereditate,
+  cambierebbero colore a tutti i pulsanti del gruppo insieme.
+
+  Con `.btn-group-equal` sul wrapper tutti i pulsanti hanno la stessa larghezza.
+
+  Il file va importato dopo `forms/form-group.css`, `forms/form-check.css` e `buttons/*.css`:
+  alcune regole hanno la stessa specificità e prevalgono solo per ordine.
+
+  Esempio:
+
+  <div class="form-group btn-group btn-secondary btn-hollow">
+    <div class="form-check">
+      <input class="form-check-input" type="radio" name="xxx" value="1" id="xxx-1">
+      <label class="form-check-label" for="xxx-1">Opzione 1</label>
+    </div>
+    <div class="form-check">
+      <input class="form-check-input" type="radio" name="xxx" value="2" id="xxx-2">
+      <label class="form-check-label" for="xxx-2">Opzione 2</label>
+    </div>
+  </div>
+*/
+
+/* TODO aggiungere la mappatura per le varianti di status-buttons.css (success, info, danger) */
+/* TODO versione verticale (.btn-group-vertical) */
+
+/* stylelint-disable selector-max-class */
+.btn-group {
+
+  /* =>> mappatura varianti */
+
+  --_btn-group-border-width: var(--btn-border-width);
+
+  &.btn-hollow {
+    --_btn-group-border-width: var(--btn-hollow-border-width);
+  }
+
+  &.btn-primary {
+    --_btn-group-bg-color: var(--btn-primary-background-color);
+    --_btn-group-fg-color: var(--btn-primary-color);
+    --_btn-group-border-color: var(--btn-primary-border-color);
+    --_btn-group-hover-bg-color: var(--btn-primary-hover-background-color);
+    --_btn-group-hover-fg-color: var(--btn-primary-hover-color);
+    --_btn-group-hover-border-color: var(--btn-primary-hover-border-color);
+    --_btn-group-checked-bg-color: var(--btn-primary-active-background-color);
+    --_btn-group-checked-fg-color: var(--btn-primary-active-color);
+    --_btn-group-checked-border-color: var(--btn-primary-active-border-color);
+    --_btn-group-focus-outline-color: var(--btn-primary-focus-outline-color);
+
+    &.btn-hollow {
+      --_btn-group-bg-color: var(--btn-primary-hollow-background-color);
+      --_btn-group-fg-color: var(--btn-primary-hollow-color);
+      --_btn-group-hover-bg-color: var(--btn-primary-hollow-hover-background-color);
+      --_btn-group-hover-fg-color: var(--btn-primary-hollow-hover-color);
+      --_btn-group-hover-border-color: var(--btn-primary-border-color);
+      --_btn-group-checked-bg-color: var(--btn-primary-background-color);
+      --_btn-group-checked-fg-color: var(--btn-primary-color);
+      --_btn-group-checked-border-color: var(--btn-primary-border-color);
+    }
+  }
+
+  &.btn-secondary {
+    --_btn-group-bg-color: var(--btn-secondary-background-color);
+    --_btn-group-fg-color: var(--btn-secondary-color);
+    --_btn-group-border-color: var(--btn-secondary-border-color);
+    --_btn-group-hover-bg-color: var(--btn-secondary-hover-background-color);
+    --_btn-group-hover-fg-color: var(--btn-secondary-hover-color);
+    --_btn-group-hover-border-color: var(--btn-secondary-hover-border-color);
+    --_btn-group-checked-bg-color: var(--btn-secondary-active-background-color);
+    --_btn-group-checked-fg-color: var(--btn-secondary-active-color);
+    --_btn-group-checked-border-color: var(--btn-secondary-active-border-color);
+    --_btn-group-focus-outline-color: var(--btn-secondary-focus-outline-color);
+
+    &.btn-hollow {
+      --_btn-group-bg-color: var(--btn-secondary-hollow-background-color);
+      --_btn-group-fg-color: var(--btn-secondary-hollow-color);
+      --_btn-group-hover-bg-color: var(--btn-secondary-hollow-hover-background-color);
+      --_btn-group-hover-fg-color: var(--btn-secondary-hollow-hover-color);
+      --_btn-group-hover-border-color: var(--btn-secondary-border-color);
+      --_btn-group-checked-bg-color: var(--btn-secondary-background-color);
+      --_btn-group-checked-fg-color: var(--btn-secondary-color);
+      --_btn-group-checked-border-color: var(--btn-secondary-border-color);
+    }
+  }
+
+  /* =>> layout */
+  display: inline-flex;
+  flex-flow: row nowrap;
+  gap: 0;
+  align-items: stretch;
+
+  /* il wrapper non è un pulsante: annulla l'outline delle varianti su :active/:focus-visible */
+  &:focus-visible, &:active {
+    outline: none;
+  }
+
+  /*
+    `.btn-group-equal` (opzionale): tutti i pulsanti hanno la larghezza del più largo
+    le colonne `1fr` di una grid inline si dimensionano sul contenuto più largo;
+    se lo spazio non basta si restringono insieme e il testo va a capo
+  */
+  &.btn-group-equal {
+    display: inline-grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+
+    .form-check-label {
+      flex: 1 1 auto;
+    }
+  }
+
+  .form-check {
+    position: relative;
+    display: flex;
+    margin: 0;
+  }
+
+  /*
+    radio nascosto visivamente ma ancora raggiungibile da tastiera e dagli screen reader
+    (`display: none` lo renderebbe non focalizzabile)
+  */
+  .form-check-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    pointer-events: none;
+    clip-path: inset(50%);
+  }
+
+  .form-check-label {
+    position: relative;
+    display: inline-block;
+    padding: var(--btn-padding-block) var(--btn-padding-inline);
+    font-size: var(--btn-font-size);
+    font-style: var(--btn-font-style);
+    font-weight: var(--btn-font-weight);
+    color: var(--_btn-group-fg-color);
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    background: var(--_btn-group-bg-color);
+    border: var(--_btn-group-border-width) solid var(--_btn-group-border-color);
+    border-radius: var(--btn-border-radius);
+  }
+
+  /* pulsanti uniti: i bordi adiacenti si sovrappongono e perdono gli angoli arrotondati */
+  .form-check ~ .form-check .form-check-label {
+    margin-inline-start: calc(var(--_btn-group-border-width) * -1);
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  .form-check:has(~ .form-check) .form-check-label {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  /* =>> stati */
+  @media (hover: hover) {
+    .form-check-input:not(:checked, [disabled]) + .form-check-label:hover {
+      z-index: 1;
+      color: var(--_btn-group-hover-fg-color);
+      background: var(--_btn-group-hover-bg-color);
+      border-color: var(--_btn-group-hover-border-color);
+    }
+  }
+
+  .form-check-input:checked + .form-check-label {
+    z-index: 2;
+    color: var(--_btn-group-checked-fg-color);
+    background: var(--_btn-group-checked-bg-color);
+    border-color: var(--_btn-group-checked-border-color);
+  }
+
+  .form-check-input:focus-visible + .form-check-label {
+    z-index: 3;
+    outline: var(--btn-focus-outline-width) solid var(--_btn-group-focus-outline-color);
+  }
+
+  .form-check-input[disabled] + .form-check-label {
+    font-style: italic;
+    cursor: not-allowed;
+    opacity: var(--btn-disabled-opacity);
+    filter: grayscale(60%);
+  }
+}
+/* stylelint-enable selector-max-class */

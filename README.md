@@ -6,8 +6,9 @@ Demo: <https://massimo-cassandro.github.io/minimo/>
 
 ## Installazione
 
+
 ```bash
-npm i @massimo-cassandro/minimo
+npm i @massimo-cassandro/minimo // NB: attualmente su store locale
 ```
 
 > Nota: le configurazioni stylelint ed eslint sono incluse in minimo (non serve un'installazione separata) — vedi [dev-tools/stylelint-config/README.md](dev-tools/stylelint-config/README.md) e [dev-tools/eslint-config/README.md](dev-tools/eslint-config/README.md).
@@ -15,7 +16,7 @@ npm i @massimo-cassandro/minimo
 > Nota: **minimo** è pensato per essere usato con webpack, con la configurazione disponibile nella [cartella starter-kit](./dev-tools/starter-kit/) di questo repository. Se vengono apportate modifiche (ad esempio al modo in cui vengono importati i file SVG), il funzionamento potrebbe non essere quello atteso.
 >
 
-Per installare tutti i moduli webpack necessari, usare lo script `./dev-tools/starter-kit/starter-install.sh`, eseguendo:
+Dopo aver installato il pacchetto, per installare tutti i moduli webpack e tutti i vari file necessari, usare lo script `./dev-tools/starter-kit/starter-install.sh`, eseguendo:
 
 ```bash
 zsh ./node_modules/@massimo-cassandro/minimo/dev-tools/starter-kit/starter-install.sh
