@@ -2,7 +2,9 @@
 
 Legge la versione memorizzata in `package.json`, la aggiorna e mantiene un file di log.
 
-Ogni aggiornamento aggiunge una riga al file `changelog.md` presente nella root del progetto. Ogni riga contiene la data, la versione aggiornata e, facoltativamente, un testo descrittivo.
+Ogni aggiornamento aggiunge una riga al file `changelog.md` presente nella root del progetto, prima delle voci già presenti e dopo il titolo (la più recente è quindi sempre in cima). Ogni riga contiene la data, la versione aggiornata e, facoltativamente, un testo descrittivo.
+
+Se le voci già presenti sono in ordine dalla più vecchia alla più recente (come nei log creati dalle versioni precedenti dello strumento), al primo aggiornamento vengono invertite. L'ordine non viene modificato se tra le voci c'è altro testo, ad esempio titoli di sezione.
 
 Il numero di versione aggiornato e il testo descrittivo vengono copiati negli appunti per velocizzare la scrittura del messaggio dei commit successivi.
 
