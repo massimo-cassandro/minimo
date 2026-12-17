@@ -12,14 +12,6 @@ Progettato per essere usato con **webpack** (configurazione starter inclusa in `
 
 ```
 minimo/
-├── _wrk/                           # repo vecchi in lavorazione, da integrare in minimo (non pubblicato)
-│   ├── spinner/                    # componente spinner
-│   ├── popup-page/                 # pagina popup
-│   ├── alert-autoclose.js          # single-file utilities
-│   ├── flash-alerts.js
-│   ├── img-viewer-dom-builder.js
-│   ├── create-blurhash-canvas.js
-│   └── print-icon.js
 ├── src/
 │   ├── index.js                    # entry point principale (export JS)
 │   ├── minimo.css                  # entry point CSS principale
@@ -86,7 +78,7 @@ minimo/
 ├── demo/                           # ambiente di test dei componenti (webpack, config interna alla dir)
 ├── demo-build/                     # (non ancora presente) build statica della demo per GitHub Pages
 ├── snippets/                       # porzioni di codice slegate dal framework, utili per integrazioni rapide
-└── archived/                       # vecchi script inutilizzati, parcheggiati per usi futuri (potrebbero essere eliminati)
+└── archived/                       # vecchi script inutilizzati, parcheggiati per usi futuri (potrebbero essere eliminati); contiene anche il materiale dell'ex `_wrk/` e l'archivio permanente `archived-webpack-config/`
 ```
 
 ---
@@ -152,8 +144,6 @@ Dal `files` di `package.json`:
 
 Escluse ovunque le cartelle/file con prefisso `TODO` (`!**/TODO*/**`, `!**/TODO*`).
 
-**Nota:** la cartella `_wrk/` non viene pubblicata su npm (non inclusa nel campo `files`).
-
 ---
 
 ## Demo (`demo/`)
@@ -192,6 +182,8 @@ Viene pubblicato su npm (incluso nel campo `files` di `package.json`).
 ## archived/
 
 Contiene vecchi script inutilizzati, parcheggiati temporaneamente per eventuali usi futuri. **Potrebbero essere eliminati del tutto** in qualsiasi momento. Non va considerato come codice attivo o di riferimento.
+
+Eccezione: `archived/archived-webpack-config/` è l'archivio permanente delle versioni del config webpack dello starter-kit (`webpack-config-vX.Y/`, una per ogni versione sostituita) e, in `upg/`, dei file `da vX.Y a vX.Y+1.md` non più necessari ai progetti esistenti. Non va eliminato; la procedura è in [dev-docs/webpack-config-upg/in caso di aggiornamento versione config webpack.md](dev-docs/webpack-config-upg/in%20caso%20di%20aggiornamento%20versione%20config%20webpack.md) (17/12/2026).
 
 ---
 
@@ -257,11 +249,9 @@ L'opzione preferibile sarebbe strutturare meglio l'integrazione con **PurgeCSS**
 
 ---
 
-## Cartella `_wrk` — repo in migrazione
+## Materiale in migrazione (ex `_wrk/`)
 
-`_wrk/` raccoglie parti di repo preesistenti da valutare per l'integrazione in minimo con la stessa logica work-in-progress. Non viene pubblicata su npm (non inclusa nel campo `files` di `package.json`), ma **è inclusa nel repo git**. Ogni elemento può essere integrato, rifattorizzato **oppure cestinato** se ritenuto inutile o obsoleto.
-
-**Direzione:** il materiale non ancora valutato in `_wrk/` (e in `archived/`) è in fase di verifica da parte dell'utente. Quanto non verrà integrato in minimo confluirà esclusivamente in `archived/`, non resterà in `_wrk/`: `_wrk/` è quindi destinata a svuotarsi nel tempo, non un parcheggio permanente.
+La cartella `_wrk/` raccoglieva parti di repo preesistenti da valutare per l'integrazione in minimo. È stata **eliminata il 17/12/2026**: gli elementi integrati sono nelle rispettive dir di `src/` (alcune ancora con prefisso `TODO `, vedi sotto), il resto è stato spostato in `archived/`.
 
 ### json-table ★ (priorità alta, in corso di realizzazione)
 
@@ -295,21 +285,11 @@ TODO aperti su json-table ([src/web-components/TODO json-table/TODO.md](src/web-
 - Documentazione incompleta nel README (sezioni TODO)
 - `src/web-components/TODO json-table/src/TODO.md`: verificare tutte le occorrenze di `this.params.ajax`
 
-### Altri elementi in `_wrk/`
+### Altri elementi dell'ex `_wrk/`
 
 `js-utilities/` e `recaptcha/` sono stati **cestinati** (rimossi senza migrazione). `modal-popup/` è stato integrato in produzione in `src/components/modal-popup/`. `vanilla-cookie-consent/` è stato spostato in `src/components/vanilla-cookie-consent/` (prefisso `TODO` rimosso e rifattorizzato il 9/11/2026, da verificare nel browser: vedi [src/components/vanilla-cookie-consent/TODO.md](src/components/vanilla-cookie-consent/TODO.md)). `json-table/` è stato spostato in `src/web-components/TODO json-table/` come riferimento per lo sviluppo del nuovo componente (vedi sopra). `unsplash-page-demo/` e `modal-alert-demo/` sono stati rimossi da `_wrk/`; quest'ultimo è ora in `demo/demo-files/TODO modal-alert-demo/`. `charts/` (vecchia versione 1a vers da rifattorizzare) è stato spostato in `charts/TODO charts/`, accanto alla nuova versione. `__snippets/twig/` (snippet Twig/Symfony: form theme, shared includes, select2, sf-macro, contenuti, error-pages, ...) è stato smistato: le parti ancora utili sono confluite in `archived/` e `snippets/`, il resto è stato **cestinato**; le restanti sottocartelle `style-dictionary/` e `utilities/` sono state poi eliminate insieme a `__snippets/` (3/12/2026). `auto-datatable-customization/` è stato **eliminato definitivamente** (12/9/2026, nessuna migrazione). `js-file-uploader` (progetto esterno, non proveniente da `_wrk/`) è stato aggiunto direttamente in `src/web-components/TODO js-file-uploader/`, in attesa di integrazione (vedi [TODO-refactoring.md](src/web-components/TODO%20js-file-uploader/TODO-refactoring.md)).
 
-Elementi ancora presenti in `_wrk/`:
-
-| Cartella/File | Stato | Note |
-|---|---|---|
-| `spinner/` | da valutare | Componente spinner (attualmente in minimo solo come CSS) |
-| `popup-page/` | da valutare | Componente popup page — da integrare o cestinare |
-| `alert-autoclose.js` | da valutare | Da integrare o cestinare |
-| `flash-alerts.js` | da valutare | Da integrare o cestinare |
-| `img-viewer-dom-builder.js` | da valutare | Da integrare o cestinare |
-| `create-blurhash-canvas.js` | da valutare | Correlato a peer dep `blurhash` (già aggiunta in `package.json` per `unsplash-page`) — da integrare o cestinare |
-| `print-icon.js` | da valutare | Da integrare o cestinare |
+Gli ultimi elementi rimasti (`spinner/`, `popup-page/`, `alert-autoclose.js`, `flash-alerts.js`, `img-viewer-dom-builder.js`, `create-blurhash-canvas.js`, `print-icon.js`) sono stati spostati in `archived/` con l'eliminazione di `_wrk/` (17/12/2026). Per `archived/spinner/` (altri tipi di spinner) resta aperta la valutazione in [src/components/spinner/TODO.md](src/components/spinner/TODO.md).
 
 ---
 

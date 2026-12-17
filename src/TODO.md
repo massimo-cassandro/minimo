@@ -104,7 +104,6 @@ Cosa ti chiedo:
   * `utilities/generate-pwd.js` — usa `Math.random()` (non crittograficamente sicuro) invece di `crypto.getRandomValues`, a differenza di `utilities/random-id.js` che lo fa correttamente. Trattandosi di generazione password, andrebbe allineato
 
   * `utilities/dom-builder-helpers/form-tags.js` — usa ancora la sintassi JSDoc `function(...)`, non supportata da TypeScript 7: applicare la stessa correzione già fatta in `dom-builder.js`
-  * completare check vecchi file in _wrk
 
 ## CSS
   * `table.css` — ricontrollare uso custom props, aumentare personalizzazione

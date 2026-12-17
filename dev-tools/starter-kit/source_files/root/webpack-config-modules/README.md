@@ -31,6 +31,7 @@ Convenzione sul nome file (non query): il suffisso `-noSVGO.svg` esclude SVGO pe
 | Modulo | Descrizione |
 |---|---|
 | `custom-props-purgecss-plugin.mjs` | Plugin che inietta negli asset CSS finali solo le custom properties usate, prese dal file master |
+| `get-entries.mjs` | Costruisce l'oggetto `entries` dai file `.js` e `*-css-only.css` di una directory e delle sue sottodirectory, fino alla profondità indicata da `deep`. Non è usato dal config standard: va importato solo nei progetti che generano le entry da una directory |
 | `get-jsConfig-aliases.mjs` | Ricava gli alias webpack dai `paths` di `jsconfig.json` |
 | `inline-critical-css.mjs` | Plugin che sostituisce il `<link>` del CSS critical con un tag `<style>` nell'HTML generato |
 | `mini-svg-data-uri-loader.cjs` | Loader che converte un SVG in Data URI compatto (usato da `?cssInline`) |

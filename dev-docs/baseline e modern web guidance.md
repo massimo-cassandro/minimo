@@ -76,103 +76,148 @@ Insieme di skill per agenti AI, curato da Chrome con Firefox ed Edge, con guide 
 
 Modern Web Guidance non legge browserslist da sé: cerca le regole di compatibilità nel `CLAUDE.md` del progetto e, se non le trova, usa *Baseline Widely available*. Per questo il `CLAUDE.md` di ogni progetto ha un paragrafo `## Baseline target` che rimanda a `.browserslistrc`: è l'agente a leggere il file e ad applicarne il target (le regole della skill accettano sia `Baseline AAAA` sia versioni minime dei browser).
 
-### Installazione e aggiornamento
+### Installazione
 
-Installazione (con aggiornamenti automatici):
-
-```bash
-npx modern-web-guidance@latest install
-```
-
-Installazione con procedura guidata (scelta dell'agente o dell'ambiente):
+Modern Web Guidance si installa come **plugin di Claude Code a livello utente**: una sola installazione per macchina, valida per tutti i progetti, sia nella CLI sia nell'estensione di VS Code (usano gli stessi plugin, in `~/.claude/`). Nei progetti non viene creato nessun file.
 
 ```bash
-npx modern-web-guidance@latest install --choose
+claude plugin install modern-web-guidance --marketplace GoogleChrome/modern-web-guidance -s user
 ```
 
-Aggiornamento da una versione precedente alla 1.0:
-
-```bash
-npx modern-web-guidance@latest update
-```
-
-In alternativa, come plugin di Claude Code:
+Il comando aggiunge il marketplace `googlechrome` (repository `GoogleChrome/modern-web-guidance`) alle impostazioni utente, se non c'è già, e installa il plugin `modern-web-guidance@googlechrome`. In alternativa si può fare tutto da Claude Code con `/plugin`, o in due passi:
 
 ```bash
 claude plugin marketplace add GoogleChrome/modern-web-guidance
 claude plugin install modern-web-guidance@googlechrome
 ```
 
-Non è una dipendenza npm: `package.json` e `node_modules` non vengono toccati. Il comando `install` crea nella root del progetto:
+Se il comando `claude` non è nel `PATH` (succede quando si usa solo l'estensione di VS Code), usare `/plugin` dall'interno di Claude Code.
 
-- `.agents/skills/modern-web-guidance/`: la skill (`SKILL.md`) e le guide, circa 2,5 MB
-- `.claude/skills/modern-web-guidance`: link simbolico alla cartella precedente, usato da Claude Code
-- `skills-lock.json`: elenco delle skill installate nel progetto, con sorgente, commit e hash di ciascuna. Viene creato e aggiornato automaticamente da `install`/`update` (non va scritto a mano) ed è l'equivalente di `package-lock.json` per le skill
+Per controllare se il plugin è installato:
 
-Per disattivare la telemetria aggiungere `--telemetry=false`. La skill è disponibile dalla sessione di Claude Code successiva all'installazione.
+```bash
+claude plugin list
+grep '"modern-web-guidance@' ~/.claude/plugins/installed_plugins.json
+```
 
-### Installazione standard senza domande
+La skill è disponibile dalla sessione di Claude Code successiva all'installazione. Il plugin contiene due skill, `modern-web-guidance` e `chrome-extensions` (sviluppo di estensioni Chrome); come tutte le skill dei plugin, il nome è preceduto da quello del plugin: `/modern-web-guidance:modern-web-guidance` e `/modern-web-guidance:chrome-extensions`. Di norma non serve richiamarle a mano: Claude Code le usa da sé quando il lavoro riguarda HTML, CSS o JS lato browser.
 
-`install` lancia la CLI `skills` (`npx skills add GoogleChrome/modern-web-guidance --skill modern-web-guidance`) e le passa le opzioni ricevute, a parte `--choose` e `--telemetry`. La configurazione standard si può quindi dare tutta da riga di comando, senza procedura guidata:
+Nei nuovi progetti `starter-install.sh`, alla fine, controlla se le due skill sono già disponibili (plugin, installazione globale o nel progetto) e, per quelle mancanti, chiede come installarle: plugin (default), installazione globale, installazione nel progetto oppure *Ci penso dopo*. Le modalità sono descritte in questa pagina.
+
+Il target dei suggerimenti resta quello di ogni progetto: la skill lo legge dal paragrafo `## Baseline target` del `CLAUDE.md` del progetto (vedi sopra), non da dove è installata.
+
+### Aggiornamento
+
+Il plugin si aggiorna aggiornando il marketplace:
+
+```bash
+claude plugin marketplace update googlechrome
+```
+
+oppure da `/plugin`, dove si può anche attivare l'aggiornamento automatico del marketplace. L'aggiornamento vale per tutti i progetti.
+
+### Attivazione per progetto
+
+Installato a livello utente, il plugin è attivo in tutti i progetti. Per disattivarlo in un progetto (es. un progetto solo backend), aggiungere al `.claude/settings.json` del progetto:
+
+```json
+{
+  "enabledPlugins": {
+    "modern-web-guidance@googlechrome": false
+  }
+}
+```
+
+### Progetti condivisi
+
+Nei progetti su cui lavorano anche altri sviluppatori il plugin si dichiara nel `.claude/settings.json` del progetto, che è versionato:
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "googlechrome": {
+      "source": {
+        "source": "github",
+        "repo": "GoogleChrome/modern-web-guidance"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "modern-web-guidance@googlechrome": true
+  }
+}
+```
+
+Cosa succede per un collega (dalla documentazione di Claude Code, [settings](https://code.claude.com/docs/en/settings) e [discover plugins](https://code.claude.com/docs/en/discover-plugins)):
+
+- la dichiarazione vale solo dopo che il collega ha dato fiducia alla cartella del progetto (*trust*), come le altre impostazioni condivise
+- la dichiarazione **attiva** il plugin per il progetto ma **non lo installa**: ognuno deve installarlo una volta sul proprio computer (`claude plugin install modern-web-guidance@googlechrome`, o da `/plugin`). Chi l'ha già installato a livello utente non deve fare nulla
+- nell'estensione di VS Code, se il settings condiviso attiva un plugin, viene chiesto prima: con *Disable for me* il plugin resta disattivato solo per quel collega. La scelta viene salvata come `"modern-web-guidance@googlechrome": false` in `.claude/settings.local.json` (non versionato), quindi resta valida finché non la si cambia. La documentazione non dice se una richiesta semplicemente chiusa, senza scegliere, venga riproposta
+- per rinunciare al plugin in un progetto, in qualunque momento: `"modern-web-guidance@googlechrome": false` in `enabledPlugins` di `.claude/settings.local.json`, oppure disattivarlo da `/plugin`
+
+La dichiarazione prende il posto di `skills-lock.json` dell'installazione per progetto, ma non fissa una revisione: ognuno ha la versione del proprio ultimo aggiornamento del marketplace. Per skill di linee guida non è un problema.
+
+### Passaggio dall'installazione per progetto al plugin
+
+I progetti in cui la skill era stata installata nel progetto (con `npx modern-web-guidance install -p`) vanno ripuliti, altrimenti Claude Code vedrebbe due skill con lo stesso scopo. Dalla root del progetto:
+
+1. rimuovere la skill: `npx modern-web-guidance@latest uninstall`, oppure a mano `rm .claude/skills/modern-web-guidance && rm -r .agents/skills/modern-web-guidance` (stessa cosa per `chrome-extensions`, se presente), eliminando poi `.agents/skills/`, `.agents/` e `.claude/skills/` se restano vuote. Lo stesso vale per un'installazione globale, in `~/.agents/skills/` e `~/.claude/skills/`
+2. eliminare `skills-lock.json` (`git rm skills-lock.json`), se non contiene altre skill; altrimenti togliere solo la voce `modern-web-guidance`
+3. togliere dal `.gitignore` le righe per `.agents/skills/modern-web-guidance/` e `.claude/skills/modern-web-guidance`
+4. se il progetto è condiviso, dichiarare il plugin nel `.claude/settings.json` (vedi sopra)
+
+### Alternative: installazione globale o per progetto
+
+Il plugin è la soluzione standard. Le altre due possibilità, tramite la CLI `skills` che `modern-web-guidance install` usa internamente, restano utili in casi particolari: non vanno usate insieme al plugin, per non avere la skill due volte.
+
+| | Plugin (standard) | Installazione globale | Installazione per progetto |
+|---|---|---|---|
+| Dove | `~/.claude/plugins/` | `~/.agents/skills/`, link in `~/.claude/skills/` | `.agents/skills/` e link in `.claude/skills/` di ogni progetto, `skills-lock.json` versionato |
+| Agenti | solo Claude Code | Claude Code e agenti che leggono `.agents/skills/` (Cursor, Codex, …) | come la globale |
+| Aggiornamento | una volta, per tutti i progetti | una volta, per tutti i progetti | progetto per progetto (`npx skills update`): le versioni possono divergere |
+| Attivazione per progetto | sì (`enabledPlugins`) | no | sì (è installata solo dove serve) |
+| Progetti condivisi | dichiarazione in `.claude/settings.json` | ognuno la installa per conto suo | `npx skills install` dal lock file, con revisione fissata |
+
+Il plugin installa sempre entrambe le skill; con le altre due modalità ogni skill si installa separatamente, e `chrome-extensions` serve solo se si sviluppano estensioni Chrome.
+
+**Installazione globale**, se servissero le skill anche per agenti diversi da Claude Code:
+
+```bash
+npx modern-web-guidance@latest install --telemetry=false -g -a claude-code --symlink -y
+DISABLE_TELEMETRY=1 npx skills add GoogleChrome/modern-web-guidance --skill chrome-extensions -g -a claude-code --symlink -y
+```
+
+**Installazione per progetto**, se servisse fissare la revisione delle skill per tutto il team:
 
 ```bash
 npx modern-web-guidance@latest install --telemetry=false -p -a claude-code --symlink -y
+DISABLE_TELEMETRY=1 npx skills add GoogleChrome/modern-web-guidance --skill chrome-extensions -p -a claude-code --symlink -y
 ```
 
-- `-p`: installazione nel progetto (*Project*)
+`npx modern-web-guidance install` installa solo la skill `modern-web-guidance`, lanciando la CLI `skills` (`npx skills add GoogleChrome/modern-web-guidance --skill modern-web-guidance`) con le opzioni ricevute, a parte `--telemetry`; per `chrome-extensions` si usa direttamente `skills add`. Opzioni:
+
+- `-g` / `-p`: installazione globale, nella home, o nel progetto
 - `-a claude-code`: solo Claude Code; la copia in `.agents/skills/`, letta dagli agenti *Universal*, viene creata comunque
-- `--symlink`: un link simbolico in `.claude/skills/` verso `.agents/skills/` (senza questa opzione, con un solo agente, la CLI sceglierebbe la copia)
-- `-y`: nessuna conferma e nessuna proposta di `find-skills`
-- `--telemetry=false`: disattiva la telemetria sia di Modern Web Guidance sia di `skills` (imposta `DISABLE_TELEMETRY=1`)
+- `--symlink`: un link simbolico in `.claude/skills/` verso `.agents/skills/` invece di una copia
+- `-y`: nessuna conferma e nessuna proposta di `find-skills` (skill di Vercel per cercare altre skill, non serve)
+- `--telemetry=false`: disattiva la telemetria sia di Modern Web Guidance sia di `skills` (imposta `DISABLE_TELEMETRY=1`, che con `skills add` si imposta direttamente)
 
-Il risultato è identico a quello della procedura guidata con le risposte della tabella qui sotto (`.agents/skills/modern-web-guidance/`, link `.claude/skills/modern-web-guidance` e `skills-lock.json`). Il comando non fa domande, quindi funziona anche negli script e nel terminale di un agente.
-
-In alternativa si potrebbe usare un file di configurazione di `skills` (`skills.config.yaml` nel progetto o `~/.config/skills/config.yaml`, gestibili con `npx skills config`), ma non conviene: la chiave `scope` vale solo nella configurazione globale, che però resterebbe sulla singola macchina e influirebbe su tutte le altre installazioni di skill. I parametri da riga di comando bastano e sono espliciti.
-
-### Risposte alla procedura guidata
-
-Lanciato senza parametri, `install` pone alcune domande. Quali compaiono dipende dagli agenti installati sulla macchina; quando compaiono, le risposte per i nostri progetti sono queste:
-
-| Domanda                                     | Risposta                                    | Motivo                                                                                                                                                                                                                         |
-| ------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| *Installation scope*                        | **Project**                                 | La skill va nel progetto (`.agents/skills/…` e `skills-lock.json`), così chi lavora sul progetto la ripristina con `npx skills install` e la versione è fissata dal lock file. *Global* la metterebbe nella home, fuori dal progetto |
-| *Which agents do you want to install to?*   | **solo Claude Code**                        | Gli agenti della sezione *Universal (.agents/skills)* sono già inclusi e non si possono deselezionare; degli altri va selezionato solo Claude Code, togliendo quelli eventualmente preselezionati (Cursor, Codex, …)         |
-| *Installation method*                       | **Symlink (Recommended)**                   | Una sola copia in `.agents/skills/` e un link simbolico in `.claude/skills/`, che sono i due percorsi esclusi dal `.gitignore`. *Copy to all agents* creerebbe copie indipendenti, da aggiornare una per una               |
-| *Proceed with installation?*                | **Yes**                                     |                                                                                                                                                                                                                                |
-| *Install the find-skills skill?*            | **No**                                      | Skill di Vercel per cercare e suggerire altre skill, installata a livello globale (non nel progetto): non serve. La domanda compare una sola volta per macchina                                                                 |
-
-La lista degli agenti propone come preselezionati quelli scelti l'ultima volta: dopo la prima installazione la risposta di solito è già quella giusta, ma va comunque controllata. Se sulla macchina è rilevato un solo agente, le domande sugli agenti e sul metodo possono non comparire.
-
-Al termine, controllare che `.claude/skills/modern-web-guidance` sia un link simbolico e che `git status` mostri solo `skills-lock.json` (oltre a eventuali file già modificati).
-
-### Versionamento e lavoro in team
-
-Si versiona solo `skills-lock.json`; i file della skill restano fuori da git. Chi clona il progetto (o lo aggiorna dopo un cambio di versione della skill) ripristina la skill dal lock file:
-
-```bash
-npx skills install
-```
-
-`skills` è la CLI per la gestione delle skill che `modern-web-guidance install` usa internamente. Altri comandi utili: `npx skills list` (skill installate), `npx skills install --dry-run` (mostra cosa verrebbe ripristinato), `npx skills update` (aggiornamento, modifica `skills-lock.json`).
-
-Il `.gitignore` di ogni progetto deve contenere queste righe, già presenti nel modello `.gitignore` dello starter-kit:
+Con l'installazione per progetto si versiona solo `skills-lock.json` (creato automaticamente, è l'equivalente di `package-lock.json` per le skill), mentre i file della skill, circa 2,5 MB, restano fuori da git. Prima di installarla aggiungere al `.gitignore`:
 
 ```text
 # skill per agenti AI Modern Web Guidance: installata con `npx modern-web-guidance install`,
 # ripristinabile con `npx skills install` a partire da skills-lock.json (che invece va versionato)
 .agents/skills/modern-web-guidance/
 .claude/skills/modern-web-guidance
+.agents/skills/chrome-extensions/
+.claude/skills/chrome-extensions
 ```
 
-Vengono esclusi solo i percorsi di Modern Web Guidance e non le intere cartelle `.agents/` e `.claude/skills/`, così eventuali skill proprie del progetto restano versionate. In un progetto nuovo o il cui `.gitignore` non contiene ancora queste righe, aggiungerle prima di installare la skill. Per controllare: `git check-ignore -v .agents/skills/modern-web-guidance/SKILL.md`.
+Le ultime due righe servono solo se si installa anche `chrome-extensions`. Con la modalità *installazione nel progetto* di `starter-install.sh` le righe vengono aggiunte automaticamente.
 
-Nei nuovi progetti, alla fine dell'installazione `starter-install.sh` chiede se installare Modern Web Guidance (default: sì): rispondendo sì, o premendo Invio, esegue il comando standard senza domande (v. sopra); rispondendo no, salta l'installazione e mostra il comando da eseguire in seguito.
+Chi clona il progetto ripristina la skill con `npx skills install`. Altri comandi della CLI `skills`: `npx skills list`, `npx skills install --dry-run`, `npx skills update`.
 
-Disinstallazione:
-
-```bash
-npx modern-web-guidance@latest uninstall
-```
+Per disinstallare (globale o per progetto): `npx modern-web-guidance@latest uninstall`, oppure `npx skills remove <skill>` (con `-g` per l'installazione globale).
 
 ### Ricerca e consultazione delle guide
 
@@ -199,7 +244,7 @@ npx modern-web-guidance@latest legacy-scan
 All'interno di Claude Code si può anche usare direttamente la skill, per esempio:
 
 ```text
-/modern-web-guidance Modernize the code in this directory
+/modern-web-guidance:modern-web-guidance Modernize the code in this directory
 ```
 
 ### Funzionalità sperimentali

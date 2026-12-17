@@ -475,25 +475,90 @@ if [ ${#selectedOptionalDevPkgs[@]} -gt 0 ] || [ ${#selectedOptionalDepPkgs[@]} 
   echo -e "${YELLOW}Potrebbe essere necessaria una modifica alla configurazione webpack e/o postcss per utilizzare questi pacchetti.${NC}"
 fi
 
-# Modern Web Guidance non è una dipendenza npm ma una skill per agenti AI:
-# `npx modern-web-guidance install` la copia in .agents/skills/ (con link
-# simbolico in .claude/skills/, entrambi esclusi da git tramite il .gitignore
-# dello starter-kit) e la registra in skills-lock.json, da versionare:
-# chi clona il progetto la ripristina con `npx skills install`
+# Modern Web Guidance non è una dipendenza npm ma un insieme di skill per agenti AI
+# (`modern-web-guidance` e `chrome-extensions`, repository GoogleChrome/modern-web-guidance).
+# Soluzione standard: plugin di Claude Code a livello utente, che comprende entrambe
+# le skill; in alternativa installazione globale o nel progetto con la CLI `skills`.
+# Lo script controlla dove sono già installate e, per quelle mancanti, chiede come
+# installarle (o di rimandare). Dettagli in dev-docs/baseline e modern web guidance.md
 if [ "$DEBUG" != "TRUE" ]; then
   echo -e "\n${GREEN}...MODERN WEB GUIDANCE${NC}"
-  # installazione standard senza domande (default) o nessuna installazione, vedi
-  # dev-docs/baseline e modern web guidance.md, "Installazione standard senza domande".
-  # Installazione nel progetto (-p), solo per Claude Code (-a claude-code) con link simbolico
-  # da .claude/skills a .agents/skills (--symlink), senza domande (-y)
-  MWG_INSTALL_CMD=(npx -y modern-web-guidance@latest install --telemetry=false -p -a claude-code --symlink -y)
-  echo -e "${DIM}Installazione nel progetto, solo Claude Code, link simbolico, senza opzioni di installazione${NC}"
-  read "mwgReply?Installare Modern Web Guidance? [Y/n]: "
-  if [[ "$mwgReply" =~ ^[Nn]$ ]]; then
-    echo -e "${YELLOW}Modern Web Guidance non installata: per installarla in seguito eseguire '${MWG_INSTALL_CMD[*]}' dalla root del progetto.${NC}"
-  else
-    "${MWG_INSTALL_CMD[@]}" \
-      || echo -e "${RED}Installazione di Modern Web Guidance non riuscita: eseguire '${MWG_INSTALL_CMD[*]}' dalla root del progetto.${NC}"
+
+  MWG_DOC='node_modules/@massimo-cassandro/minimo/dev-docs/baseline e modern web guidance.md'
+  MWG_SKILLS=(modern-web-guidance chrome-extensions)
+  MWG_PLUGIN_CMD=(claude plugin install modern-web-guidance --marketplace GoogleChrome/modern-web-guidance -s user)
+
+  # dove è installata una skill: plugin, globale, progetto o stringa vuota
+  mwg_where() {
+    local skill="$1"
+    if grep -qs '"modern-web-guidance@' "$HOME/.claude/plugins/installed_plugins.json"; then
+      echo "plugin di Claude Code"
+    elif [ -e "$HOME/.claude/skills/$skill" ] || [ -e "$HOME/.agents/skills/$skill" ]; then
+      echo "installazione globale"
+    elif [ -e ".claude/skills/$skill" ] || [ -e ".agents/skills/$skill" ]; then
+      echo "installazione nel progetto"
+    fi
+  }
+
+  # installazione di una skill con la CLI `skills` (scope: -g o -p)
+  mwg_skills_add() {
+    DISABLE_TELEMETRY=1 npx -y skills add GoogleChrome/modern-web-guidance \
+      --skill "$1" "$2" -a claude-code --symlink --no-gitignore -y
+  }
+
+  mwgMissing=()
+  for skill in "${MWG_SKILLS[@]}"; do
+    mwgWhere="$(mwg_where "$skill")"
+    if [ -n "$mwgWhere" ]; then
+      echo -e "${DIM}Skill ${skill}: già presente (${mwgWhere})${NC}"
+    else
+      mwgMissing+=("$skill")
+    fi
+  done
+
+  if [ ${#mwgMissing[@]} -gt 0 ]; then
+    echo -e "${YELLOW}Skill non installate: ${mwgMissing[*]}${NC}"
+    echo -e "${DIM}Differenze tra le modalità: ${MWG_DOC}${NC}"
+    echo "  1) plugin di Claude Code, livello utente (standard, comprende entrambe le skill)"
+    echo "  2) installazione globale (~/.agents/skills, per tutti i progetti e anche per altri agenti)"
+    echo "  3) installazione nel progetto (.agents/skills, con skills-lock.json da versionare)"
+    echo "  4) Ci penso dopo"
+    read "mwgReply?Modalità di installazione [1]: "
+
+    case "${mwgReply:-1}" in
+      1)
+        if [ ${#mwgMissing[@]} -lt ${#MWG_SKILLS[@]} ]; then
+          echo -e "${YELLOW}Attenzione: il plugin comprende entrambe le skill, quella già installata risulterà duplicata; rimuoverla come indicato in ${MWG_DOC}${NC}"
+        fi
+        if command -v claude >/dev/null 2>&1; then
+          "${MWG_PLUGIN_CMD[@]}" \
+            || echo -e "${RED}Installazione del plugin non riuscita: eseguire '${MWG_PLUGIN_CMD[*]}' o usare '/plugin' in Claude Code.${NC}"
+        else
+          echo -e "${YELLOW}Comando 'claude' non disponibile: installare il plugin da Claude Code con '/plugin' (marketplace GoogleChrome/modern-web-guidance) o con '${MWG_PLUGIN_CMD[*]}'.${NC}"
+        fi
+        ;;
+      2)
+        for skill in "${mwgMissing[@]}"; do
+          mwg_skills_add "$skill" -g \
+            || echo -e "${RED}Installazione globale di ${skill} non riuscita, vedi ${MWG_DOC}${NC}"
+        done
+        ;;
+      3)
+        # righe del .gitignore: si versiona solo skills-lock.json
+        if ! grep -qs 'modern-web-guidance install' .gitignore; then
+          printf '\n# skill per agenti AI Modern Web Guidance: installata con `npx modern-web-guidance install`,\n# ripristinabile con `npx skills install` a partire da skills-lock.json (che invece va versionato)\n' >> .gitignore
+        fi
+        for skill in "${mwgMissing[@]}"; do
+          grep -qsxF ".agents/skills/${skill}/" .gitignore || echo ".agents/skills/${skill}/" >> .gitignore
+          grep -qsxF ".claude/skills/${skill}" .gitignore || echo ".claude/skills/${skill}" >> .gitignore
+          mwg_skills_add "$skill" -p \
+            || echo -e "${RED}Installazione nel progetto di ${skill} non riuscita, vedi ${MWG_DOC}${NC}"
+        done
+        ;;
+      *)
+        echo -e "${YELLOW}Skill non installate: per le modalità di installazione vedi ${MWG_DOC}${NC}"
+        ;;
+    esac
   fi
 fi
 

@@ -86,12 +86,13 @@ grep -n -A8 '<opzione>' package/lib/*.js
 
 ## 5. Checklist dei file
 
-1. Moduli: codice, commento di intestazione e JSDoc (parametri, `@example`), versione.
-2. `webpack.config.mjs` del progetto e `webpack.config-tpl.mjs` dello starter-kit: modifica e versione.
-3. Dipendenze, se cambiano: `package.json` del progetto, poi `npm i` e verifica della versione installata (`grep '"version"' node_modules/<pacchetto>/package.json`). Nello starter-kit: `package-tpl.json` o `starter-install.sh`.
-4. `webpack-config-modules/README.md` dello starter-kit, se cambia la descrizione di un modulo, una query o una convenzione sui nomi, o se si aggiunge un modulo.
-5. Nuovo file `da vX.Y a vX.Y+1.md` (vedi sotto).
-6. Se la modifica va applicata a tutti i progetti a prescindere dalla versione: `readme-tutte le versioni.md`, sezione *Fix e upg da verificare e applicare a tutte le versioni*.
+1. Copia di archivio della versione che si sta sostituendo, **sempre**, prima di modificare qualcosa: `webpack.config-tpl.mjs` dello starter-kit in `archived/archived-webpack-config/webpack-config-vX.Y/webpack.config.mjs` (con X.Y la versione attuale, non la nuova), più i moduli che cambiano, nella sottodir `webpack-config-modules/`.
+2. Moduli: codice, commento di intestazione e JSDoc (parametri, `@example`), versione.
+3. `webpack.config.mjs` del progetto e `webpack.config-tpl.mjs` dello starter-kit: modifica e versione.
+4. Dipendenze, se cambiano: `package.json` del progetto, poi `npm i` e verifica della versione installata (`grep '"version"' node_modules/<pacchetto>/package.json`). Nello starter-kit: `package-tpl.json` o `starter-install.sh`.
+5. `webpack-config-modules/README.md` dello starter-kit, se cambia la descrizione di un modulo, una query o una convenzione sui nomi, o se si aggiunge un modulo.
+6. Nuovo file `da vX.Y a vX.Y+1.md` (vedi sotto).
+7. Se la modifica va applicata a tutti i progetti a prescindere dalla versione: `readme-tutte le versioni.md`, sezione *Fix e upg da verificare e applicare a tutte le versioni*.
 
 ## 6. Verificare
 

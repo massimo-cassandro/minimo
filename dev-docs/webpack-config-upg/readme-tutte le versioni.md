@@ -6,7 +6,7 @@ La versione della configurazione in uso è indicata dal commento `// v.N` alla r
 
 Dove non esiste il commento, si intende una configurazione v2 o precedente.
 
-Le versioni precedenti sono conservate in `archived/webpack-config-v2/` del repository di minimo.
+Le versioni precedenti del config sono conservate in `archived/archived-webpack-config/webpack-config-vX.Y/` del repository di minimo; i file di aggiornamento non più necessari vengono spostati in `archived/archived-webpack-config/upg/`.
 
 > **Alternativa rapida:** rilanciare `starter-install.sh` (è idempotente): i file diversi dai sorgenti vengono rinominati `OLD-<nome>` e sostituiti dalla nuova versione. Poi si riportano nel nuovo `webpack.config.mjs` le personalizzazioni del progetto (entry, glob dei contenuti, safelist, template html, regole custom) copiandole da `OLD-webpack.config.mjs`. Le istruzioni seguenti servono per aggiornare a mano un progetto già esistente.
 
