@@ -60,8 +60,61 @@ test('inversione nel formato txt', () => {
   assert.equal(normalizeLogOrder(`${a}\n${b}\n`), `${b.trimEnd()}\n${a}\n`);
 });
 
-test('nessuna inversione con altro testo tra le voci, o senza voci', () => {
-  for(const content of ['# Log\n\n* 1.1 (a)\n\n## 2026\n\n* 1.2 (b)\n', '# Log\n', '']) {
+test('nessuna inversione senza voci', () => {
+  for(const content of ['# Log\n', '']) {
     assert.equal(normalizeLogOrder(content), content);
   }
+});
+
+const block = '---\n**Richieste**\n* [x] uno\n  * due\n* 3 giorni\n---';
+
+test('i blocchi tra `---` restano tra le stesse due voci', () => {
+  const desc = `# Changelog\n\n* 1.3 (c)\n* 1.2 (b)\n\n${block}\n\n* 1.1 (a)\n`;
+  assert.equal(
+    normalizeLogOrder(`# Changelog\n\n* 1.1 (a)\n\n${block}\n\n* 1.2 (b)\n* 1.3 (c)\n`),
+    desc
+  );
+  assert.equal(normalizeLogOrder(desc), desc);
+});
+
+test('blocco in fondo (log crescente) o in cima: la nuova voce va sopra il blocco', () => {
+  const expected = `# Changelog\n\n${row}\n\n${block}\n\n* 1.1 (a)\n* 1.0 (b)\n`;
+  assert.equal(
+    insertLogRow(normalizeLogOrder(`# Changelog\n\n* 1.0 (b)\n* 1.1 (a)\n\n${block}\n`), row),
+    expected
+  );
+  assert.equal(insertLogRow(`# Changelog\n\n${block}\n\n* 1.1 (a)\n* 1.0 (b)\n`, row), expected);
+});
+
+test('un `---` singolo è un separatore, non un blocco', () => {
+  assert.equal(
+    insertLogRow('# Log\n\nIntro\n\n---\n\n* 1.1 (a)\n', row),
+    `# Log\n\nIntro\n\n---\n\n${row}\n* 1.1 (a)\n`
+  );
+  assert.equal(
+    normalizeLogOrder('# Log\n\n* 1.1 (a)\n\n---\n\n* 1.2 (b)\n'),
+    '# Log\n\n* 1.2 (b)\n\n---\n\n* 1.1 (a)\n'
+  );
+});
+
+test('il testo tra due voci è un blocco anche senza `---`', () => {
+  const text = '**Richieste**\n\n* [x] uno\n* [x] due\n\nAltro paragrafo';
+  assert.equal(
+    normalizeLogOrder(`# Log\n\n* 1.1 (a)\n\n${text}\n\n* 1.2 (b)\n* 1.3 (c)\n`),
+    `# Log\n\n* 1.3 (c)\n* 1.2 (b)\n\n${text}\n\n* 1.1 (a)\n`
+  );
+});
+
+test('le righe attaccate a una voce la seguono', () => {
+  assert.equal(
+    normalizeLogOrder('* 1.1 (a)\n* [x] uno\ntesto\n* 1.2 (b)\n'),
+    '* 1.2 (b)\n* 1.1 (a)\n* [x] uno\ntesto\n'
+  );
+});
+
+test('blocco scritto in cima a un log ancora crescente: resta in cima', () => {
+  assert.equal(
+    insertLogRow(normalizeLogOrder(`# Log\n\n${block}\n\n* 1.0 (b)\n* 1.1 (a)\n`), row),
+    `# Log\n\n${row}\n\n${block}\n\n* 1.1 (a)\n* 1.0 (b)\n`
+  );
 });

@@ -77,7 +77,7 @@ Utile soprattutto all'inizio di un nuovo setup: `dryRun: true` nel file di confi
 
 ### Log dell'esecuzione reale
 
-Al termine di ogni esecuzione reale (anche se interrotta) viene scritto nella sottodir `log/` di `ftpSyncDir` un nuovo file `ftp-sync.AAAA-MM-GG-HH-mm-ss.log.md`, con data e ora dell'esecuzione nel nome e nell'intestazione. I log precedenti non vengono cancellati: la pulizia è a cura dell'utente. Il log contiene solo le operazioni effettivamente riuscite, raggruppate prima per tipo e poi per dir: 1. file caricati (con il motivo), 2. file cancellati, 3. dir create e cancellate; seguono gli eventuali errori. I file invariati e ignorati non sono riportati.
+Al termine di ogni esecuzione reale (anche se interrotta) viene scritto nella sottodir `log/` di `ftpSyncDir` un nuovo file `ftp-sync.AAAA-MM-GG-HH-mm-ss.log.md`, con data e ora dell'esecuzione nel nome e nell'intestazione. Vengono conservati solo gli ultimi `maxLogFiles` log (default: 5): quelli più vecchi, individuati dalla data nel nome, vengono spostati nel cestino di sistema (così restano recuperabili) e alla fine dell'output viene indicato quanti ne sono stati spostati; con `maxLogFiles: 0` non viene eliminato nulla. Se lo spostamento non riesce (es. sistema senza cestino accessibile da riga di comando) viene mostrato un avviso e i file restano al loro posto. Il cestino è gestito senza dipendenze: su macOS con il comando `trash` (macOS 14 e successivi) o, in alternativa, tramite Finder; su Linux con `gio trash`; su Windows tramite PowerShell. Il log contiene solo le operazioni effettivamente riuscite, raggruppate prima per tipo e poi per dir: 1. file caricati (con il motivo), 2. file cancellati, 3. dir create e cancellate; seguono gli eventuali errori. I file invariati e ignorati non sono riportati.
 
 ## File di configurazione
 
@@ -105,6 +105,7 @@ export default {
   deleteRemote: true, // cancella i file remoti non presenti in locale (default: true), FAC
   createRemote: true, // crea le dir remote mancanti invece di fermarsi con errore (default: true), FAC
   timeout: 30000, // ms (default: 30000), FAC
+  maxLogFiles: 5, // log delle esecuzioni reali da conservare, i più vecchi vanno nel cestino; 0 = tutti (default: 5), FAC
   confirm: true, // false: nessuna conferma prima del caricamento, come con --yes (default: true), FAC
   dryRun: false, // simulazione (default: false), FAC
   preSync: async ({ config, dryRun, logger }) => {}, // eseguita prima della connessione, FAC

@@ -1,5 +1,5 @@
 // webpack.config.mjs __project_name__
-// v.3.9
+// v.3.11
 import path from 'path';
 import { fileURLToPath } from 'url';
 import webpack from 'webpack';
@@ -433,7 +433,15 @@ const config = {
           }
         },
       }
-      : {})
+      // in dev, con il css iniettato da style-loader, ogni entry css (es. `layout.critical`)
+      // diventa un bundle js caricato nella pagina insieme alla entry principale, ognuno
+      // col proprio runtime: tutti registrano lo stesso callback globale
+      // `webpackHotUpdate<uniqueName>` e l'HMR fallisce con "Cannot set properties of
+      // undefined". Un runtime unico evita il conflitto (HtmlWebpackPlugin inietta
+      // runtime.js automaticamente). Con il css estratto (es. setup symfony, che non
+      // linka runtime.js senza chunk condiviso) le entry css non producono js e il
+      // problema non si presenta
+      : (isDevelopment && inlineCssInDevMode && !purgeCssInDev) ? { runtimeChunk: 'single' } : {})
   },
 
   // =>> performance
@@ -867,9 +875,30 @@ const config = {
         favicons_path_regexp: favicons_path_regexp?? null
       }),
 
-      // =>> rules: Images / pdf
+      // =>> rules: pdf
+      // nella dir di output di js e css (root dell'output, nomi delle entry senza dir)
       {
-        test: /\.(?:gif|png|jpg|jpeg|webp|avif|pdf)$/i,
+        test: /\.pdf$/i,
+        type: 'asset/resource',
+        generator: {
+          filename: '[name].[contenthash][ext]'
+
+          // in alternativa, con entry raggruppate in dir per pagina
+          // (es. `'pagina/script': './app/pages/pagina/script.js'`, output `pagina/script.[hash].js`),
+          // nella dir della pagina che li importa: primo livello sotto app/pages,
+          // es. app/pages/pagina/docs/x.pdf => pagina/x.[hash].pdf; fuori da app/pages nella root.
+          // pathData.filename è il percorso del sorgente relativo al `context`
+          // (non impostato: la root del progetto)
+          // filename: pathData => {
+          //   const pageDir = pathData.filename.match(/^app\/pages\/([^/]+)\//)?.[1];
+          //   return (pageDir? `${pageDir}/` : '') + '[name].[contenthash][ext]';
+          // }
+        }
+      },
+
+      // =>> rules: Images
+      {
+        test: /\.(?:gif|png|jpg|jpeg|webp|avif)$/i,
         oneOf: [
 
           // './img.jpg?metadata'
@@ -891,7 +920,8 @@ const config = {
           //         esModule: true,
 
           //         // Manteniamo i nomi file consistenti
-          //         name: '[name].[contenthash][ext]',
+          //         // responsive-loader: [ext] senza punto (diverso dagli asset module)
+          //         name: '[name].[contenthash].[ext]',
           //         outputPath: 'imgs',
           //         publicPath: path.join((isDevelopment? '/_dev/' : '/build/'), 'imgs')
           //       },

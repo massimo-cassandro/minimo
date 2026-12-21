@@ -11,6 +11,7 @@
   3. caricamento dei file `alwaysLoad` (fanno riferimento ai file caricati al punto 2)
   4. cancellazione dei file remoti obsoleti e delle dir rimaste vuote (saltata per le dir con errori)
   5. aggiornamento dei file di stato
+  6. scrittura del log e spostamento nel cestino dei log più vecchi (oltre `maxLogFiles`)
 */
 
 import process from 'node:process';
@@ -22,8 +23,8 @@ import { scanRemote, emptyRemoteScan } from './remote-files.mjs';
 import { computeDiff } from './diff.mjs';
 import { stateFilePath, readState, writeState } from './state-file.mjs';
 import { printReport, printDoneFiles } from './report.mjs';
-import { writeDryRunLog, writeSyncLog, DRY_RUN_LOG_FILENAME, SYNC_LOG_DIRNAME, syncLogFilename } from './sync-log.mjs';
-import { color, consoleLogger, shortenHome, suggest } from './utils.mjs';
+import { writeDryRunLog, writeSyncLog, pruneSyncLogs, DRY_RUN_LOG_FILENAME, SYNC_LOG_DIRNAME, syncLogFilename } from './sync-log.mjs';
+import { color, consoleLogger, moveToTrash, shortenHome, suggest } from './utils.mjs';
 
 
 /**
@@ -77,6 +78,7 @@ const opsCount = diff => diff.upload.length + diff.uploadLast.length + diff.remo
  * @param {SyncOptions} params.options - Opzioni da riga di comando (default: {})
  * @param {string} params.stateDir - Dir dei file di stato
  * @param {import('./transports/index.mjs').Transport} params.transport - Trasporto (non ancora connesso)
+ * @param {(files: string[]) => Promise<void>} params.trash - Funzione che sposta i log più vecchi nel cestino (default: moveToTrash)
  * @returns {Promise<number>} Codice di uscita
  *
  * @example
@@ -89,9 +91,10 @@ const opsCount = diff => diff.upload.length + diff.uploadLast.length + diff.remo
  *   options: {}, // opzioni da riga di comando, FAC
  *   stateDir: '/path/to/_private/ftp-sync/ftp-sync-state', // dir dei file di stato, OBBL
  *   transport: await createTransport(resolvedConfig), // trasporto, OBBL
+ *   trash: moveToTrash, // spostamento dei log più vecchi nel cestino, FAC
  * });
  */
-export async function runSync({ config, transport, stateDir, logDir, options = {}, ask, logger = consoleLogger }) {
+export async function runSync({ config, transport, stateDir, logDir, options = {}, ask, logger = consoleLogger, trash = moveToTrash }) {
   const { dryRun = false, full = false, verbose = false, yes = false, only = null } = options;
 
   /**
@@ -412,17 +415,32 @@ export async function runSync({ config, transport, stateDir, logDir, options = {
 
       const syncLogFile = path.join(logDir, SYNC_LOG_DIRNAME, syncLogFilename());
       writeSyncLog(syncLogFile, config, jobs, { full, interrupted });
+      const pruned = await pruneSyncLogs(path.dirname(syncLogFile), config.maxLogFiles, trash);
+
+      /** Notifica dello spostamento nel cestino dei log più vecchi, alla fine dell'output */
+      const reportPruned = () => {
+        if (pruned.removed.length) {
+          const n = pruned.removed.length;
+          logger.info(color.dim(`${n === 1 ? 'Spostato nel cestino 1 log' : `Spostati nel cestino ${n} log`} più vecchi (maxLogFiles: ${config.maxLogFiles})`));
+        }
+        if (pruned.error) {
+          logger.warn(`Log più vecchi non spostati nel cestino (maxLogFiles: ${config.maxLogFiles}): ${pruned.error.message}`);
+        }
+      };
 
       printDoneFiles(toSync, { logger });
 
       if (interrupted) {
         logger.info(`Log delle operazioni eseguite in ${shortenHome(syncLogFile)}`);
+        reportPruned();
         logger.warn('Sincronizzazione interrotta.');
         return 130;
       }
 
       printReport(jobs, { dryRun, logger });
-      logger.info(`Log delle operazioni in ${shortenHome(syncLogFile)}\n`);
+      logger.info(`Log delle operazioni in ${shortenHome(syncLogFile)}`);
+      reportPruned();
+      logger.info('');
       return jobs.some(j => j.errors.length) ? 1 : 0;
 
     } finally {

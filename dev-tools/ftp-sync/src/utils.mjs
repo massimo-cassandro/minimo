@@ -3,9 +3,11 @@
 */
 
 import process from 'node:process';
+import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { styleText, stripVTControlCharacters } from 'node:util';
+import { execFile } from 'node:child_process';
+import { promisify, styleText, stripVTControlCharacters } from 'node:util';
 
 
 /** File ignorati sempre, aggiunti a quelli indicati in `ignore` */
@@ -255,3 +257,46 @@ export const consoleLogger = {
     };
   },
 };
+
+
+const execFileAsync = promisify(execFile);
+
+/**
+ * Sposta file nel cestino di sistema, senza dipendenze esterne:
+ * - macOS: comando `trash` (macOS 14 e successivi), in alternativa Finder via `osascript` (i file restano ripristinabili)
+ * - Linux: `gio trash`
+ * - Windows: `Microsoft.VisualBasic.FileIO.FileSystem` via PowerShell
+ * In caso di errore viene generata un'eccezione e i file restano al loro posto.
+ * @param {string[]} files - Percorsi assoluti
+ * @returns {Promise<void>}
+ */
+export async function moveToTrash(files) {
+  if (!files.length) {
+    return;
+  }
+  switch (process.platform) {
+    case 'darwin':
+      if (fs.existsSync('/usr/bin/trash')) {
+        await execFileAsync('/usr/bin/trash', files);
+      } else {
+        const list = files.map(f => `POSIX file ${JSON.stringify(f)}`).join(', ');
+        await execFileAsync('osascript', ['-e', `tell application "Finder" to delete {${list}}`]);
+      }
+      return;
+    case 'linux':
+      await execFileAsync('gio', ['trash', '--', ...files]);
+      return;
+    case 'win32': {
+      // percorsi passati come variabile d'ambiente, così non vanno inseriti (ed eventualmente escapati) nello script
+      const script = 'Add-Type -AssemblyName Microsoft.VisualBasic; '
+        + '$env:FTP_SYNC_TRASH -split "`n" | ForEach-Object { '
+        + '[Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($_, \'OnlyErrorDialogs\', \'SendToRecycleBin\') }';
+      await execFileAsync('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], {
+        env: { ...process.env, FTP_SYNC_TRASH: files.join('\n') },
+      });
+      return;
+    }
+    default:
+      throw new Error(`cestino non supportato su ${process.platform}`);
+  }
+}

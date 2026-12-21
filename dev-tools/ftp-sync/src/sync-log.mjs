@@ -3,8 +3,8 @@
   - simulazione (`ftp-sync-dry-run.log.md`, nella dir `ftpSyncDir`): dettaglio delle operazioni che verrebbero
     eseguite
   - esecuzione reale (`ftp-sync.AAAA-MM-GG-HH-mm-ss.log.md`, nella sottodir `log/` di `ftpSyncDir`): file
-    effettivamente caricati e cancellati, dir create e cancellate, errori; un nuovo file per ogni esecuzione, i file
-    precedenti non vengono cancellati
+    effettivamente caricati e cancellati, dir create e cancellate, errori; un nuovo file per ogni esecuzione;
+    vengono conservati solo gli ultimi `maxLogFiles` (default: 5), i più vecchi vengono spostati nel cestino
 
   In entrambi i casi le operazioni sono raggruppate prima per tipo e poi per dir; i percorsi dei file
   locali sono link relativi al file di log (cliccabili nell'editor), quelli remoti sono relativi alla dir remota.
@@ -14,7 +14,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-import { shortenHome } from './utils.mjs';
+import { moveToTrash, shortenHome } from './utils.mjs';
 
 
 /** Nome del file di log della simulazione, creato all'interno di `ftpSyncDir` */
@@ -36,6 +36,36 @@ export function syncLogFilename(date = new Date()) {
     pad(date.getHours()), pad(date.getMinutes()), pad(date.getSeconds()),
   ].join('-');
   return `ftp-sync.${stamp}.log.md`;
+}
+
+/** Nomi dei file di log delle esecuzioni reali (vedi `syncLogFilename`) */
+const SYNC_LOG_RE = /^ftp-sync\.\d{4}(-\d{2}){5}\.log\.md$/;
+
+
+/**
+ * Conserva solo gli ultimi `max` log delle esecuzioni reali, spostando i più vecchi nel cestino.
+ * L'ordine è quello del nome (data e ora dell'esecuzione); gli altri file della dir non vengono toccati.
+ *
+ * @param {string} dir - Dir dei log (sottodir `log/` di `ftpSyncDir`)
+ * @param {number} max - Numero di log da conservare; 0 = nessuna eliminazione
+ * @param {(files: string[]) => Promise<void>} [trash] - Funzione che sposta i file nel cestino (default: moveToTrash)
+ * @returns {Promise<{removed: string[], error: Error|null}>} Nomi dei file spostati nel cestino ed eventuale errore
+ */
+export async function pruneSyncLogs(dir, max, trash = moveToTrash) {
+  if (!max || !fs.existsSync(dir)) {
+    return { removed: [], error: null };
+  }
+  const logs = fs.readdirSync(dir).filter(f => SYNC_LOG_RE.test(f)).sort();
+  const old = logs.slice(0, Math.max(0, logs.length - max));
+  if (!old.length) {
+    return { removed: [], error: null };
+  }
+  try {
+    await trash(old.map(f => path.join(dir, f)));
+    return { removed: old, error: null };
+  } catch (err) {
+    return { removed: [], error: err };
+  }
 }
 
 

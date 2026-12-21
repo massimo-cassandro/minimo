@@ -40,6 +40,7 @@ import { DEFAULT_IGNORE, expandHome, suggest } from './utils.mjs';
  * @property {string} projectRoot - Percorso assoluto
  * @property {string} ftpSyncDir - Dir di lavoro di ftp-sync (file di stato, log), percorso assoluto
  * @property {number} timeout
+ * @property {number} maxLogFiles - Numero di log delle esecuzioni reali da conservare (0 = tutti)
  * @property {boolean} dryRun - Simulazione
  * @property {boolean} confirm - Chiede la scelta delle dir e la conferma finale prima del caricamento
  * @property {import('./typedefs.mjs').FtpSyncHook} [preSync] - Eseguita prima della connessione
@@ -55,7 +56,7 @@ export const DEFAULT_FTP_SYNC_DIR = '_private/ftp-sync';
 
 const ROOT_KEYS = [
   'protocol', 'host', 'port', 'user', 'password', 'privateKey', 'passphrase', 'secure', 'secureOptions',
-  'remotePath', 'projectRoot', 'ftpSyncDir', 'alwaysLoad', 'ignore', 'deleteRemote', 'createRemote', 'timeout', 'dryRun', 'confirm', 'preSync', 'postSync', 'paths',
+  'remotePath', 'projectRoot', 'ftpSyncDir', 'alwaysLoad', 'ignore', 'deleteRemote', 'createRemote', 'timeout', 'maxLogFiles', 'dryRun', 'confirm', 'preSync', 'postSync', 'paths',
 ];
 
 const PATH_KEYS = ['name', 'local', 'remote', 'uniqueName', 'alwaysLoad', 'ignore', 'deleteRemote', 'createRemote'];
@@ -146,6 +147,10 @@ export function resolveConfig(raw, configPath) {
 
   if (raw.timeout !== undefined && !(typeof raw.timeout === 'number' && raw.timeout > 0)) {
     errors.push('\'timeout\' deve essere un numero positivo (millisecondi)');
+  }
+
+  if (raw.maxLogFiles !== undefined && !(Number.isInteger(raw.maxLogFiles) && raw.maxLogFiles >= 0)) {
+    errors.push('\'maxLogFiles\' deve essere un numero intero positivo (0 = nessuna eliminazione)');
   }
 
   let privateKey;
@@ -314,6 +319,7 @@ export function resolveConfig(raw, configPath) {
       projectRoot,
       ftpSyncDir,
       timeout: raw.timeout ?? 30000,
+      maxLogFiles: raw.maxLogFiles ?? 5,
       dryRun: raw.dryRun ?? false,
       confirm: raw.confirm ?? true,
       preSync: raw.preSync,

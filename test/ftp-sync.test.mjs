@@ -16,6 +16,7 @@ import { computeDiff } from '../dev-tools/ftp-sync/src/diff.mjs';
 import { resolveConfig } from '../dev-tools/ftp-sync/src/load-config.mjs';
 import { runSync } from '../dev-tools/ftp-sync/src/sync.mjs';
 import { stateDirFor } from '../dev-tools/ftp-sync/src/state-file.mjs';
+import { pruneSyncLogs } from '../dev-tools/ftp-sync/src/sync-log.mjs';
 
 
 /* ---------- supporto ---------- */
@@ -113,9 +114,21 @@ function makeConfig(root, rawOverrides = {}, pathOverrides = {}) {
   return config;
 }
 
-async function sync(root, config, transport, options = {}) {
+/** Cestino finto: i test non devono mai spostare file nel cestino di sistema */
+function fakeTrash() {
+  const trashed = [];
+  const trash = async files => {
+    files.forEach(f => {
+      trashed.push(path.basename(f));
+      fs.rmSync(f);
+    });
+  };
+  return { trash, trashed };
+}
+
+async function sync(root, config, transport, options = {}, { logger = silentLogger, trash = fakeTrash().trash } = {}) {
   return runSync({
-    config, transport, options: { yes: true, ...options }, logger: silentLogger,
+    config, transport, options: { yes: true, ...options }, logger, trash,
     stateDir: path.join(config.ftpSyncDir, 'ftp-sync-state'),
     logDir: config.ftpSyncDir,
     ask: async () => 'yes',
@@ -245,6 +258,41 @@ test('resolveConfig: default e override per dir', () => {
   assert.equal(p.deleteRemote, true);
   assert.deepEqual(p.ignore, ['.DS_Store', 'Thumbs.db', 'tmp']);
   assert.equal(p.localAbs, path.join(root, 'build'));
+});
+
+
+test('resolveConfig: maxLogFiles', () => {
+  const root = makeProject({});
+  assert.equal(makeConfig(root).maxLogFiles, 5);
+  assert.equal(makeConfig(root, { maxLogFiles: 0 }).maxLogFiles, 0);
+  for (const maxLogFiles of [-1, 2.5, '3']) {
+    const { errors } = resolveConfig({
+      protocol: 'ftp', host: 'h', user: 'u', password: 'p', remotePath: 'www', projectRoot: root,
+      maxLogFiles, paths: [{ local: 'build' }],
+    }, path.join(root, 'ftp-config.mjs'));
+    assert.ok(errors.some(e => e.includes('maxLogFiles')), String(maxLogFiles));
+  }
+});
+
+
+test('pruneSyncLogs: conserva gli ultimi log, ignora gli altri file, segnala gli errori', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ftp-sync-log-'));
+  const names = [3, 1, 4, 2].map(d => `ftp-sync.2026-01-0${d}-10-00-00.log.md`);
+  [...names, 'altro.md'].forEach(f => fs.writeFileSync(path.join(dir, f), ''));
+
+  const { trash, trashed } = fakeTrash();
+  assert.deepEqual(await pruneSyncLogs(dir, 0, trash), { removed: [], error: null });
+  assert.deepEqual(await pruneSyncLogs(dir, 5, trash), { removed: [], error: null });
+
+  const res = await pruneSyncLogs(dir, 2, trash);
+  assert.deepEqual(res.removed, ['ftp-sync.2026-01-01-10-00-00.log.md', 'ftp-sync.2026-01-02-10-00-00.log.md']);
+  assert.deepEqual(trashed, res.removed);
+  assert.deepEqual(fs.readdirSync(dir).sort(), ['altro.md', 'ftp-sync.2026-01-03-10-00-00.log.md', 'ftp-sync.2026-01-04-10-00-00.log.md']);
+
+  const failed = await pruneSyncLogs(dir, 1, async () => { throw new Error('nessun cestino'); });
+  assert.deepEqual(failed.removed, []);
+  assert.equal(failed.error.message, 'nessun cestino');
+  assert.equal(fs.readdirSync(dir).length, 3);
 });
 
 
@@ -400,4 +448,24 @@ test('runSync: log dell\'esecuzione reale con data nel nome, file precedenti man
   assert.match(log, /## 2\. File cancellati \(1\)\n\n- \*\*build\*\* \(1\)\n {2}- `old\.js`/);
   assert.match(log, /## 3\. Dir create e cancellate \(1\)\n\n- \*\*build\*\* \(1\)\n {2}- \[sub\/\]\(\.\.\/\.\.\/\.\.\/build\/sub\) — creata/);
   assert.doesNotMatch(log, /invariati/i);
+});
+
+
+test('runSync: log più vecchi oltre maxLogFiles spostati nel cestino, con notifica finale', async () => {
+  const root = makeProject({ 'build/a.js': 'a' });
+  const config = makeConfig(root, { maxLogFiles: 2 });
+  const t = fakeTransport({ dirs: ['/home/user/www', '/home/user/www/build'] });
+  const logDir = path.join(root, '_private', 'ftp-sync', 'log');
+  fs.mkdirSync(logDir, { recursive: true });
+  ['2000-01-01', '2000-01-02', '2000-01-03'].forEach(d => fs.writeFileSync(path.join(logDir, `ftp-sync.${d}-00-00-00.log.md`), ''));
+
+  const infos = [];
+  const { trash, trashed } = fakeTrash();
+  assert.equal(await sync(root, config, t, {}, { logger: { ...silentLogger, info: msg => infos.push(msg) }, trash }), 0);
+
+  assert.deepEqual(trashed, ['ftp-sync.2000-01-01-00-00-00.log.md', 'ftp-sync.2000-01-02-00-00-00.log.md']);
+  assert.equal(fs.readdirSync(logDir).length, 2);
+  assert.ok(fs.existsSync(path.join(logDir, 'ftp-sync.2000-01-03-00-00-00.log.md')));
+  const notice = infos.findIndex(m => /Spostati nel cestino 2 log più vecchi \(maxLogFiles: 2\)/.test(m));
+  assert.ok(notice > infos.findIndex(m => /Log delle operazioni in/.test(m)));
 });

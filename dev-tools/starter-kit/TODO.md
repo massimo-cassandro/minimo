@@ -80,10 +80,13 @@ Nel config restano SOLO: i glob dei contenuti, le safelist specifiche del proget
 migrano nel modulo; nel config restano i commenti sulle scelte.
 
 ### 4. Rules asset generiche → `webpack-modules/asset-rules.mjs`
-Estrarre js/babel, ejs, html, immagini/pdf, font, video, favicons in una factory
+Estrarre js/babel, ejs, html, immagini, pdf, font, video, favicons in una factory
 parametrica con on/off per gruppo (es. `assetRules({ favicons_path_regexp, useVideo, ... })`).
 Le parti oggi commentate nel config (responsive-loader, video) diventano opzioni
 documentate del modulo.
+Anche la dir di output dei pdf (regola separata dalla v3.11 del config) diventa
+un'opzione: di default con js e css (root dell'output), in alternativa nella dir della
+pagina che li importa (primo livello sotto `app/pages`, oggi commentata nel config).
 
 ### 5. splitChunks
 Valutare una piccola factory (es. `sharedCacheGroup({ pathsRegexp })`) che incapsuli
