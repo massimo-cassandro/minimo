@@ -110,7 +110,7 @@ Con `width: null` (default) il grafico occupa tutta la larghezza del container; 
 | `linesChart` | Una linea (con punti) per ogni sub-array di `values` |
 | `goalChart` | Triangolo orizzontale che mostra il raggiungimento di un obiettivo, con cursore sul valore corrente |
 
-Tutti sono esportati da `@massimo-cassandro/minimo/charts`, insieme a `MinimoCharts`. Altri grafici della versione precedente (`ratingDisplay`, `pie`, `signalBars`, `radialBars`, ...) sono in fase di riscrittura e non ancora esportati.
+Tutti sono esportati da `@massimo-cassandro/minimo/charts`, insieme a `MinimoCharts`. Altri grafici della versione precedente (`pie`, `signalBars`, `radialBars`, ...) sono in fase di riscrittura e non ancora esportati.
 
 ## <a id="minimo-charts"></a>L'istanza `MinimoCharts`
 

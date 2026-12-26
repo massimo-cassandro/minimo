@@ -1,5 +1,6 @@
 # Changelog
 
+* 1.86 (26 dic 2026) - Create favicons upd
 * 1.85 (16 dic 2026) - Implementazione Modern Web Guidance
 * 1.84 (13 dic 2026) - tokens upd
 * 1.83 (04 dic 2026) - modalPopup: close button personalizzabile

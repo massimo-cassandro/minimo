@@ -1,15 +1,15 @@
 # Create favicons
 
-Crea i file favicon come descritto in [How to Favicon in 2024](https://evilmartians.com/chronicles/how-to-favicon-in-2021-six-files-that-fit-most-needs).
+Crea i file favicon come descritto in [How to Favicon in 2026](https://evilmartians.com/chronicles/how-to-favicon-in-2021-six-files-that-fit-most-needs).
 
-Il file sorgente può essere SVG o un formato raster (PNG, JPEG, WEBP, GIF, TIFF, AVIF). I file generati sono PNG (apple-touch-icon e altri file Android) e ICO (un'altra favicon per la compatibilità con i browser più vecchi); viene generata anche una favicon SVG, ma solo quando il file sorgente è a sua volta SVG (da una sorgente raster non si può ricavare una favicon vettoriale). Vengono generati anche i file `manifest.webmanifest`, insieme a uno snippet HTML opzionale con i tag `link` per inserire gli elementi generati (lo snippet omette il tag `link` SVG quando non è stata generata alcuna favicon SVG).
+Il file sorgente può essere SVG o un formato raster (PNG, JPEG, WEBP, GIF, TIFF, AVIF). I file generati sono PNG (apple-touch-icon e icone per il manifest, compresa quella *maskable*) e ICO (un'altra favicon per la compatibilità con i browser più vecchi); viene generata anche una favicon SVG, ma solo quando il file sorgente è a sua volta SVG (da una sorgente raster non si può ricavare una favicon vettoriale). Viene generato anche il file `manifest.webmanifest`, insieme a uno snippet HTML opzionale con i tag `link` per inserire gli elementi generati (lo snippet omette il tag `link` SVG quando non è stata generata alcuna favicon SVG).
 
-Le immagini vengono generate con [Sharp](https://sharp.pixelplumbing.com/), [SVGO](https://github.com/svg/svgo), and [sharp-ico](https://github.com/ssnangua/sharp-ico).
+Le immagini vengono generate con [Sharp](https://sharp.pixelplumbing.com/), [SVGO](https://github.com/svg/svgo) e [sharp-ico](https://github.com/ssnangua/sharp-ico).
 
 ## Installazione
 
 ```bash
-npm i -D @massimo-cassandro/create-favicons
+npm i -D @massimo-cassandro/minimo
 ```
 
 ## Creazione dei file di configurazione di esempio (vedi sotto)
@@ -38,7 +38,7 @@ Il formato migliore per i file sorgente è SVG, oppure PNG/JPEG/WEBP/GIF/TIFF/AV
 
 Se entrambi i file mancano, viene restituito un errore.
 
-I parametri di default sono elencati in dettaglio nel file `src/create-favicons/src/default-params.mjs`
+I parametri di default sono elencati in dettaglio nel file `dev-tools/create-favicons/src/default-params.mjs`
 e possono essere personalizzati nel file di configurazione, che deve avere questa forma:
 
 ```javascript
@@ -62,14 +62,27 @@ npx create-favicons init
 I comandi possono essere eseguiti anche senza installare prima il pacchetto:
 
 ```
-npx --package=@massimo-cassandro/dev-utilities create-favicons init
-npx --package=@massimo-cassandro/dev-utilities create-favicons [--dir=...]
+npx --package=@massimo-cassandro/minimo create-favicons init
+npx --package=@massimo-cassandro/minimo create-favicons [--dir=...]
 ```
+
+## Sfondo e margini
+
+`apple-touch-icon.png` e `icon-mask.png` non devono avere trasparenze e richiedono un margine attorno al logo. Di default l'immagine sorgente viene usata così com'è, quindi deve essere già completa di sfondo e margini. In alternativa, si possono aggiungere con due parametri:
+
+- `icon_background` (default: `false`): colore di sfondo, es. `'#ffffff'`
+- `icon_padding` (default: `false`): se `true` aggiunge il margine, con il logo a 140px su 180 per l'icona Apple e a 409px su 512 (la *safe zone*) per quella maskable
+
+Nell'icona maskable il sistema può ritagliare tutto ciò che è fuori dal cerchio centrale di 409px su 512 (80% del lato): se il margine del sorgente è inferiore, il logo può risultare tagliato.
+
+L'icona maskable si può verificare con [maskable.app](https://maskable.app/).
+
+Le icone PNG sono sempre quadrate: se la sorgente non lo è, viene centrata senza deformarla.
 
 ## Esecuzione
 
 Lo script produce le varie immagini png e svg, il file `manifest.webmanifest` e uno snippet HTML (o nel linguaggio indicato nel parametro `snippet_language`).
-Tutte le immagini vengono ottimizzate con [SVGO](https://github.com/svg/svgo) e [imagemin](https://github.com/imagemin/imagemin).
+La favicon SVG viene ottimizzata con [SVGO](https://github.com/svg/svgo), conservando le eventuali regole `@media (prefers-color-scheme: dark)`; i PNG vengono compressi con Sharp (parametro `png_parameters`).
 
 Tutti i file vengono salvati nella directory indicata in `output_dir` (default: directory corrente).
 
@@ -82,8 +95,8 @@ Per maggiori informazioni: <https://developer.mozilla.org/en-US/docs/Web/Manifes
 File generati:
 
 ```html
-<link rel="icon" href="/favicon.ico" sizes="any"> <!-- 32×32 + 16x16 -->
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32"> <!-- 32×32 + 16×16 -->
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"> <!-- 180×180 -->
 <link rel="manifest" href="/manifest.webmanifest">
 ```
@@ -92,8 +105,9 @@ File generati:
 // manifest.webmanifest
 { 
   "icons": [ 
-    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
-    { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512" }
+    { "src": "./icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "./icon-mask.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" },
+    { "src": "./icon-512.png", "type": "image/png", "sizes": "512x512" }
   ]
 }
 ```

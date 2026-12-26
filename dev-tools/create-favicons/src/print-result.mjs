@@ -24,6 +24,7 @@ export function printResult(params) {
     ...(params.generate_svg_favicon? ['favicon.svg'] : []),
     'icon-192.png',
     'icon-512.png',
+    'icon-mask.png',
     params.manifest_file_name
   ].forEach(item => {
     const stats = fs.statSync(`${params.output_dir}/${item}`);

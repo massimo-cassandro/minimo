@@ -5,7 +5,6 @@ import { goalTest } from './chart-demos/goal-demo.js';
 import { linesTest } from './chart-demos/lines-demo.js';
 import { hBarsTest } from './chart-demos/hbars-demo.js';
 
-// import { ratingDisplayTest } from '../../../charts/TODO charts/test/test-src/rating-display-test.js';
 // import { pieTest } from './src/pie-test.js';
 // import { signalBarsTest } from './src/signal-bars-test.js';
 // import { radialBarsTest } from './src/radial-bars-test.js';
@@ -38,7 +37,6 @@ export async function chartsDemo(){
   await linesTest(chartInstance);
   await hBarsTest(chartInstance);
 
-  // await ratingDisplayTest(chartInstance);
   // pieTest(cfg);
   // signalBarsTest(cfg);
   // radialBarsTest(cfg);

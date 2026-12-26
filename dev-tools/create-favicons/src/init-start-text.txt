@@ -8,13 +8,16 @@
 
   dalla directory che contiene questo file.
 
-  (o `npx create-favicons  --dir=./path/to/config/dir` dalla root del progetto)
+  o `npx create-favicons  --dir=./path/to/config/dir` dalla root del progetto, esempio:
+
+  npx create-favicons --dir=./app/favicons
+
 
   TUTTI I PERCORSI DALLA DIRECTORY CHE CONTIENE IL FILE DI CONFIGURAZIONE
 
   Creazione favicons (senza installare il package nel progetto):
-  npx --package=@massimo-cassandro/create-favicons create-favicons (dalla dir corrente)
+  npx --package=@massimo-cassandro/minimo create-favicons (dalla dir corrente)
 
-  Altre info: https://github.com/massimo-cassandro/create-favicons
+  Altre info: https://github.com/massimo-cassandro/minimo/tree/main/dev-tools/create-favicons
 
 */

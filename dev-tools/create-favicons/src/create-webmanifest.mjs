@@ -20,31 +20,36 @@ async function getHash(path) {
 
 export async function createWebmanifest(params) {
 
-  const sizes = [192, 512];
+  const icons = [
+    { file: 'icon-192.png', size: 192 },
+    { file: 'icon-mask.png', size: 512, purpose: 'maskable' },
+    { file: 'icon-512.png', size: 512 }
+  ];
 
   let files = {};
-  for await (const size of sizes) {
+  for (const { file } of icons) {
 
     if(params.snippet_language === 'ejs') {
-      files[size] = `<%= require('./icon-${size}.png') %>`;
+      files[file] = `<%= require('./${file}') %>`;
 
     } else if(params.webmanifest_add_hash_to_files) {
-      const hashValue = await getHash(`${params.output_dir}/icon-${size}.png`);
-      files[size] = `./icon-${size}.png?_=${hashValue}`;
+      const hashValue = await getHash(`${params.output_dir}/${file}`);
+      files[file] = `./${file}?_=${hashValue}`;
 
     } else {
-      files[size] = `./icon-${size}.png`;
+      files[file] = `./${file}`;
     }
 
   }
 
   const manifest = {
-    icons: sizes.map( size => {
+    icons: icons.map( ({ file, size, purpose }) => {
 
       return {
-        src: files[size],
+        src: files[file],
         type: 'image/png',
-        sizes: `${size}x${size}`
+        sizes: `${size}x${size}`,
+        ...(purpose? { purpose } : {})
       };
     }),
     ...(params.webmanifest_extra?? {})

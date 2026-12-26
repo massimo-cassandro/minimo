@@ -62,7 +62,6 @@ minimo/
 │   │   ├── bars.js, lines.js, goal.js
 │   │   ├── helpers/                # cartesian-axis, chart-utils, core, create-svg-canvas, legenda, ...
 │   │   ├── node-helpers/           # rendering SVG lato server (richiede opentype)
-│   │   └── rating-display/         # grafico gauge (commentato in index, WIP)
 │   └── TODO charts/                # vecchia versione (1a vers) da rifattorizzare, spostata da _wrk/charts
 ├── design-tokens/
 │   ├── _src/                       # sorgenti token (.mjs e .jsonc)
@@ -184,6 +183,8 @@ Viene pubblicato su npm (incluso nel campo `files` di `package.json`).
 Contiene vecchi script inutilizzati, parcheggiati temporaneamente per eventuali usi futuri. **Potrebbero essere eliminati del tutto** in qualsiasi momento. Non va considerato come codice attivo o di riferimento.
 
 Eccezione: `archived/archived-webpack-config/` è l'archivio permanente delle versioni del config webpack dello starter-kit (`webpack-config-vX.Y/`, una per ogni versione sostituita) e, in `upg/`, dei file `da vX.Y a vX.Y+1.md` non più necessari ai progetti esistenti. Non va eliminato; la procedura è in [dev-docs/webpack-config-upg/in caso di aggiornamento versione config webpack.md](dev-docs/webpack-config-upg/in%20caso%20di%20aggiornamento%20versione%20config%20webpack.md) (17/12/2026).
+
+`archived/charts-rating-display/` contiene la riscrittura (WIP) del grafico gauge `ratingDisplay`, tolta da `charts/src/rating-display/` il 21/12/2026 perché non esportata né usata: verrà ripresa autonomamente, dove serve, come estensione di charts. Gli import relativi (`../helpers/...`) puntano ancora a `charts/src/helpers/` e vanno corretti alla ripresa.
 
 ---
 
@@ -352,7 +353,6 @@ Da affrontare con calma in futuro (eventualmente con una utility condivisa che r
 | [charts/src/helpers/chart-utils.js](charts/src/helpers/chart-utils.js#L48) | 48 | TODO: unificare con `classnames` globale |
 | [charts/src/helpers/parse-std-axis-opts.js](charts/src/helpers/parse-std-axis-opts.js#L17) | 17 | TODO: calcolo dinamico dimensioni assi |
 | [charts/src/lines.js](charts/src/lines.js#L358) | 358 | TODO: verificare correttezza indici per `data-title` |
-| [charts/src/rating-display/index.js](charts/src/rating-display/index.js#L165) | 165–168, 250, 465 | TODO (WIP): rotazione asticella con step; porzioni disuguali; forma ovale; animazione; spessore scala |
 | [charts/src/node-helpers/](charts/src/node-helpers/) | — | TODO: documentare; richiede opentype installato |
 
 ### Design tokens

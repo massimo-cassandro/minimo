@@ -13,6 +13,18 @@ export const default_params = {
   // sorgente opzionale per immagini piccole (32px), stessi formati di src_img
   small_src_img: null,
 
+  // sfondo e margine di apple-touch-icon.png e icon-mask.png.
+  // Con i valori di default (false) l'immagine sorgente viene usata così com'è:
+  // deve quindi essere già completa di sfondo e margini.
+
+  // colore di sfondo (qualsiasi colore CSS accettato da Sharp, es. '#ffffff'),
+  // false = nessuno sfondo aggiunto
+  icon_background: false,
+
+  // se true, aggiunge un margine attorno all'immagine in apple-touch-icon.png
+  // (140px su 180) e icon-mask.png (409px su 512)
+  icon_padding: false,
+
   // directory output (percorso relativo alla dir di lavoro)
   // se la dir non esiste, viene creata
   output_dir: './output', // symfony -> '../../public',

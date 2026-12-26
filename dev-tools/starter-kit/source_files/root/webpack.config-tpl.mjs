@@ -39,7 +39,9 @@ const isDevelopment = process.env.NODE_ENV === 'development'
 const entries = {
   'index': './app/index.js',
 
-  'error-pages': './app/error-pages/error-pages.js',
+
+  // SETUP symfony (decommentare)
+  // 'error-pages': './app/error-pages/error-pages.js',
 
   // css critici da includere inline nei template html: il suffisso `.critical` nel nome
   // della entry attiva l'istanza PurgeCSS dedicata con purge stretto
@@ -52,7 +54,7 @@ const entries = {
 const htmlWebpackPluginsItems = [
   {
     filename: 'index.html',
-    template: path.resolve(__dirname, './index.ejs'),
+    template: path.resolve(__dirname, './app/tpl/index.ejs'),
     inject: 'body',
     title: 'xxxx',
     minify: !isDevelopment,
@@ -60,6 +62,7 @@ const htmlWebpackPluginsItems = [
     // chunks: ['index', 'home']
   }
 ];
+// SETUP symfony (rimuovere) end
 
 
 // =>> CopyWebpackPlugin patterns
@@ -116,7 +119,6 @@ const CopyWebpackPluginPatterns = [
 // };
 
 const devServerPort = [[port5700]]
-  // SETUP symfony
   // ,apiPort = [[port8000]]
 
   /* profilo di Chrome aperto dal dev server: nome della dir del profilo
@@ -130,9 +132,7 @@ const devServerPort = [[port5700]]
   // false = estratto in asset con MiniCssExtractPlugin (come in produzione).
   // NB: con `purgeCssInDev: true` (vedi sotto) viene comunque forzato a false,
   // perché il purge e il plugin delle custom properties lavorano sugli asset css
-  ,inlineCssInDevMode = true
-  // SETUP symfony
-  // ,inlineCssInDevMode = false
+  ,inlineCssInDevMode = true // SETUP symfony: false
 
   ,useSvgo = true
   ,useSvgr = false // svg per react
@@ -141,8 +141,8 @@ const devServerPort = [[port5700]]
 
   // dir di output: relativa a QUESTO file ('../build' se il frontend è in una
   // sottodirectory, './build' se webpack.config.mjs è nella root del progetto)
-  ,output_dir = path.resolve(__dirname, './build')
-  // SETUP symfony
+  ,output_dir = path.resolve(__dirname, './build') // oppure isDevelopment? 'build_dev' : 'build'
+  // SETUP symfony sostituire riga precedente con quella commentata qui sotto
   // ,output_dir = isDevelopment? '_dev' : 'build'
 
   // dir delle favicons generate da `npx create-favicons` (vedi package.json):
@@ -152,7 +152,7 @@ const devServerPort = [[port5700]]
   ,favicons_path = path.resolve(__dirname, './app/favicons/output') // commentare se non usato
   ,favicons_path_regexp = /favicons\/output/ // source pattern per le favicons (regexp o null)
 
-  // SETUP symfony
+  // SETUP symfony: sostituire le due variabili precedenti con:
   // // ,favicons_path = path.resolve(__dirname, './app/favicons/output') // commentare se non usato
   // ,favicons_path_regexp = null
 
@@ -385,7 +385,7 @@ const config = {
     clean: !isDevelopment
   },
 
-  /* SETUP symfony
+  /* SETUP symfony sostituire `output` con:
   output: {
     path: path.resolve(__dirname, `./public/${output_dir}` ),
     // contenthash solo se non si usa Dev Server
@@ -454,10 +454,6 @@ const config = {
   // =>> devServer
   devServer: {
     historyApiFallback: true,
-    static: {
-      directory: path.join(__dirname, '/'),
-      serveIndex: true
-    },
     /* apertura automatica del browser all'avvio. Con un profilo specifico Chrome
     viene lanciato in onListening con `open -n`: senza -n, se Chrome è già in
     esecuzione macOS ignora gli argomenti (e lo schema di devServer.open non
@@ -472,9 +468,25 @@ const config = {
     hot: true,
     port: devServerPort,
     client: { overlay: true, },
+    static: {
+      directory: path.join(__dirname, '/'),
+      serveIndex: true
+    },
+    // static: false, // niente static serving proprio: tutto il resto passa dal proxy verso Symfony
+    // devMiddleware: { writeToDisk: true, },
+    // proxy: [
+    //   {
+    //     context: ['**'], // ['/api'],
+    //     target: process.env.API_URL || `http://localhost:${apiPort}`
+    //     // NON impostare changeOrigin: deve restare l'Host visto dal browser
+    //     // (questo dev server), altrimenti gli url assoluti eventualmente
+    //     // generati da Symfony (redirect, form action, ecc.) punterebbero a
+    //     // `:${apiPort}` invece che a questo dev server
+    //   }
+    // ],
   },
 
-  // SETUP symfony
+  // SETUP symfony decommentare
   // =>> devServer (con symfony)
   // reverse proxy davanti a `symfony serve` (porta 8102, vedi package.json):
   // il browser va aperto su questo dev server (non su :8102). Le richieste per
@@ -505,9 +517,9 @@ const config = {
   //       `--profile-directory=${chromeProfile}`, `http://localhost:${devServerPort}/`
   //     ], { stdio: 'ignore', detached: true }).unref()
   //     : undefined,
-  //   static: false, // niente static serving proprio: tutto il resto passa dal proxy verso Symfony
-  //   devMiddleware: { writeToDisk: true, },
   //   client: { overlay: true, },
+  //   devMiddleware: { writeToDisk: true, },
+  //   static: false, // niente static serving proprio: tutto il resto passa dal proxy verso Symfony
   //   proxy: [
   //     {
   //       context: ['**'], // ['/api'],
