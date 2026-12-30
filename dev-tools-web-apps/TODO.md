@@ -1,1 +1,1 @@
-Configurare il publicPath della web app di dev-tools-web-apps su /minimo/tools in produzione (come già fatto per la demo con /minimo). Senza questo, gli asset vengono cercati in /minimo/... e danno 404.
+- [x] Configurare il `publicPath` della web app di dev-tools-web-apps per GitHub Pages (`/minimo/tools`): risolto il 30/12/2026 con `publicPath: 'auto'` e senza `<base>`, i percorsi sono relativi a ogni pagina

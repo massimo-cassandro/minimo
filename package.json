@@ -1,6 +1,6 @@
 {
   "name": "@massimo-cassandro/minimo",
-  "version": "1.86.1",
+  "version": "1.87.0",
   "description": "Light css framework & utilities",
   "type": "module",
   "main": "./src/index.js",
@@ -39,6 +39,7 @@
     "findOrphanCssClasses": "dev-tools/find-orphan-css-classes/find-orphan-css-classes.mjs",
     "update-version": "dev-tools/update-version/index.mjs",
     "svgIconsTools": "dev-tools/svg-icons-tools/index.mjs",
+    "svg-to-css-colors": "dev-tools/svg-to-css-colors/svg-to-css-colors.mjs",
     "create-favicons": "dev-tools/create-favicons/index.mjs",
     "ftp-sync": "dev-tools/ftp-sync/index.mjs",
     "custom-media-builder": "dev-tools/custom-media-builder/custom-media-builder.mjs",

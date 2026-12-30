@@ -75,7 +75,9 @@ npx --package=@massimo-cassandro/minimo create-favicons [--dir=...]
 
 Nell'icona maskable il sistema può ritagliare tutto ciò che è fuori dal cerchio centrale di 409px su 512 (80% del lato): se il margine del sorgente è inferiore, il logo può risultare tagliato.
 
-L'icona maskable si può verificare con [maskable.app](https://maskable.app/).
+L'icona maskable viene richiamata solo dal file `manifest.webmanifest` (con `"purpose": "maskable"`) e non richiede un tag `link` nello snippet HTML: la usa soprattutto Android, quando il sito viene aggiunto alla schermata Home o installato come app. È utile anche quando la sorgente è già completa di sfondo e margini: in questo caso `icon_background` e `icon_padding` possono restare a `false`, ma è la dichiarazione nel manifest a indicare al sistema che l'immagine può essere ritagliata fino ai bordi.
+
+Per verificare che il soggetto non venga tagliato, si può provare `icon-mask.png` su [maskable.app](https://maskable.app/), che mostra l'anteprima dell'icona con le diverse forme di ritaglio.
 
 Le icone PNG sono sempre quadrate: se la sorgente non lo è, viene centrata senza deformarla.
 

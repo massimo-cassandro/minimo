@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%= require('../../demo/favicons/output/favicons.incl.ejs')({}).replace('./manifest', '../manifest') %>
+    <title>Color Set Builder | Minimo Web Tools</title>
+    <meta name="description" content="Generatore di scale di colori a partire da un colore base, con verifica del contrasto">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&amp;display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <div id="color-set-builder" class="container"><div class="spinner"></div></div>
+    <noscript>Per usare Color Set Builder è necessario attivare JavaScript.</noscript>
+  </body>
+</html>

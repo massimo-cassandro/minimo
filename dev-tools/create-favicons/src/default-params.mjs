@@ -36,11 +36,11 @@ export const default_params = {
   // vedi https://developer.mozilla.org/en-US/docs/Web/Manifest
   // esempio:
   // webmanifest_extra: {
-  //   name: "my Application",
-  //   short_name: "my app",
-  //   background_color: "#ffffff",
-  //   theme_color: "#ffffff",
-  //   display: "fullscreen"
+  //   name: 'my Application',
+  //   short_name: 'my app',
+  //   background_color: '#ffffff',
+  //   theme_color: '#ffffff',
+  //   display: 'fullscreen'
   // }
   webmanifest_extra: null,
 

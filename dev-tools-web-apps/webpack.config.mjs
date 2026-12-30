@@ -36,6 +36,7 @@ const __filename = fileURLToPath(import.meta.url)
 const entries = {
   'index': './index.css',
   'home': './home/home.js',
+  'color-set-builder': './color-set-builder/index.js',
 
 };
 
@@ -46,8 +47,14 @@ const htmlWebpackPluginsItems = [
     inject: 'body',
     title: 'Home | Minimo Web Tools',
     minify: !isDevelopment,
-    base: isDevelopment ? '/' : '/tools/',
     chunks: ['index', 'home']
+  },
+  {
+    filename: 'color-set-builder/index.html',
+    template: path.resolve(__dirname, './color-set-builder/index.ejs'),
+    inject: 'body',
+    minify: !isDevelopment,
+    chunks: ['index', 'color-set-builder']
   }
 ];
 
@@ -359,7 +366,9 @@ const config = {
     path: output_dir,
     // contenthash solo se non si usa Dev Server
     filename: process.env.WEBPACK_SERVE ? '[name].js' : '[name].[contenthash].js',
-    publicPath: isDevelopment? '/' : './', // nel caso in cui l'output di produzione non sia sulla root
+    // produzione: 'auto' = percorsi relativi a ogni pagina, anche nelle sottodirectory. La build
+    // funziona così in qualsiasi posizione (GitHub Pages in /minimo/tools/, localhost, file://)
+    publicPath: isDevelopment? '/' : 'auto',
     clean: !isDevelopment
   },
 
@@ -522,15 +531,8 @@ const config = {
             {
               match: /.*-latin-(?!(ext-)).*\.woff2$/,
               attributes: { as: 'font', type: 'font/woff2', crossorigin: true }
-            },
-            {
-              match: /.*\.css$/,
-              attributes: { as: 'style' }
-            },
-            {
-              match: /.*\.js$/,
-              attributes: { as: 'script' }
             }
+            // niente preload di js e css: il plugin inserirebbe in ogni pagina quelli di tutte le entry
           ]
         })
       ]
@@ -584,6 +586,7 @@ const config = {
         contentGlobs: [
           path.resolve(__dirname, './index.ejs'), // template html di webpack
           path.resolve(__dirname, './home/**/*.{js,mjs}'),
+          path.resolve(__dirname, './color-set-builder/**/*.{ejs,js,mjs}'),
           // il js di minimo genera markup con classi proprie (snackbar, unsplash-page, ecc.)
           `${minimo_path}/src/**/*.{js,mjs}`,
         ],

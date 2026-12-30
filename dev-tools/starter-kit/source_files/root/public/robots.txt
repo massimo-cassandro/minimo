@@ -1,0 +1,11 @@
+# Il sito non deve essere indicizzato: vedi X-Robots-Tag (noindex) in .htaccess.
+
+# Questi motori rispettano il noindex, ma per leggerlo devono poter accedere
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Yandex
+Disallow:
+
+# Tutti gli altri (compresi i crawler AI): accesso vietato
+User-agent: *
+Disallow: /

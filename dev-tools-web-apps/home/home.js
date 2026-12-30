@@ -16,9 +16,9 @@ domBuilder([
           {
             tag: 'a',
             attrs: {
-              href: './color-set-builder/'
+              href: './color-set-builder/index.html'
             },
-            content: 'Color Ser Builder'
+            content: 'Color Set Builder'
           }
         ]
       }

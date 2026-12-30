@@ -1,0 +1,54 @@
+# Color Set Builder
+
+Applicazione web per creare scale di colori a partire da un colore base, verificarne il contrasto ed esportarle in CSS, design token e SVG.
+
+Disponibile online: <https://massimo-cassandro.github.io/minimo/tools/color-set-builder/>
+
+È ispirata a [Scale](https://hihayk.github.io/scale/) di [hihayk](https://github.com/hihayk).
+
+## Come funziona
+
+Un **progetto** contiene uno o più **set**, cioè scale di colori con un proprio nome (es. `primary`, `neutral`).
+
+1. Indicare il nome del set e il colore base, che resta sempre invariato nella scala.
+2. Per i colori scuri e per quelli chiari, scegliere separatamente quanti generarne e come variano luminosità, tinta e saturazione. Le variazioni sono progressive, dal colore base all'ultimo della scala, e sono calcolate in OKLCH.
+3. Selezionare un colore della scala per rinominarlo, regolarlo singolarmente o aggiungere un colore intermedio accanto. Il colore base si modifica solo dalle impostazioni del set.
+4. Controllare il contrasto e usare *Esporta colori* per ottenere il risultato.
+
+### Nomi dei colori
+
+Se il nome del colore base è un numero, gli altri sono calcolati con i due incrementi del set: con i valori predefiniti (base `100`, incremento 10 per i chiari e 50 per gli scuri) si ottengono `90`, `80`, `70`… per i chiari e `150`, `200`, `250`… per gli scuri. Se non è un numero, i nomi sono del tipo `light-10` e `dark-50`.
+
+### Contrasto
+
+Ogni colore è verificato in due modi, con l'esito WCAG 2:
+
+- come primo piano, sui colori di sfondo del progetto (uno o due, bianco se non modificato)
+- come sfondo, con i colori del testo del progetto (bianco e nero se non modificati)
+
+Il dettaglio del singolo colore riporta anche il valore APCA, da considerare solo un'indicazione sperimentale.
+
+## Esportazione
+
+- **CSS**: custom properties in `:root`, con nomi del tipo `--primary-100`
+- **Token JSON** e **Token MJS**: design token con `$value` e `$type`
+- **SVG**: riquadri allineati, con nome e codice di ogni colore
+
+Nei formati CSS e token si può aggiungere a ogni colore il relativo `-fg` (es. `--primary-100-fg`), cioè il bianco o il nero da usare per il testo su quel colore.
+
+## Salvataggio
+
+I progetti sono salvati automaticamente nel `localStorage` del browser: restano quindi solo su quel dispositivo e si perdono cancellando i dati del sito. Il salvataggio automatico si può disattivare per ogni progetto.
+
+Per conservare una copia o passare a un altro browser, usare *Scarica progetto* e *Carica progetto* (file `.color-set.json`). Se il progetto caricato è già presente nel browser, l'applicazione chiede se sostituirlo o conservare entrambi.
+
+## Sviluppo
+
+I sorgenti sono in `src/core/` (calcoli, dati, esportazione) e `src/ui/` (interfaccia, in JS vanilla con i componenti di minimo). I comandi vanno eseguiti da `dev-tools-web-apps/`:
+
+```bash
+npm run "webpack WEB TOOLS dev"   # server di sviluppo
+npm run "webpack WEB TOOLS prod"  # build in build/
+```
+
+Scelte effettuate e punti aperti sono in [TODO.md](TODO.md).
