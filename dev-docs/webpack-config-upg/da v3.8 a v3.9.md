@@ -67,7 +67,7 @@ npx browserslist
 Le versioni minime per browser stampate dal primo comando devono corrispondere alle più basse elencate dal secondo.
 
 9. Lancia la build di produzione e confronta le dimensioni degli asset JS con quelle della build precedente: un aumento contenuto è normale. Se è disponibile Chrome DevTools MCP, controlla nel browser che le pagine principali non diano errori in console.
-10. Modern Web Guidance (vedi `node_modules/@massimo-cassandro/minimo/dev-docs/baseline e modern web guidance.md`, sezione *Installazione*):
+10. Modern Web Guidance (vedi <https://github.com/massimo-cassandro/minimo/blob/main/dev-docs/baseline%20e%20modern%20web%20guidance.md>, sezione *Installazione*):
    - controlla che il plugin di Claude Code sia installato a livello utente: `grep '"modern-web-guidance@' ~/.claude/plugins/installed_plugins.json`. Se manca, chiedimi conferma per installarlo con `claude plugin install modern-web-guidance --marketplace GoogleChrome/modern-web-guidance -s user`; non installare la skill nel progetto
    - se nel progetto c'è un'installazione per progetto (`.agents/skills/modern-web-guidance/`, `.claude/skills/modern-web-guidance`, `skills-lock.json`), rimuovila e togli le relative righe dal `.gitignore`, come descritto nella sezione *Passaggio dall'installazione per progetto al plugin*
    - se il progetto è condiviso con altri sviluppatori, proponimi di dichiarare il plugin nel `.claude/settings.json` del progetto (sezione *Progetti condivisi*)

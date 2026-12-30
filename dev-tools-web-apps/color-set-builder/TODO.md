@@ -48,6 +48,8 @@ Scelte effettuate:
 * verifica in due direzioni: colore generato come primo piano sugli sfondi del progetto e come sfondo dei colori del testo
 * font JetBrains Mono caricato da Google Fonts e, per ora, non incluso nella build: senza rete viene usato un font monospace di sistema
 * salvataggio in `localStorage`, una chiave per progetto; id univoco generato con `randomId` di minimo
+* bozza e progetti salvati: un progetto non salvato dall'utente è una bozza, unica, registrata a ogni modifica in una chiave a parte e sostituita da «Nuovo progetto» o, se è aperta, da «Carica progetto» (con avviso). «Salva progetto» chiede il nome, assegna l'id e la trasforma in un progetto salvato. All'accesso si riapre l'ultimo progetto su cui si lavorava
+* «Salva automaticamente modifiche» riguarda solo i progetti salvati: per la bozza è disattivato
 * conflitto al caricamento di un file: rilevato dall'id, non dal nome
 * `dev-tools/svg-to-css-colors/svg-to-css-colors.mjs` non è stato utilizzato: esegue l'operazione inversa (da SVG a CSS), superflua se le scale sono generate qui. Differenza: lo script scrive i nomi a tre cifre (`090`), qui restano come nell'esempio sopra (`90`)
 

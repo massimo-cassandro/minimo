@@ -65,7 +65,7 @@ minimo/
 │   └── TODO charts/                # vecchia versione (1a vers) da rifattorizzare, spostata da _wrk/charts
 ├── design-tokens/
 │   ├── _src/                       # sorgenti token (.mjs e .jsonc)
-│   └── tokens/                     # token compilati (JSONC, W3C DTCG format) — generati da build-tokens
+│   └── jsonc-build/                # token compilati (JSONC, W3C DTCG format) — generati da build-tokens, non pubblicati su npm
 ├── dev-tools/
 │   ├── _impostazioni-condivise/    # claude-impostazioni-condivise.md: istruzioni Claude comuni a tutti i progetti in ~/Sites (stile di lavoro, browser target Baseline 2023, Modern Web Guidance, accessibilità, ...), richiamate dai CLAUDE.md dei progetti (16/12/2026)
 │   ├── starter-kit/                # configurazione webpack starter + script d'installazione
@@ -73,7 +73,7 @@ minimo/
 │   └── design-tokens-builder/      # script Node.js per build token (Style Dictionary v5); nel CSS generato ogni blocco di props è preceduto da un commento anchor `/* =>> <etichetta> */` (estensione VSCode "Comment Anchors"; suffisso ` (dark)` nelle modalità non base), blocchi in ordine alfabetico di etichetta anche dentro i `customPropsGroups`, racchiusi tra `/* SECTION <nome> */` e `/* !SECTION */`; opzioni `anchorsMap` (etichette per prefisso o RegExp sul nome), `anchorsTag` (tag, default `=>>`, false = nessun commento) e `anchorsSectionTag` (tag di sezione, default `SECTION`, false = titolo al posto della sezione), con i default in `comment-anchors-default.mjs` (applicati anche se le chiavi sono assenti; la `anchorsMap` del progetto si aggiunge a quella di default, etichetta `null` = voce di default tolta; stesso meccanismo per `customPropsGroups`, confrontati per `name`, `prefixes: null` = gruppo tolto); etichetta di default per file con il commento `/* tokenGroupLabel: … */` nel file sorgente (anchorsMap prevale), 28/11/2026; dentro ogni blocco, dal secondo segmento in poi, i nomi che contengono una proprietà CSS seguono l'ordine di `stylelint-config-recess-order` e precedono gli altri (`build-tokens-src/props-sort-order.mjs`, opzioni `propsAlphabeticalOrder`, default false, e `propsSortAliases` per le abbreviazioni tipo `bg`), 4/12/2026
 │       ├── build-tokens.mjs            # → CLI: buildTokens
 │       └── check-unresolved-custom-props.mjs  # → CLI: checkUnresolvedProps
-├── dev-docs/                       # documentazione per lo sviluppo, pubblicata su npm (16/12/2026, spostata da ~/Sites/_config/docs): webpack-config-upg/ (un file per ogni versione del config webpack dello starter-kit, procedura per una nuova versione, readme di tutte le versioni), Baseline e Modern Web Guidance, Chrome DevTools MCP, Docker (immagine php-dev condivisa, switch dei progetti), migrazione a pnpm, HTTPS locale con mkcert, portachiavi macOS da CLI, FortiClient. Senza riferimenti personali (profili, nomi di progetti): quelli restano in ~/Sites/_config
+├── dev-docs/                       # documentazione per lo sviluppo, consultabile solo online su GitHub: non è inclusa nel pacchetto npm (30/12/2026; spostata da ~/Sites/_config/docs il 16/12/2026): webpack-config-upg/ (un file per ogni versione del config webpack dello starter-kit, procedura per una nuova versione, readme di tutte le versioni), Baseline e Modern Web Guidance, Chrome DevTools MCP, Docker (immagine php-dev condivisa, switch dei progetti), migrazione a pnpm, HTTPS locale con mkcert, portachiavi macOS da CLI, FortiClient. Senza riferimenti personali (profili, nomi di progetti): quelli restano in ~/Sites/_config
 ├── demo/                           # ambiente di test dei componenti (webpack, config interna alla dir)
 ├── demo-build/                     # (non ancora presente) build statica della demo per GitHub Pages
 ├── snippets/                       # porzioni di codice slegate dal framework, utili per integrazioni rapide
@@ -134,10 +134,8 @@ Dal `files` di `package.json`:
 - `src/**/*.{js,mjs,css,svg,md}`
 - `types/**/*.d.ts`
 - `design-tokens/README.md`
-- `design-tokens/tokens/**/*.{tokens.json,tokens.jsonc}`
 - `design-tokens/_src/**/*.{tokens.json,tokens.jsonc,mjs,js,md}`
 - `charts/**/*.{js,mjs,md}`
-- `dev-docs/**/*.md`
 - `dev-tools/**/*` (incluso `dev-tools/stylelint-config/`, `dev-tools/eslint-config/`, `dev-tools/design-tokens-builder/`)
 - `snippets/**/*`
 

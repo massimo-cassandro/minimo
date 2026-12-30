@@ -1,19 +1,8 @@
-/* il css di minimo è nella entry `index` di dev-tools-web-apps, caricata prima di questa */
-body {
-  /* token di minimo privi di una variante per il tema scuro */
-  --text-muted: light-dark(#595959, #b5b5b5);
-  --mpopup-header-background-color: light-dark(#ddd, #333);
-  --table-border-color: light-dark(#333, #888);
-  --table-tbody-tr-alt-bg-color: light-dark(#efefef, #262626);
-  --table-tbody-tr-hover-bg-color: light-dark(#cbcbcb, #3a3a3a);
-  --table-thead-background-color: light-dark(#ddd, #333);
+/* css di minimo e stili comuni alle web app; le custom properties sono in custom-properties.css (vedi design-tokens/) */
+@import '../index.css';
 
-  font-family: 'JetBrains Mono', var(--font-family-mono);
+body {
   font-style: normal;
   font-weight: 400;
   font-optical-sizing: auto;
-}
-
-.form-control, h1, h2, h3 {
-  font-family: inherit;
 }

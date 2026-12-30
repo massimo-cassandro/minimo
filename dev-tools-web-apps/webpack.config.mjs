@@ -54,7 +54,7 @@ const htmlWebpackPluginsItems = [
     template: path.resolve(__dirname, './color-set-builder/index.ejs'),
     inject: 'body',
     minify: !isDevelopment,
-    chunks: ['index', 'color-set-builder']
+    chunks: ['color-set-builder']
   }
 ];
 
@@ -181,6 +181,16 @@ const devServerPort = 5702
   ,customPropsFile = path.resolve(__dirname, '../src/custom-properties.css')
 
   /*
+    entry con un proprio set di custom properties: `{ nome entry: file con le definizioni }`.
+    Ogni web app ha il suo, generato dai token in `<app>/design-tokens/`
+    (`npm run "build tokens <app>"`), e il suo css riceve le definizioni solo da quel file.
+    Le entry non elencate usano `customPropsFile`
+  */
+  ,appsCustomPropsFiles = {
+    'color-set-builder': path.resolve(__dirname, './color-set-builder/custom-properties.css')
+  }
+
+  /*
     chunk `shared` (splitChunks + runtimeChunk 'single'): true = js e css comuni
     in `shared.js` / `shared.css` + `runtime.js` (vedi `shared_chunk_paths`);
     false = nessun chunk condiviso, utile nei progetti con una sola pagina (più al
@@ -291,7 +301,7 @@ const shared_chunk_paths = (module) => {
 const parsedEntries = (useCustomPropsPlugin && isDevelopment && !purgeCssInDev)
   ? Object.fromEntries(Object.entries(entries).map(([name, entry]) => [
     name,
-    /\.critical/.test(name) ? entry : [customPropsFile, ...[entry].flat()]
+    /\.critical/.test(name) ? entry : [appsCustomPropsFiles[name] ?? customPropsFile, ...[entry].flat()]
   ]))
   : entries;
 
@@ -323,7 +333,7 @@ const cssEntries = Object.keys(entries).filter(name => !/\.critical/.test(name))
       // (sempre caricato); le entry che non lo caricano hanno un set proprio
       : [
         {
-          sources: cssEntries.filter(name => !standaloneEntries.includes(name)).map(cssAssetRegexp),
+          sources: cssEntries.filter(name => !standaloneEntries.includes(name) && !(name in appsCustomPropsFiles)).map(cssAssetRegexp),
           target: cssAssetRegexp(mainEntry)
         },
         ...standaloneEntries.map(name => ({ sources: [cssAssetRegexp(name)] }))
@@ -664,7 +674,14 @@ const config = {
         // selector: ':where(html)',
 
         minify: !isDevelopment
-      })]
+      }),
+
+      // web app con un proprio set di custom properties: un'istanza per ogni file di definizioni
+      ...Object.entries(appsCustomPropsFiles).map(([name, definitionsFile]) => new CustomPropsPurgeCssPlugin({
+        definitionsFile,
+        sets: [{ sources: [cssAssetRegexp(name)] }],
+        minify: !isDevelopment
+      }))]
       : [])
   ], // end plugins
 

@@ -6,6 +6,9 @@ export const APP_ID = 'minimo-color-set-builder';
 /** versione della struttura dei dati salvati */
 const DATA_VERSION = 1;
 
+/** nome dei progetti non ancora salvati */
+export const DEFAULT_NAME = 'Progetto senza nome';
+
 export const MAX_COLORS = 20;
 /** numero massimo di colori di sfondo (almeno uno è sempre presente) */
 export const MAX_BACKGROUNDS = 2;
@@ -99,7 +102,7 @@ export function normalizeProject(project = {}) {
     app: APP_ID,
     version: DATA_VERSION,
     id: id(project.id),
-    name: text(project.name, 'Nuovo progetto'),
+    name: text(project.name, DEFAULT_NAME),
     description: text(project.description, '', 1000),
     createdAt: date(project.createdAt),
     updatedAt: date(project.updatedAt),

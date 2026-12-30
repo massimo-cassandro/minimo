@@ -136,9 +136,10 @@ export const rangeField = ({ label, max, min, onInput, unit = '', value }) => {
  * @param {string} label
  * @param {boolean} checked
  * @param {(checked: boolean) => void} onChange
+ * @param {((el: HTMLInputElement) => void) | null} [callback=null] - riceve il checkbox (default: null)
  * @returns {Object}
  */
-export const checkField = (label, checked, onChange) => {
+export const checkField = (label, checked, onChange, callback = null) => {
   const id = randomId();
   return {
     className: `form-check ${styles.check}`,
@@ -151,6 +152,7 @@ export const checkField = (label, checked, onChange) => {
         callback: el => {
           el.checked = checked;
           el.addEventListener('change', () => onChange(el.checked));
+          callback?.(el);
         }
       },
       { tag: 'label', className: 'form-label', attrs: { for: id }, content: label }

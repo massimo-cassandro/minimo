@@ -47,8 +47,11 @@ Per conservare una copia o passare a un altro browser, usare *Scarica progetto* 
 I sorgenti sono in `src/core/` (calcoli, dati, esportazione) e `src/ui/` (interfaccia, in JS vanilla con i componenti di minimo). I comandi vanno eseguiti da `dev-tools-web-apps/`:
 
 ```bash
-npm run "webpack WEB TOOLS dev"   # server di sviluppo
-npm run "webpack WEB TOOLS prod"  # build in build/
+npm run "webpack WEB TOOLS dev"           # server di sviluppo
+npm run "webpack WEB TOOLS prod"          # build in build/
+npm run "build tokens color-set-builder"  # genera custom-properties.css
 ```
+
+L'app ha un proprio set di custom properties, `custom-properties.css`, generato dai token di minimo e da quelli in `design-tokens/`, che li ridefiniscono dove serve (font, tema scuro, asterisco dei campi obbligatori). Il file non va modificato a mano: va rigenerato dopo ogni modifica dei token, anche di quelli di minimo.
 
 Scelte effettuate e punti aperti sono in [TODO.md](TODO.md).

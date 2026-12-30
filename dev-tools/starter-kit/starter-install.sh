@@ -484,7 +484,7 @@ fi
 if [ "$DEBUG" != "TRUE" ]; then
   echo -e "\n${GREEN}...MODERN WEB GUIDANCE${NC}"
 
-  MWG_DOC='node_modules/@massimo-cassandro/minimo/dev-docs/baseline e modern web guidance.md'
+  MWG_DOC='https://github.com/massimo-cassandro/minimo/blob/main/dev-docs/baseline%20e%20modern%20web%20guidance.md'
   MWG_SKILLS=(modern-web-guidance chrome-extensions)
   MWG_PLUGIN_CMD=(claude plugin install modern-web-guidance --marketplace GoogleChrome/modern-web-guidance -s user)
 

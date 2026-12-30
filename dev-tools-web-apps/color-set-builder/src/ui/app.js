@@ -1,10 +1,12 @@
 import { domBuilder, randomId } from '@minimoSrc/index.js';
-import { MAX_BACKGROUNDS, normalizeProject, normalizeSet, parseProjectFile } from '../core/project.js';
-import { getProject, listProjects, removeProject, saveProject } from '../core/storage.js';
+import { DEFAULT_NAME, MAX_BACKGROUNDS, normalizeProject, normalizeSet, parseProjectFile } from '../core/project.js';
+import {
+  getDraft, getLastProject, getProject, listProjects, removeDraft, removeProject, saveDraft, saveProject, setCurrentId
+} from '../core/storage.js';
 import { toIdent } from '../core/exporters.js';
 import { colorField } from './color-field.js';
 import { button, checkField, confirmAction, downloadFile, field, formatDate, notify } from './helpers.js';
-import { askImportConflict, openExportPopup, openProjectsPopup } from './popups.js';
+import { askImportConflict, askProjectName, openExportPopup, openProjectsPopup } from './popups.js';
 import { createSetCard } from './set-card.js';
 import * as styles from './app.module.css';
 
@@ -20,57 +22,133 @@ const BASE_COLORS = ['#2f6fde', '#c2417c', '#2d8a5f', '#b8651b', '#6b6f76'];
  */
 export function initApp(root) {
   let project = normalizeProject();
+  /* bozza: progetto non ancora salvato dall'utente, conservato comunque nel browser a ogni modifica */
+  let isDraft = true;
   let isDirty = false;
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let saveTimer;
   /** @type {{element: HTMLElement, update: () => void}[]} */
   let cards = [];
-  let main, setsWrapper, compareList, backgroundList, status, projectsBtn, saveBtn, fileInput;
+  let main, setsWrapper, compareList, backgroundList, status, projectsBtn, saveBtn, fileInput, nameInput, autosaveInput, projectInfo;
 
   const updateStatus = () => {
     projectsBtn.textContent = `Progetti salvati (${listProjects().length})`;
-    saveBtn.disabled = !isDirty;
-    status.textContent = isDirty
-      ? 'Modifiche non salvate'
-      : getProject(project.id) ? `Salvato nel browser: ${formatDate(project.updatedAt)}` : 'Progetto non ancora salvato';
+    saveBtn.disabled = !isDraft && !isDirty;
+    autosaveInput.disabled = isDraft;
+    projectInfo.textContent = `Creato: ${formatDate(project.createdAt)}.${isDraft ? '' : ` Id: ${project.id}`}`;
+    if (isDraft) {
+      status.textContent = 'Progetto non salvato: resta in questo browser finché non se ne crea o carica un altro';
+    } else {
+      status.textContent = isDirty ? 'Modifiche non salvate' : `Progetto salvato: ${formatDate(project.updatedAt)}`;
+    }
   };
 
-  const save = () => {
+  const isAutosaved = () => isDraft || project.autosave;
+
+  /* registra nello storage lo stato corrente, come bozza o come progetto salvato */
+  const store = () => {
     clearTimeout(saveTimer);
-    if (saveProject(project)) {
+    const isStored = isDraft ? saveDraft(project) : saveProject(project);
+    if (isStored) {
       isDirty = false;
     } else {
       notify('Salvataggio nel browser non riuscito: scaricare il file del progetto per non perdere le modifiche.', 'danger');
     }
     updateStatus();
+    return isStored;
+  };
+
+  /* salvataggio richiesto dall'utente: la bozza diventa un progetto, con nome e id propri */
+  const save = async () => {
+    if (!isDraft) {
+      store();
+      return;
+    }
+    const name = await askProjectName(project.name === DEFAULT_NAME ? '' : project.name, saveBtn);
+    if (!name) {
+      return;
+    }
+    const previous = { id: project.id, name: project.name };
+    Object.assign(project, { id: randomId(), name, updatedAt: new Date().toISOString() });
+    isDraft = false;
+    if (store()) {
+      removeDraft();
+      setCurrentId(project.id);
+      nameInput.value = name;
+    } else {
+      Object.assign(project, previous);
+      isDraft = true;
+      updateStatus();
+    }
   };
 
   const onChange = () => {
     isDirty = true;
     project.updatedAt = new Date().toISOString();
     clearTimeout(saveTimer);
-    if (project.autosave) {
-      saveTimer = setTimeout(save, SAVE_DELAY);
+    if (isAutosaved()) {
+      saveTimer = setTimeout(store, SAVE_DELAY);
     }
     updateStatus();
   };
 
-  /* da chiamare prima di abbandonare il progetto corrente: false se l'utente annulla */
+  /*
+    da chiamare prima di aprire un progetto dall'elenco: false se l'utente annulla. La bozza non richiede
+    conferme, perché resta nello storage e si può riaprire dall'elenco dei progetti
+  */
   const canLeave = async () => {
-    if (isDirty && project.autosave) {
-      save();
+    if (isDirty && isAutosaved()) {
+      store();
     }
     return !isDirty || await confirmAction(
-      'Modifiche non salvate', 'Le modifiche al progetto corrente andranno perse.', 'Continua senza salvare'
+      'Modifiche non salvate', 'Le modifiche al progetto corrente andranno perdute.', 'Continua senza salvare'
     );
   };
 
-  const openProject = newProject => {
+  const openProject = (newProject, isNewDraft = false) => {
     clearTimeout(saveTimer);
     project = newProject;
+    isDraft = isNewDraft;
     isDirty = false;
+    setCurrentId(isDraft ? null : project.id);
     renderProject();
     updateStatus();
+  };
+
+  /* il nuovo progetto sostituisce subito l'eventuale bozza presente nello storage */
+  const startNewProject = () => {
+    openProject(normalizeProject(), true);
+    store();
+  };
+
+  /*
+    conferma richiesta prima di sostituire il progetto corrente con uno nuovo o caricato da file:
+    false se l'utente annulla
+  */
+  const canReplace = async (title, okBtnText, isNew) => {
+    let message = null;
+    if (isDraft) {
+      message = 'Il progetto corrente non è stato salvato: sarà sostituito e i suoi dati andranno perduti.';
+    } else if (!project.autosave) {
+      message = 'Il salvataggio automatico è disattivato: le eventuali modifiche non salvate del progetto corrente andranno perdute.';
+    } else if (isNew && getDraft()) {
+      // un nuovo progetto occupa il posto della bozza, anche se non è quella aperta
+      message = 'Nel browser è presente un altro progetto non salvato: sarà sostituito da quello nuovo e i suoi dati andranno perduti.';
+    }
+
+    if (message && !await confirmAction(title, message, okBtnText)) {
+      return false;
+    }
+    if (isDirty && !isDraft && project.autosave) {
+      store();
+    }
+    return true;
+  };
+
+  const requestNewProject = async () => {
+    if (await canReplace('Creare un nuovo progetto?', 'Nuovo progetto', true)) {
+      startNewProject();
+    }
   };
 
   // =>> set
@@ -221,7 +299,7 @@ export function initApp(root) {
               field({
                 attrs: { maxlength: 100 },
                 label: 'Nome del progetto',
-                onInput: value => { project.name = value.trim() || 'Nuovo progetto'; onChange(); },
+                onInput: value => { project.name = value.trim() || DEFAULT_NAME; onChange(); },
                 value: project.name
               }),
               field({
@@ -230,7 +308,7 @@ export function initApp(root) {
                 onInput: value => { project.description = value.trim(); onChange(); },
                 value: project.description
               }),
-              checkField('Salva automaticamente nel browser', project.autosave, checked => {
+              checkField('Salva automaticamente modifiche', project.autosave, checked => {
                 project.autosave = checked;
                 // la scelta va ricordata anche nella copia già salvata, senza salvare le altre modifiche
                 const stored = getProject(project.id);
@@ -240,11 +318,11 @@ export function initApp(root) {
                 if (!checked) {
                   clearTimeout(saveTimer);
                 } else if (isDirty) {
-                  save();
+                  store();
                 }
                 updateStatus();
-              }),
-              { tag: 'p', className: styles.note, content: `Creato: ${formatDate(project.createdAt)}. Id: ${project.id}` }
+              }, el => { autosaveInput = el; }),
+              { tag: 'p', className: styles.note, callback: el => { projectInfo = el; } }
             ]
           },
           buildBackgrounds(),
@@ -255,6 +333,7 @@ export function initApp(root) {
       button('Aggiungi un set di colori', addNewSet, { className: 'btn-primary' })
     ], main, { emptyParent: true });
 
+    nameInput = main.querySelector('input[type="text"]');
     renderBackgrounds();
     renderCompare();
     renderSets();
@@ -270,7 +349,7 @@ export function initApp(root) {
       return;
     }
 
-    if (!await canLeave()) {
+    if (!await canReplace('Caricare il progetto?', 'Carica progetto', false)) {
       return;
     }
 
@@ -287,10 +366,11 @@ export function initApp(root) {
       }
     }
 
+    // un progetto caricato da file ha già nome e id: diventa subito un progetto salvato
+    const isReplacingDraft = isDraft;
     openProject(loaded);
-    // con il salvataggio automatico disattivato si salva solo per sostituire una copia già presente
-    if (loaded.autosave || stored) {
-      save();
+    if (store() && isReplacingDraft) {
+      removeDraft();
     }
   };
 
@@ -305,30 +385,42 @@ export function initApp(root) {
           className: styles.actions,
           children: [
             button('Progetti salvati', () => openProjectsPopup({
-              currentId: project.id,
-              onOpen: async id => {
-                const selected = await canLeave() ? getProject(id) : null;
+              getEntries: () => {
+                const draft = getDraft();
+                return [
+                  ...(draft ? [{ isCurrent: isDraft, isDraft: true, project: draft }] : []),
+                  ...listProjects().map(item => ({
+                    isCurrent: !isDraft && item.id === project.id, isDraft: false, project: item
+                  }))
+                ];
+              },
+              onOpen: async entry => {
+                const selected = await canLeave() ? (entry.isDraft ? getDraft() : getProject(entry.project.id)) : null;
                 if (selected) {
-                  openProject(selected);
+                  openProject(selected, entry.isDraft);
                 }
               },
-              onRemove: id => {
-                removeProject(id);
-                if (id === project.id) {
-                  // il progetto aperto resta sulla pagina, ma non è più salvato
-                  clearTimeout(saveTimer);
-                  isDirty = true;
+              onRemove: entry => {
+                if (entry.isDraft) {
+                  removeDraft();
+                } else {
+                  removeProject(entry.project.id);
+                }
+                if (entry.isCurrent) {
+                  // eliminato il progetto aperto: si passa alla bozza, se c'è, o a un nuovo progetto
+                  const draft = getDraft();
+                  if (draft) {
+                    openProject(draft, true);
+                  } else {
+                    startNewProject();
+                  }
                 }
                 updateStatus();
               },
               triggerElement: projectsBtn
             }), { callback: el => { projectsBtn = el; } }),
-            button('Nuovo progetto', async () => {
-              if (await canLeave()) {
-                openProject(normalizeProject());
-              }
-            }),
-            button('Salva nel browser', save, { callback: el => { saveBtn = el; } }),
+            button('Nuovo progetto', requestNewProject),
+            button('Salva progetto', save, { callback: el => { saveBtn = el; } }),
             button('Scarica progetto', () => downloadFile(
               JSON.stringify(project, null, 2), `${toIdent(project.name, 'progetto')}.color-set.json`, 'application/json'
             )),
@@ -356,16 +448,21 @@ export function initApp(root) {
     { tag: 'main', className: styles.main, callback: el => { main = el; } }
   ], root, { emptyParent: true });
 
-  openProject(project);
+  const last = getLastProject();
+  if (last) {
+    openProject(last.project, last.isDraft);
+  } else {
+    startNewProject();
+  }
 
   // la modifica più recente potrebbe essere ancora in attesa del salvataggio automatico
   window.addEventListener('pagehide', () => {
-    if (isDirty && project.autosave) {
-      saveProject(project);
+    if (isDirty && isAutosaved()) {
+      store();
     }
   });
   window.addEventListener('beforeunload', event => {
-    if (isDirty && !project.autosave) {
+    if (isDirty && !isAutosaved()) {
       event.preventDefault();
     }
   });

@@ -1,1 +1,0 @@
-- [x] Configurare il `publicPath` della web app di dev-tools-web-apps per GitHub Pages (`/minimo/tools`): risolto il 30/12/2026 con `publicPath: 'auto'` e senza `<base>`, i percorsi sono relativi a ogni pagina

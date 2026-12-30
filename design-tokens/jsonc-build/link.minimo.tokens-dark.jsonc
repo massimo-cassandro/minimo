@@ -1,0 +1,28 @@
+// -----------------------------------------------------------------------
+// File generato — non modificare a mano.
+// Questo file è prodotto dalla pipeline di build dei design token.
+// Fonte di verità: i file dei token nella directory sorgente del progetto.
+// Per rigenerarlo: node build-tokens.mjs --config <path/to/config>
+// -----------------------------------------------------------------------
+{
+  "link": {
+    "color": {
+      "$type": "color",
+      "$value": "#a5b0ff"
+    },
+    "visited": {
+      "color": {
+        "$type": "color",
+        "$value": "#ef9be8"
+      }
+    },
+    "active": {
+      "background": {
+        "color": {
+          "$type": "color",
+          "$value": "{link.color}"
+        }
+      }
+    }
+  }
+}

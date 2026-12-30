@@ -1,64 +1,74 @@
 import { domBuilder, escapeHTML, modalPopup, randomId } from '@minimoSrc/index.js';
 import { EXPORT_FORMATS, exportProject } from '../core/exporters.js';
-import { listProjects } from '../core/storage.js';
 import { button, checkField, confirmAction, copyButton, downloadFile, field, formatDate, textNode } from './helpers.js';
 import * as styles from './app.module.css';
 
 /**
- * Elenco dei progetti salvati nel browser.
+ * @typedef {Object} ProjectEntry
+ * @property {boolean} isCurrent - true se è il progetto aperto
+ * @property {boolean} isDraft - true per la bozza (progetto non salvato)
+ * @property {Object} project
+ */
+
+/**
+ * Elenco dei progetti presenti nel browser.
  * @param {Object} params
- * @param {string} params.currentId - id del progetto aperto
- * @param {(id: string) => void} params.onOpen
- * @param {(id: string) => void} params.onRemove - rimuove il progetto dallo storage
+ * @param {() => ProjectEntry[]} params.getEntries
+ * @param {(entry: ProjectEntry) => void} params.onOpen
+ * @param {(entry: ProjectEntry) => void} params.onRemove - rimuove il progetto dallo storage
  * @param {HTMLElement} params.triggerElement
  * @returns {void}
  */
-export function openProjectsPopup({ currentId, onOpen, onRemove, triggerElement }) {
+export function openProjectsPopup({ getEntries, onOpen, onRemove, triggerElement }) {
   const list = document.createElement('div');
 
   const renderList = () => {
-    const projects = listProjects();
+    const entries = getEntries();
     domBuilder([
-      { tag: 'p', condition: !projects.length, content: 'Non ci sono progetti salvati in questo browser.' },
+      { tag: 'p', condition: !entries.length, content: 'Non ci sono progetti salvati in questo browser.' },
       {
         tag: 'ul',
         className: styles.projects,
-        condition: projects.length > 0,
-        children: projects.map(project => ({
-          tag: 'li',
-          children: [
-            {
-              className: styles.projectInfo,
-              children: [
-                { tag: 'strong', content: textNode(project.name + (project.id === currentId ? ' (aperto)' : '')) },
-                { tag: 'p', condition: Boolean(project.description), content: textNode(project.description) },
-                {
-                  className: styles.projectColors,
-                  attrs: { 'aria-hidden': 'true' },
-                  children: project.sets.map(({ base }) => ({
-                    tag: 'span', className: styles.dot, attrs: { style: `background-color: ${base}` }
-                  }))
-                },
-                { tag: 'small', content: `Creato: ${formatDate(project.createdAt)}. Modificato: ${formatDate(project.updatedAt)}.` }
-              ]
-            },
-            {
-              className: styles.actions,
-              children: [
-                button('Apri', () => {
-                  dialog.close();
-                  onOpen(project.id);
-                }, { attrs: { 'aria-label': `Apri ${project.name}` }, className: 'btn-primary' }),
-                button('Elimina', async () => {
-                  if (await confirmAction('Eliminare il progetto?', `Il progetto <strong>${escapeHTML(project.name)}</strong> sarà eliminato da questo browser. L'operazione non è reversibile.`, 'Elimina')) {
-                    onRemove(project.id);
-                    renderList();
-                  }
-                }, { attrs: { 'aria-label': `Elimina ${project.name}` } })
-              ]
-            }
-          ]
-        }))
+        condition: entries.length > 0,
+        children: entries.map(entry => {
+          const { isCurrent, isDraft, project } = entry;
+          const notes = [isDraft && 'non salvato', isCurrent && 'aperto'].filter(Boolean).join(', ');
+          return {
+            tag: 'li',
+            children: [
+              {
+                className: styles.projectInfo,
+                children: [
+                  { tag: 'strong', content: textNode(project.name + (notes ? ` (${notes})` : '')) },
+                  { tag: 'p', condition: Boolean(project.description), content: textNode(project.description) },
+                  {
+                    className: styles.projectColors,
+                    attrs: { 'aria-hidden': 'true' },
+                    children: project.sets.map(({ base }) => ({
+                      tag: 'span', className: styles.dot, attrs: { style: `background-color: ${base}` }
+                    }))
+                  },
+                  { tag: 'small', content: `Creato: ${formatDate(project.createdAt)}. Modificato: ${formatDate(project.updatedAt)}.` }
+                ]
+              },
+              {
+                className: styles.actions,
+                children: [
+                  button('Apri', () => {
+                    dialog.close();
+                    onOpen(entry);
+                  }, { attrs: { 'aria-label': `Apri ${project.name}` }, className: 'btn-primary' }),
+                  button('Elimina', async () => {
+                    if (await confirmAction('Eliminare il progetto?', `Il progetto <strong>${escapeHTML(project.name)}</strong> sarà eliminato da questo browser. L'operazione non è reversibile.`, 'Elimina')) {
+                      onRemove(entry);
+                      renderList();
+                    }
+                  }, { attrs: { 'aria-label': `Elimina ${project.name}` } })
+                ]
+              }
+            ]
+          };
+        })
       }
     ], list, { emptyParent: true });
   };
@@ -69,6 +79,51 @@ export function openProjectsPopup({ currentId, onOpen, onRemove, triggerElement 
     dialogWidth: 'min(48rem, 94vw)',
     headerContent: 'Progetti salvati',
     triggerElement
+  });
+}
+
+/**
+ * Richiesta del nome per il primo salvataggio di un progetto.
+ * @param {string} name - nome proposto
+ * @param {HTMLElement} triggerElement
+ * @returns {Promise<string | null>} `null` se l'operazione è annullata
+ */
+export function askProjectName(name, triggerElement) {
+  return new Promise(resolve => {
+    let currentName = name;
+    let result = null;
+
+    const dialog = modalPopup({
+      dialogMinHeight: '0',
+      dialogWidth: 'min(32rem, 94vw)',
+      headerContent: 'Salva il progetto',
+      triggerElement,
+      content: [{
+        tag: 'form',
+        children: [
+          field({
+            attrs: { maxlength: 100, required: true, pattern: '.*\\S.*', title: 'Indicare un nome', autocomplete: 'off' },
+            label: 'Nome del progetto',
+            onInput: value => { currentName = value; },
+            value: name
+          }),
+          {
+            className: styles.actions,
+            children: [
+              button('Salva', () => {}, { attrs: { type: 'submit' }, className: 'btn-primary' }),
+              button('Annulla', () => dialog.close())
+            ]
+          }
+        ],
+        callback: el => el.addEventListener('submit', event => {
+          event.preventDefault();
+          result = currentName.trim();
+          dialog.close();
+        })
+      }]
+    });
+    dialog.querySelector('input').focus();
+    dialog.addEventListener('close', () => resolve(result), { once: true });
   });
 }
 

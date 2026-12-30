@@ -345,17 +345,17 @@
 
   /* =>> link */
   --link-font-weight: var(--font-weight-semibold);
-  --link-color: #0d12ae;
+  --link-color: light-dark(#0d12ae, #a5b0ff);
   --link-text-decoration: none;
   --link-active-color: var(--body-background-color);
-  --link-active-background-color: var(--primary-100);
+  --link-active-background-color: light-dark(var(--primary-100), var(--link-color));
   --link-focus-outline-width: 2px;
   --link-focus-outline-color: color-mix(in srgb, var(--link-color) 60%, transparent);
   --link-focus-outline-offset: 2px;
   --link-hover-color: var(--link-color);
   --link-hover-text-decoration: underline;
   --link-hover-text-underline-offset: 2px;
-  --link-visited-color: #ae0da3;
+  --link-visited-color: light-dark(#ae0da3, #ef9be8);
 
   /* =>> m-popover */
   --ppo-max-width: 20rem;
