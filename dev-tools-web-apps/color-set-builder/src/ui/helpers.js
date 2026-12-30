@@ -132,8 +132,51 @@ export const rangeField = ({ label, max, min, onInput, unit = '', value }) => {
 };
 
 /**
+ * Menu a discesa.
+ * @param {Object} params
+ * @param {Object} [params.attrs={}] (default: {})
+ * @param {string} params.label
+ * @param {(value: string) => void} params.onChange
+ * @param {{label: string, value: string | number}[]} params.options
+ * @param {string | number} params.value
+ * @returns {Object}
+ *
+ * @example
+ * // Tutti i parametri (valori di default dove previsti):
+ * selectField({
+ *   attrs: {}, // attributi extra, FAC
+ *   label: '...', // label, OBBL
+ *   onChange: value => {}, // scelta di una voce, OBBL
+ *   options: [{ label: '...', value: '...' }], // voci, OBBL
+ *   value: '...', // valore iniziale, OBBL
+ * });
+ */
+export const selectField = ({ attrs = {}, label, onChange, options, value }) => {
+  const id = randomId();
+  return {
+    className: 'form-group',
+    children: [
+      { tag: 'label', className: 'form-label', attrs: { for: id }, content: label },
+      {
+        tag: 'select',
+        id,
+        className: 'form-control form-control-sm',
+        attrs,
+        children: options.map(option => ({
+          tag: 'option', attrs: { value: option.value }, content: textNode(option.label)
+        })),
+        callback: el => {
+          el.value = String(value);
+          el.addEventListener('change', () => onChange(el.value));
+        }
+      }
+    ]
+  };
+};
+
+/**
  * Checkbox con label.
- * @param {string} label
+ * @param {string | Text} label - `Text` (vedi textNode) se contiene dati inseriti dall'utente o letti da un file
  * @param {boolean} checked
  * @param {(checked: boolean) => void} onChange
  * @param {((el: HTMLInputElement) => void) | null} [callback=null] - riceve il checkbox (default: null)

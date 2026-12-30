@@ -13,6 +13,7 @@ const MIN_GAP = 1 / 16;
  * @typedef {Object} ScaleColor
  * @property {string} autoName - nome proposto automaticamente
  * @property {string} hex
+ * @property {boolean} isFixed - true se il colore ha un valore proprio (importato o modificato), non calcolato
  * @property {boolean} isMid - true per i colori intermedi
  * @property {boolean} isTuned - true se il colore ha una regolazione propria
  * @property {string} name - nome effettivo
@@ -27,6 +28,15 @@ function applyTweak({ l, c, h }, { h: hue = 0, l: lum = 0, s: sat = 0 } = {}) {
 }
 
 const isTweaked = tweak => Boolean(tweak && (tweak.h || tweak.s || tweak.l));
+
+/* un valore proprio resta identico, senza passare dalle conversioni, finché non viene regolato */
+function getHex(color, tweak) {
+  if (tweak?.hex && !isTweaked(tweak)) {
+    return tweak.hex;
+  }
+  const start = tweak?.hex ? hexToOklch(tweak.hex) : color;
+  return oklchToHex(isTweaked(tweak) ? applyTweak(start, tweak) : start);
+}
 
 /*
   Colore di una scala. `t` va da 0 (base, escluso) a 1 (ultimo colore): le variazioni di tinta e
@@ -79,12 +89,12 @@ export function buildScale(set) {
 
   const getItem = (pos, color, autoName, isMid = false) => {
     const tweak = set.tweaks[pos];
-    const isTuned = isTweaked(tweak);
     return {
       autoName,
-      hex: oklchToHex(isTuned ? applyTweak(color, tweak) : color),
+      hex: getHex(color, tweak),
+      isFixed: Boolean(tweak?.hex),
       isMid,
-      isTuned,
+      isTuned: isTweaked(tweak),
       name: tweak?.name || autoName,
       pos
     };
@@ -95,7 +105,7 @@ export function buildScale(set) {
   }
 
   // il colore base resta identico a quello indicato dall'utente, senza passare dalle conversioni
-  colors.push({ autoName: set.baseName, hex: set.base, isMid: false, isTuned: false, name: set.baseName, pos: 0 });
+  colors.push({ autoName: set.baseName, hex: set.base, isFixed: false, isMid: false, isTuned: false, name: set.baseName, pos: 0 });
 
   for (let i = 1; i <= set.dark.count; i++) {
     colors.push(getItem(i, getSideColor(base, 'dark', set.dark, i / set.dark.count), getAutoName(set, i)));

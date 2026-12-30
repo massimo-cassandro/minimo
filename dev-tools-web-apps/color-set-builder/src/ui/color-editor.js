@@ -1,12 +1,15 @@
 import { domBuilder } from '@minimoSrc/index.js';
 import { apcaContrast, formatRatio, wcagContrast, wcagLevel } from '../core/color-utils.js';
-import { getMidPosition } from '../core/scale.js';
+import { hasTweak } from '../core/project.js';
+import { buildScale, getMidPosition } from '../core/scale.js';
+import { colorField } from './color-field.js';
 import { button, copyButton, field, notify, rangeField, textNode } from './helpers.js';
 import * as styles from './app.module.css';
 
 /**
- * Pannello del colore selezionato: nome, regolazione, colori intermedi e dettaglio dei contrasti.
+ * Pannello del colore selezionato: valore, nome, regolazione, colori intermedi e dettaglio dei contrasti.
  * @param {Object} params
+ * @param {(hex: string) => string} params.format - notazione del progetto
  * @param {() => void} params.onChange - chiamata a ogni modifica del set
  * @param {() => void} params.onClose
  * @param {(pos: number | null) => void} params.onSelect - richiesta di selezione di un altro colore, dopo una modifica
@@ -17,6 +20,7 @@ import * as styles from './app.module.css';
  * @example
  * // Tutti i parametri (valori di default dove previsti):
  * buildColorEditor({
+ *   format: hex => hex, // notazione del progetto, OBBL
  *   onChange: () => {}, // modifica del set, OBBL
  *   onClose: () => {}, // chiusura del pannello, OBBL
  *   onSelect: pos => {}, // selezione di un altro colore, OBBL
@@ -24,21 +28,35 @@ import * as styles from './app.module.css';
  *   set: set, // set normalizzato, OBBL
  * });
  */
-export function buildColorEditor({ onChange, onClose, onSelect, pos, set }) {
+export function buildColorEditor({ format, onChange, onClose, onSelect, pos, set }) {
   const isBase = pos === 0;
   const isMid = !Number.isInteger(pos);
-  let title, preview, contrasts, tuning, nameInput, lighterBtn, darkerBtn;
+  let title, preview, contrasts, tuning, nameInput, lighterBtn, darkerBtn, calculatedBtn, setFieldValue;
   /** @type {Object[]} */
   let currentColors = [];
 
-  const setTweak = (key, value) => {
-    const tweak = { h: 0, l: 0, name: '', s: 0, ...set.tweaks[pos], [key]: value };
-    if (tweak.name || tweak.h || tweak.l || tweak.s) {
+  const setTweak = values => {
+    const tweak = { h: 0, hex: null, l: 0, name: '', s: 0, ...set.tweaks[pos], ...values };
+    if (hasTweak(tweak)) {
       set.tweaks[pos] = tweak;
     } else {
       delete set.tweaks[pos];
     }
     onChange();
+  };
+
+  /* il valore indicato diventa quello del colore: le regolazioni ripartono da zero */
+  const setColor = hex => {
+    if (isBase) {
+      set.base = hex;
+      onChange();
+      return;
+    }
+    const { h, l, s } = set.tweaks[pos] ?? {};
+    setTweak({ h: 0, hex, l: 0, s: 0 });
+    if (h || l || s) {
+      buildTuning();
+    }
   };
 
   /* direction: -1 = verso i chiari, 1 = verso gli scuri */
@@ -56,17 +74,19 @@ export function buildColorEditor({ onChange, onClose, onSelect, pos, set }) {
   const buildTuning = () => domBuilder([
     rangeField({
       label: 'Tinta', min: -180, max: 180, unit: '°', value: set.tweaks[pos]?.h ?? 0,
-      onInput: value => setTweak('h', value)
+      onInput: value => setTweak({ h: value })
     }),
     rangeField({
       label: 'Saturazione', min: -100, max: 100, unit: '%', value: set.tweaks[pos]?.s ?? 0,
-      onInput: value => setTweak('s', value)
+      onInput: value => setTweak({ s: value })
     }),
     rangeField({
       label: 'Luminosità', min: -50, max: 50, unit: '%', value: set.tweaks[pos]?.l ?? 0,
-      onInput: value => setTweak('l', value)
+      onInput: value => setTweak({ l: value })
     })
   ], tuning, { emptyParent: true });
+
+  const currentHex = buildScale(set).find(color => color.pos === pos).hex;
 
   const element = domBuilder([{
     className: styles.editor,
@@ -85,13 +105,14 @@ export function buildColorEditor({ onChange, onClose, onSelect, pos, set }) {
             children: [
               { className: styles.preview, callback: el => { preview = el; } },
               copyButton('Copia il codice', () => preview.textContent),
+              colorField('Colore', currentHex, setColor, format, setValue => { setFieldValue = setValue; }),
               ...(isBase
-                ? [{ tag: 'p', className: styles.note, content: 'Il nome e il colore base si modificano nelle impostazioni del set.' }]
+                ? [{ tag: 'p', className: styles.note, content: 'È il colore base: modificandolo cambiano anche i colori calcolati. Il nome si modifica nelle impostazioni del set.' }]
                 : [field({
-                  attrs: { maxlength: 40 },
+                  attrs: { maxlength: 40, 'data-color-name': '' },
                   help: 'Lasciare vuoto per usare il nome automatico.',
                   label: 'Nome del colore',
-                  onInput: value => setTweak('name', value.trim()),
+                  onInput: value => setTweak({ name: value.trim() }),
                   value: set.tweaks[pos]?.name ?? ''
                 })])
             ]
@@ -103,15 +124,12 @@ export function buildColorEditor({ onChange, onClose, onSelect, pos, set }) {
               button('Aggiungi intermedio più chiaro', () => addMid(-1), { callback: el => { lighterBtn = el; } }),
               button('Aggiungi intermedio più scuro', () => addMid(1), { callback: el => { darkerBtn = el; } }),
               ...(isBase ? [] : [button('Azzera la regolazione', () => {
-                const name = set.tweaks[pos]?.name;
-                delete set.tweaks[pos];
-                if (name) {
-                  setTweak('name', name);
-                } else {
-                  onChange();
-                }
+                setTweak({ h: 0, l: 0, s: 0 });
                 buildTuning();
               })]),
+              ...(isBase ? [] : [button('Usa il colore calcolato', () => {
+                setTweak({ hex: null });
+              }, { callback: el => { calculatedBtn = el; } })]),
               ...(isMid ? [button('Elimina intermedio', () => {
                 const index = currentColors.findIndex(color => color.pos === pos);
                 const nextPos = currentColors[index - 1].pos;
@@ -127,7 +145,7 @@ export function buildColorEditor({ onChange, onClose, onSelect, pos, set }) {
     ]
   }]);
 
-  nameInput = element.querySelector('input[type="text"]');
+  nameInput = element.querySelector('[data-color-name]');
   if (!isBase) {
     buildTuning();
   }
@@ -135,12 +153,16 @@ export function buildColorEditor({ onChange, onClose, onSelect, pos, set }) {
   const update = (colors, compare, backgrounds) => {
     currentColors = colors;
     const index = colors.findIndex(color => color.pos === pos);
-    const { autoName, hex, name } = colors[index];
+    const { autoName, hex, isFixed, name } = colors[index];
 
     title.textContent = `Colore ${name}`;
     preview.style.backgroundColor = hex;
     preview.style.color = wcagContrast(hex, '#ffffff') >= wcagContrast(hex, '#000000') ? '#ffffff' : '#000000';
-    preview.textContent = hex;
+    preview.textContent = format(hex);
+    setFieldValue(hex);
+    if (calculatedBtn) {
+      calculatedBtn.disabled = !isFixed;
+    }
     nameInput?.setAttribute('placeholder', autoName);
     lighterBtn.disabled = index === 0;
     darkerBtn.disabled = index === colors.length - 1;
@@ -177,7 +199,7 @@ export function buildColorEditor({ onChange, onClose, onSelect, pos, set }) {
                   children: [
                     { text: `${label} ` },
                     { tag: 'span', className: styles.dot, attrs: { style: `background-color: ${color}`, 'aria-hidden': 'true' } },
-                    { text: ` ${color}` }
+                    { text: ` ${format(color)}` }
                   ]
                 },
                 { tag: 'td', content: `${formatRatio(ratio)}:1` },

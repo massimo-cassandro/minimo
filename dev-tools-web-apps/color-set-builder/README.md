@@ -12,12 +12,16 @@ Un **progetto** contiene uno o più **set**, cioè scale di colori con un propri
 
 1. Indicare il nome del set e il colore base, che resta sempre invariato nella scala.
 2. Per i colori scuri e per quelli chiari, scegliere separatamente quanti generarne e come variano luminosità, tinta e saturazione. Le variazioni sono progressive, dal colore base all'ultimo della scala, e sono calcolate in OKLCH.
-3. Selezionare un colore della scala per rinominarlo, regolarlo singolarmente o aggiungere un colore intermedio accanto. Il colore base si modifica solo dalle impostazioni del set.
+3. Selezionare un colore della scala per modificarlo, rinominarlo, regolarlo rispetto al valore calcolato o aggiungere un colore intermedio accanto. Un colore modificato direttamente diventa *fisso*: non segue più le variazioni del set, finché non si sceglie *Usa il colore calcolato*.
 4. Controllare il contrasto e usare *Esporta colori* per ottenere il risultato.
 
 ### Nomi dei colori
 
 Se il nome del colore base è un numero, gli altri sono calcolati con i due incrementi del set: con i valori predefiniti (base `100`, incremento 10 per i chiari e 50 per gli scuri) si ottengono `90`, `80`, `70`… per i chiari e `150`, `200`, `250`… per gli scuri. Se non è un numero, i nomi sono del tipo `light-10` e `dark-50`.
+
+### Notazione dei colori
+
+Nelle impostazioni del progetto si sceglie la notazione dei valori mostrati ed esportati in CSS e token: HEX (predefinita), RGB, HSL, OKLab o OKLCH. L'SVG è sempre in HEX, per compatibilità con i programmi di grafica. La notazione non influisce sul calcolo delle scale, che avviene sempre in OKLCH, e nei campi si può scrivere un colore in qualsiasi formato CSS.
 
 ### Contrasto
 
@@ -35,6 +39,16 @@ Il dettaglio del singolo colore riporta anche il valore APCA, da considerare sol
 - **SVG**: riquadri allineati, con nome e codice di ogni colore
 
 Nei formati CSS e token si può aggiungere a ogni colore il relativo `-fg` (es. `--primary-100-fg`), cioè il bianco o il nero da usare per il testo su quel colore.
+
+## Importazione da CSS
+
+*Importa CSS* crea un nuovo progetto dalle custom properties di un progetto esistente, incollate o lette da uno o più file. Prima di creare il progetto si scelgono le serie da importare e il colore base di ognuna.
+
+- Una serie è formata da almeno due colori con lo stesso prefisso e un suffisso numerico o tipico di una scala: `--primary-100`, `--blue1`, `--gray-light`. I gruppi con altri suffissi (es. `--status-success`, `--status-error`) sono elencati a parte e non sono selezionati.
+- Sono riconosciuti tutti i formati di colore del CSS, anche tramite `var()`. Sono ignorati gli altri valori, i colori isolati e quelli semitrasparenti.
+- **Tema scuro**: i valori definiti con `light-dark()`, in `@media (prefers-color-scheme: dark)` o con selettori come `.dark` e `[data-theme='dark']` formano una seconda serie, con `-dark` nel nome. I colori non ridefiniti sono ripresi dal tema chiaro.
+
+I colori importati mantengono nome e valore originali (sono *fissi*). Si possono modificare singolarmente, oppure sostituire con una scala calcolata dal colore base (*Usa i colori calcolati*, nel set).
 
 ## Salvataggio
 

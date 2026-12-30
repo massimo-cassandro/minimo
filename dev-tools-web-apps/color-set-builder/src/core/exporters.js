@@ -1,4 +1,5 @@
 import { readableColor } from './color-utils.js';
+import { getFormatter } from './notation.js';
 import { buildScale } from './scale.js';
 
 /**
@@ -29,6 +30,7 @@ function createUniquifier() {
 
 function resolveSets(project, includeFg) {
   const uniqueSet = createUniquifier();
+  const format = getFormatter(project.notation);
   return project.sets.map(set => {
     const uniqueColor = createUniquifier();
     const colors = buildScale(set).map(({ hex, name }) => ({ hex, ident: uniqueColor(toIdent(name)) }));
@@ -36,8 +38,8 @@ function resolveSets(project, includeFg) {
       ident: uniqueSet(toIdent(set.name, 'set')),
       swatches: colors,
       tokens: colors.flatMap(({ hex, ident }) => [
-        { ident, value: hex },
-        ...(includeFg ? [{ ident: uniqueColor(`${ident}-fg`), value: readableColor(hex) }] : [])
+        { ident, value: format(hex) },
+        ...(includeFg ? [{ ident: uniqueColor(`${ident}-fg`), value: format(readableColor(hex)) }] : [])
       ])
     };
   });
@@ -65,6 +67,7 @@ const toMjs = sets => `export default ${
     )
 };\n`;
 
+/* sempre in esadecimale: molti programmi di grafica non leggono le altre notazioni */
 function toSvg(sets) {
   const width = 120, height = 100;
   const columns = Math.max(...sets.map(({ swatches }) => swatches.length));
@@ -94,7 +97,7 @@ export const EXPORT_FORMATS = [
 ];
 
 /**
- * Esporta i colori di un progetto.
+ * Esporta i colori di un progetto, nella notazione del progetto (SVG: sempre esadecimale).
  * @param {Object} project
  * @param {string} formatKey - `css`, `json`, `mjs` o `svg`
  * @param {boolean} [includeFg=false] - aggiunge a ogni colore il relativo `-fg`, bianco o nero (default: false)

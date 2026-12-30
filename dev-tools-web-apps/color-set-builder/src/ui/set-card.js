@@ -1,6 +1,6 @@
 import { classnames, domBuilder, escapeHTML, randomId } from '@minimoSrc/index.js';
 import { formatRatio, readableColor, wcagContrast, wcagLevel } from '../core/color-utils.js';
-import { MAX_COLORS } from '../core/project.js';
+import { hasTweak, MAX_COLORS } from '../core/project.js';
 import { buildScale, getNameWarnings } from '../core/scale.js';
 import { buildColorEditor } from './color-editor.js';
 import { colorField } from './color-field.js';
@@ -10,6 +10,7 @@ import * as styles from './app.module.css';
 /**
  * Scheda di un set: scala dei colori, impostazioni e pannello del colore selezionato.
  * @param {Object} params
+ * @param {(hex: string) => string} params.format - notazione del progetto
  * @param {() => string[]} params.getBackgrounds - colori di sfondo del progetto
  * @param {() => string[]} params.getCompare - colori del testo del progetto
  * @param {() => void} params.onChange - chiamata a ogni modifica del set
@@ -21,6 +22,7 @@ import * as styles from './app.module.css';
  * @example
  * // Tutti i parametri (valori di default dove previsti):
  * createSetCard({
+ *   format: hex => hex, // notazione del progetto, OBBL
  *   getBackgrounds: () => project.backgrounds, // colori di sfondo, OBBL
  *   getCompare: () => project.compare, // colori del testo, OBBL
  *   onChange: () => {}, // modifica del set, OBBL
@@ -29,9 +31,11 @@ import * as styles from './app.module.css';
  *   set: set, // set normalizzato, OBBL
  * });
  */
-export function createSetCard({ getBackgrounds, getCompare, onChange, onDuplicate, onRemove, set }) {
+export function createSetCard({ format, getBackgrounds, getCompare, onChange, onDuplicate, onRemove, set }) {
   const editorId = randomId();
-  let title, strip, warnings, backgroundsWrapper, editorWrapper, editor = null;
+  let title, strip, warnings, fixedNote, setBaseValue, backgroundsWrapper, editorWrapper, editor = null;
+  /** @type {{light: HTMLInputElement[], dark: HTMLInputElement[]}} */
+  const ranges = { light: [], dark: [] };
   /** @type {number | null} */
   let selected = null;
 
@@ -79,7 +83,7 @@ export function createSetCard({ getBackgrounds, getCompare, onChange, onDuplicat
     backgroundsWrapper.classList.toggle(styles.showNames, isWrapped);
   };
 
-  const buildSwatch = ({ hex, isMid, isTuned, name, pos }) => ({
+  const buildSwatch = ({ hex, isFixed, isMid, isTuned, name, pos }) => ({
     tag: 'li',
     className: classnames(styles.color, pos === 0 && styles.isBase),
     children: [
@@ -91,14 +95,16 @@ export function createSetCard({ getBackgrounds, getCompare, onChange, onDuplicat
           'aria-controls': editorId,
           'aria-expanded': String(pos === selected),
           'data-pos': pos,
+          title: format(hex),
           style: `background-color: ${hex}; color: ${readableColor(hex)}`
         },
         children: [
           { tag: 'strong', content: textNode(name) },
-          { tag: 'span', content: hex },
+          // solo i valori, senza il nome della funzione: lo spazio è ridotto
+          { tag: 'span', content: format(hex).replace(/^\w+\((.+)\)$/, '$1') },
           {
             tag: 'small',
-            content: [pos === 0 && 'base', isMid && 'intermedio', isTuned && 'regolato'].filter(Boolean).join(', ')
+            content: [pos === 0 && 'base', isMid && 'intermedio', isFixed && 'fisso', isTuned && 'regolato'].filter(Boolean).join(', ')
           }
         ],
         callback: el => el.addEventListener('click', () => select(pos === selected ? null : pos))
@@ -107,7 +113,7 @@ export function createSetCard({ getBackgrounds, getCompare, onChange, onDuplicat
         tag: 'ul',
         className: styles.contrasts,
         condition: getCompare().length > 0,
-        children: getCompare().map(text => buildContrast(text, hex, `Con testo ${text}`))
+        children: getCompare().map(text => buildContrast(text, hex, `Con testo ${format(text)}`))
       }
     ]
   });
@@ -128,15 +134,24 @@ export function createSetCard({ getBackgrounds, getCompare, onChange, onDuplicat
     domBuilder(getBackgrounds().map(background => ({
       tag: 'ul',
       className: styles.bands,
-      attrs: { 'aria-label': `Sfondo ${background}` },
+      attrs: { 'aria-label': `Sfondo ${format(background)}` },
       children: displayColors.map(({ hex, name }) =>
-        buildContrast(hex, background, `Colore ${name} su sfondo ${background}`, name)
+        buildContrast(hex, background, `Colore ${name} su sfondo ${format(background)}`, name)
       )
     })), backgroundsWrapper, { emptyParent: true });
     updateBandNames();
     if (focusedPos != null) {
       strip.querySelector(`[data-pos="${focusedPos}"]`)?.focus();
     }
+
+    setBaseValue(set.base);
+    fixedNote.hidden = !colors.some(({ isFixed }) => isFixed);
+    // le variazioni non hanno effetto se tutti i colori della scala hanno un valore proprio
+    Object.entries(ranges).forEach(([side, inputs]) => {
+      const sideColors = colors.filter(({ isMid, pos }) => !isMid && (side === 'light' ? pos < 0 : pos > 0));
+      const isDisabled = sideColors.length > 0 && sideColors.every(({ isFixed }) => isFixed);
+      inputs.forEach(input => { input.disabled = isDisabled; });
+    });
 
     const messages = getNameWarnings(colors);
     warnings.hidden = !messages.length;
@@ -145,6 +160,7 @@ export function createSetCard({ getBackgrounds, getCompare, onChange, onDuplicat
     if (selected !== null) {
       if (!editor) {
         editor = buildColorEditor({
+          format,
           onChange: change,
           onClose: () => {
             const pos = selected;
@@ -202,8 +218,27 @@ export function createSetCard({ getBackgrounds, getCompare, onChange, onDuplicat
         label: 'Saturazione', min: -100, max: 100, unit: '%', value: set[side].sat,
         onInput: value => { set[side].sat = value; change(); }
       })
-    ]
+    ],
+    callback: el => { ranges[side] = [...el.querySelectorAll('input[type="range"]')]; }
   });
+
+  /* i colori con un valore proprio lasciano il posto a quelli calcolati, mantenendo nomi e regolazioni */
+  const removeFixed = async () => {
+    if (!await confirmAction(
+      'Usare i colori calcolati?',
+      'I valori importati o modificati saranno sostituiti da quelli calcolati a partire dal colore base. L\'operazione non è reversibile.',
+      'Usa i colori calcolati'
+    )) {
+      return;
+    }
+    Object.entries(set.tweaks).forEach(([pos, tweak]) => {
+      tweak.hex = null;
+      if (!hasTweak(tweak)) {
+        delete set.tweaks[pos];
+      }
+    });
+    change();
+  };
 
   const element = domBuilder([{
     tag: 'section',
@@ -241,7 +276,7 @@ export function createSetCard({ getBackgrounds, getCompare, onChange, onDuplicat
                 onInput: value => { set.name = value.trim() || 'set'; change(); },
                 value: set.name
               }),
-              colorField('Colore base', set.base, hex => { set.base = hex; change(); }),
+              colorField('Colore base', set.base, hex => { set.base = hex; change(); }, format, setValue => { setBaseValue = setValue; }),
               field({
                 attrs: { maxlength: 40 },
                 help: 'Se è un numero, i nomi degli altri colori sono calcolati con gli incrementi.',
@@ -253,6 +288,14 @@ export function createSetCard({ getBackgrounds, getCompare, onChange, onDuplicat
           },
           buildSide('dark', 'Colori scuri'),
           buildSide('light', 'Colori chiari')
+        ]
+      },
+      {
+        className: styles.fixedNote,
+        callback: el => { fixedNote = el; },
+        children: [
+          { tag: 'p', className: styles.note, content: 'I colori indicati come «fisso», importati o modificati singolarmente, mantengono il proprio valore: il colore base e le variazioni di luminosità, tinta e saturazione del set non hanno effetto su di loro.' },
+          button('Usa i colori calcolati', removeFixed)
         ]
       },
       { tag: 'ol', className: styles.strip, callback: el => { strip = el; } },

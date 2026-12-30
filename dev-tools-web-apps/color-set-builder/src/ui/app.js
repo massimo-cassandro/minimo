@@ -3,9 +3,11 @@ import { DEFAULT_NAME, MAX_BACKGROUNDS, normalizeProject, normalizeSet, parsePro
 import {
   getDraft, getLastProject, getProject, listProjects, removeDraft, removeProject, saveDraft, saveProject, setCurrentId
 } from '../core/storage.js';
+import { getFormatter, NOTATIONS } from '../core/notation.js';
 import { toIdent } from '../core/exporters.js';
 import { colorField } from './color-field.js';
-import { button, checkField, confirmAction, downloadFile, field, formatDate, notify } from './helpers.js';
+import { openCssImportPopup } from './css-import-popup.js';
+import { button, checkField, confirmAction, downloadFile, field, formatDate, notify, selectField } from './helpers.js';
 import { askImportConflict, askProjectName, openExportPopup, openProjectsPopup } from './popups.js';
 import { createSetCard } from './set-card.js';
 import * as styles from './app.module.css';
@@ -151,9 +153,20 @@ export function initApp(root) {
     }
   };
 
+  /* le serie importate da un css formano un nuovo progetto non salvato: false se l'utente annulla */
+  const importSets = async sets => {
+    if (!await canReplace('Creare un nuovo progetto?', 'Nuovo progetto', true)) {
+      return false;
+    }
+    openProject(normalizeProject({ sets }), true);
+    store();
+    return true;
+  };
+
   // =>> set
   const renderSets = () => {
     cards = project.sets.map((set, index) => createSetCard({
+      format: getFormatter(project.notation),
       getBackgrounds: () => project.backgrounds,
       getCompare: () => project.compare,
       onChange,
@@ -200,7 +213,8 @@ export function initApp(root) {
       ...backgrounds.map((hex, index) => colorField(
         backgrounds.length > 1 ? `Sfondo ${index + 1}` : 'Sfondo',
         hex,
-        value => { backgrounds[index] = value; updateBackgrounds(); }
+        value => { backgrounds[index] = value; updateBackgrounds(); },
+        getFormatter(project.notation)
       )),
       button(
         backgrounds.length < MAX_BACKGROUNDS ? 'Aggiungi un secondo sfondo' : 'Rimuovi il secondo sfondo',
@@ -237,15 +251,16 @@ export function initApp(root) {
   };
 
   function renderCompare() {
+    const format = getFormatter(project.notation);
     domBuilder(project.compare.map(hex => ({
       tag: 'li',
       children: [
         { tag: 'span', className: styles.dot, attrs: { style: `background-color: ${hex}`, 'aria-hidden': 'true' } },
-        { tag: 'span', content: hex },
+        { tag: 'span', content: format(hex) },
         {
           tag: 'button',
           className: 'btn-close',
-          attrs: { type: 'button', 'aria-label': `Rimuovi ${hex} dai colori del testo` },
+          attrs: { type: 'button', 'aria-label': `Rimuovi ${format(hex)} dai colori del testo` },
           callback: el => el.addEventListener('click', () => {
             project.compare = project.compare.filter(item => item !== hex);
             updateCompare();
@@ -269,7 +284,7 @@ export function initApp(root) {
         {
           className: styles.compareForm,
           children: [
-            colorField('Nuovo colore', newColor, hex => { newColor = hex; }),
+            colorField('Nuovo colore', newColor, hex => { newColor = hex; }, getFormatter(project.notation)),
             button('Aggiungi', () => {
               if (project.compare.includes(newColor)) {
                 notify('Il colore è già presente tra quelli del testo.', 'info');
@@ -307,6 +322,18 @@ export function initApp(root) {
                 label: 'Descrizione (facoltativa)',
                 onInput: value => { project.description = value.trim(); onChange(); },
                 value: project.description
+              }),
+              selectField({
+                attrs: { 'data-notation': '' },
+                label: 'Notazione dei colori',
+                onChange: value => {
+                  project.notation = value;
+                  renderProject();
+                  main.querySelector('[data-notation]').focus();
+                  onChange();
+                },
+                options: NOTATIONS.map(({ key, label }) => ({ label, value: key })),
+                value: project.notation
               }),
               checkField('Salva automaticamente modifiche', project.autosave, checked => {
                 project.autosave = checked;
@@ -439,6 +466,7 @@ export function initApp(root) {
                 });
               }
             },
+            button('Importa CSS', event => openCssImportPopup(importSets, event.currentTarget)),
             button('Esporta colori', event => openExportPopup(project, event.currentTarget), { className: 'btn-primary' })
           ]
         },

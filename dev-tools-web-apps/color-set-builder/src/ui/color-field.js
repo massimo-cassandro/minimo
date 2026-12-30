@@ -40,9 +40,12 @@ export function parseColor(value) {
  * @param {string} label
  * @param {string} value - colore iniziale (`#rrggbb`)
  * @param {(hex: string) => void} onInput
+ * @param {(hex: string) => string} format - notazione del progetto (vedi core/notation.js)
+ * @param {((setValue: (hex: string) => void) => void) | null} [callback=null] - riceve la funzione che
+ *   aggiorna il campo quando il colore cambia altrove (default: null)
  * @returns {HTMLElement}
  */
-export function colorField(label, value, onInput) {
+export function colorField(label, value, onInput, format, callback = null) {
   const id = randomId();
   let picker, text, error;
 
@@ -51,7 +54,7 @@ export function colorField(label, value, onInput) {
     error.textContent = isValid ? '' : 'Colore non valido';
   };
 
-  return domBuilder([{
+  const element = domBuilder([{
     className: 'form-group',
     children: [
       { tag: 'label', className: 'form-label', attrs: { for: id }, content: label },
@@ -64,7 +67,7 @@ export function colorField(label, value, onInput) {
             callback: el => {
               picker = el;
               el.addEventListener('input', () => {
-                text.value = el.value;
+                text.value = format(el.value);
                 setValid(true);
                 onInput(el.value);
               });
@@ -74,7 +77,7 @@ export function colorField(label, value, onInput) {
             tag: 'input',
             id,
             className: 'form-control form-control-sm',
-            attrs: { type: 'text', value, spellcheck: 'false', autocomplete: 'off', 'aria-describedby': `${id}-error` },
+            attrs: { type: 'text', value: format(value), spellcheck: 'false', autocomplete: 'off', 'aria-describedby': `${id}-error` },
             callback: el => {
               text = el;
               el.addEventListener('input', () => {
@@ -89,7 +92,7 @@ export function colorField(label, value, onInput) {
               el.addEventListener('change', () => {
                 const hex = parseColor(el.value);
                 setValid(Boolean(hex));
-                el.value = hex ?? el.value;
+                el.value = hex ? format(hex) : el.value;
               });
             }
           }
@@ -98,4 +101,14 @@ export function colorField(label, value, onInput) {
       { id: `${id}-error`, className: styles.error, attrs: { role: 'status' }, callback: el => { error = el; } }
     ]
   }]);
+
+  callback?.(hex => {
+    picker.value = hex;
+    // il testo in corso di digitazione non va riscritto
+    if (text !== document.activeElement) {
+      text.value = format(hex);
+      setValid(true);
+    }
+  });
+  return element;
 }

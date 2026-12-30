@@ -1,5 +1,6 @@
 import { randomId } from '../../../../src/utilities/random-id.js';
 import { clamp, normalizeHex } from './color-utils.js';
+import { NOTATIONS } from './notation.js';
 
 /** identifica i file di configurazione dell'applicazione */
 export const APP_ID = 'minimo-color-set-builder';
@@ -41,6 +42,12 @@ const normalizeSide = (side, defaults) => ({
   step: Math.round(number(side?.step, 1, 1000, defaults.step))
 });
 
+/**
+ * @param {Object} tweak - regolazione di un colore
+ * @returns {boolean} false se è vuota e si può eliminare
+ */
+export const hasTweak = ({ h, hex, l, name, s }) => Boolean(h || hex || l || name || s);
+
 function normalizeTweaks(tweaks) {
   const result = {};
   Object.entries(tweaks && typeof tweaks === 'object' ? tweaks : {}).forEach(([key, tweak]) => {
@@ -50,11 +57,13 @@ function normalizeTweaks(tweaks) {
     }
     const item = {
       h: number(tweak?.h, -180, 180, 0),
+      // valore proprio di un colore (importato o modificato dall'utente), al posto di quello calcolato
+      hex: tweak?.hex ? normalizeHex(tweak.hex) : null,
       l: number(tweak?.l, -50, 50, 0),
       name: text(tweak?.name, '', 40),
       s: number(tweak?.s, -100, 100, 0)
     };
-    if (item.name || item.h || item.l || item.s) {
+    if (hasTweak(item)) {
       result[pos] = item;
     }
   });
@@ -107,6 +116,7 @@ export function normalizeProject(project = {}) {
     createdAt: date(project.createdAt),
     updatedAt: date(project.updatedAt),
     autosave: project.autosave !== false,
+    notation: (NOTATIONS.find(({ key }) => key === project.notation) ?? NOTATIONS[0]).key,
     backgrounds: backgrounds.length ? backgrounds : ['#ffffff'],
     compare: Array.isArray(project.compare) ? compare : ['#ffffff', '#000000'],
     sets: sets.length ? sets : [normalizeSet()]

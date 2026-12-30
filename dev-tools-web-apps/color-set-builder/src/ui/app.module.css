@@ -371,6 +371,10 @@
   font-size: var(--font-size-xs);
 }
 
+.preview + .copy {
+  margin-block-end: var(--size-base);
+}
+
 .contrastTable {
   font-size: var(--font-size-xs);
 
@@ -446,4 +450,54 @@ textarea.code {
   font-family: var(--font-family-mono);
   font-size: var(--font-size-xs);
   white-space: pre;
+}
+
+/* =>> colori con un valore proprio */
+.fixedNote {
+  margin-block-start: var(--size-base);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+/* =>> importazione css */
+.importCss {
+  margin-block-start: var(--size-base);
+}
+
+.importStatus {
+  margin-block: var(--size-base) 0;
+}
+
+.series {
+  padding: 0;
+  margin: var(--size-xs) 0 var(--size-base);
+  list-style: none;
+
+  > li {
+    display: grid;
+    gap: var(--size-xs) var(--size-base);
+    align-items: center;
+    padding-block: var(--size-sm);
+    margin: 0;
+    overflow-wrap: anywhere;
+    border-block-end: 1px solid light-dark(#d4d4d4, #444);
+
+    @media (--media-medium-viewport-up) {
+      grid-template-columns: minmax(0, 1fr) 12rem;
+    }
+  }
+}
+
+.seriesColors {
+  display: flex;
+  height: 1.75rem;
+  margin-block-start: var(--size-xxs);
+  outline: 1px solid #808080;
+  forced-color-adjust: none;
+
+  span {
+    flex: 1;
+  }
 }
