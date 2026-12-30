@@ -40,6 +40,8 @@ Il dettaglio del singolo colore riporta anche il valore APCA, da considerare sol
 
 Nei formati CSS e token si può aggiungere a ogni colore il relativo `-fg` (es. `--primary-100-fg`), cioè il bianco o il nero da usare per il testo su quel colore.
 
+Se il progetto ha più set, si può scegliere quali esportare (all'inizio sono tutti selezionati), ad esempio solo `primary`. I nomi dei colori restano gli stessi dell'esportazione completa; al nome del file si aggiungono i nomi dei set scelti, o `-parziale` se sono più di tre.
+
 ## Importazione da CSS
 
 *Importa CSS* crea un nuovo progetto dalle custom properties di un progetto esistente, incollate o lette da uno o più file. Prima di creare il progetto si scelgono le serie da importare e il colore base di ognuna.

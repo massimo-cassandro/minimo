@@ -262,9 +262,10 @@ export async function copyText(text) {
  * @param {string} label
  * @param {() => string} getText
  * @param {string} [className] - classi del pulsante
+ * @param {((el: HTMLButtonElement) => void) | null} [callback=null] - riceve il pulsante (default: null)
  * @returns {Object}
  */
-export const copyButton = (label, getText, className) => {
+export const copyButton = (label, getText, className, callback = null) => {
   let status, timer;
   return {
     className: styles.copy,
@@ -274,7 +275,7 @@ export const copyButton = (label, getText, className) => {
         clearTimeout(timer);
         status.textContent = isCopied ? 'Copiato' : 'Copia non riuscita';
         timer = setTimeout(() => { status.textContent = ''; }, 2500);
-      }, { className }),
+      }, { callback, className }),
       { tag: 'span', attrs: { role: 'status' }, callback: el => { status = el; } }
     ]
   };

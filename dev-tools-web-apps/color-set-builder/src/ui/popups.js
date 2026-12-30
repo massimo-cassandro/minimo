@@ -137,10 +137,22 @@ export function openExportPopup(project, triggerElement) {
   const name = randomId();
   let format = EXPORT_FORMATS[0].key;
   let includeFg = false;
-  let output;
+  let output, status, toggleBtn;
+  const selectedIds = new Set(project.sets.map(({ id }) => id));
+  const setInputs = [];
+  const actionBtns = [];
 
-  const getResult = () => exportProject(project, format, includeFg);
-  const update = () => { output.value = getResult().content; };
+  const isAllSelected = () => selectedIds.size === project.sets.length;
+  const getResult = () => exportProject(project, format, includeFg, [...selectedIds]);
+  const update = () => {
+    output.value = getResult().content;
+    actionBtns.forEach(btn => { btn.disabled = !selectedIds.size; });
+    status.textContent = selectedIds.size ? '' : 'Seleziona almeno un set';
+    if (toggleBtn) {
+      toggleBtn.textContent = isAllSelected() ? 'Deseleziona tutti' : 'Seleziona tutti';
+    }
+  };
+  const toggleSet = (id, isSelected) => selectedIds[isSelected ? 'add' : 'delete'](id);
 
   const content = domBuilder([{
     children: [
@@ -167,6 +179,25 @@ export function openExportPopup(project, triggerElement) {
           }))
         ]
       },
+      {
+        tag: 'fieldset',
+        className: `${styles.formats} ${styles.exportSets}`,
+        condition: project.sets.length > 1,
+        children: [
+          { tag: 'legend', content: 'Set da esportare' },
+          ...project.sets.map(({ id, name: setName }) => checkField(textNode(setName), true, checked => {
+            toggleSet(id, checked);
+            update();
+          }, el => { setInputs.push(el); })),
+          button('Deseleziona tutti', () => {
+            const isSelected = !isAllSelected();
+            project.sets.forEach(({ id }) => toggleSet(id, isSelected));
+            setInputs.forEach(el => { el.checked = isSelected; });
+            update();
+          }, { callback: el => { toggleBtn = el; } })
+        ]
+      },
+      { tag: 'p', className: styles.exportStatus, attrs: { role: 'status' }, callback: el => { status = el; } },
       checkField('Aggiungi il colore del testo per ogni colore (-fg, bianco o nero; non incluso in SVG)', includeFg, checked => {
         includeFg = checked;
         update();
@@ -183,8 +214,8 @@ export function openExportPopup(project, triggerElement) {
           button('Scarica il file', () => {
             const { content: text, filename, mime } = getResult();
             downloadFile(text, filename, mime);
-          }, { className: 'btn-primary' }),
-          copyButton('Copia', () => output.value)
+          }, { callback: el => { actionBtns.push(el); }, className: 'btn-primary' }),
+          copyButton('Copia', () => output.value, undefined, el => { actionBtns.push(el); })
         ]
       }
     ]

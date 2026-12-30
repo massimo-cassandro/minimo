@@ -445,6 +445,17 @@
   gap: 0 var(--size-lg);
 }
 
+.exportSets {
+  align-items: center;
+  margin-block: var(--size-sm);
+  overflow-wrap: anywhere;
+}
+
+.exportStatus {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
 textarea.code {
   margin-block: var(--size-sm);
   font-family: var(--font-family-mono);
