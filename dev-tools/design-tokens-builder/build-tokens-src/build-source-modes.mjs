@@ -37,7 +37,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { CSS_TRANSFORMS, JSON_TRANSFORMS } from './platforms.mjs';
 import { customPropsCount, lastFinalProps, lastPropTypes } from './formats/css.mjs';
 import { buildJsonFiles, collectConcreteFilePaths } from './formats/json.mjs';
-import { loadExistingCustomPropsScoped } from './merge-css.mjs';
+import { getCommentedProps, loadExistingCustomPropsScoped } from './merge-css.mjs';
 import { applyLightDarkFunc } from './light-dark.mjs';
 
 /**
@@ -113,6 +113,8 @@ export const buildSourceModes = async ({
   const modeFinalProps = {};
   /** @type {Record<string, Record<string,string>>} */
   const modePropTypes = {};
+  // Proprietà commentate da conservare, per modalità (elenchi vuoti con mergeCustomProps: false)
+  const modeCommentedProps = Object.fromEntries(modeNames.map((mode) => [mode, getCommentedProps(mode)]));
   /** @type {Record<string, object[]>} */
   const jsonFilesByMode = {};
 
@@ -201,6 +203,7 @@ export const buildSourceModes = async ({
   let lightDarkExcluded = [];
   if (useLightDarkFunc) {
     const reconciled = applyLightDarkFunc({
+      modeCommentedProps,
       modeFinalProps,
       modePropTypes,
       modeNames,
@@ -225,9 +228,10 @@ export const buildSourceModes = async ({
     Una modalità rimasta senza alcuna custom property — tipicamente una modalità `light`/`dark`
     completamente assorbita da applyLightDarkFunc() nelle dichiarazioni light-dark()
     della modalità base — non ottiene alcun blocco `@media`, invece di
-    un blocco vuoto (ma innocuo).
+    un blocco vuoto (ma innocuo). Il blocco resta se contiene proprietà commentate da conservare.
   */
-  const otherModes = modeNames.filter((mode) => mode !== baseMode && modeCounts[mode] > 0);
+  const otherModes = modeNames.filter((mode) => mode !== baseMode
+    && (modeCounts[mode] > 0 || modeCommentedProps[mode].length > 0));
 
   let composed = modeBlocks[baseMode];
   for (const mode of otherModes) {

@@ -277,9 +277,12 @@ const config = {
                         ad es. ['/theme.minimo.tokens', /colors\.tokens\.(mjs|jsonc?)$/]
     Con true o con un array, le proprietà presenti solo nel file preesistente (non più
     generate, ad es. aggiunte a mano) vengono sempre conservate.
-    I commenti a fine riga di una custom property vengono conservati; i commenti su riga
-    intera vanno persi e un commento su più righe viene troncato alla fine della sua prima
-    riga (e chiuso, per mantenere valido il CSS).
+    I commenti a fine riga di una custom property vengono conservati, così come le proprietà
+    commentate, cioè i commenti a inizio riga in cui subito dopo l'apertura c'è il nome di una
+    proprietà (es. `/* --font-size-sm: 1rem; *\/`, anche su più righe): sono collocate subito prima
+    della proprietà attiva con lo stesso nome o, se manca, nella posizione che le spetterebbe.
+    Gli altri commenti su riga intera vanno persi e un commento a fine riga che prosegue su più
+    righe viene troncato alla fine della sua prima riga (e chiuso, per mantenere valido il CSS).
   */
   mergeCustomProps: true,
 
@@ -290,15 +293,19 @@ const config = {
   */
   addLayer: false,
 
+  // =>> GRUPPI
   /*
-    Gruppi nominati di custom properties. Le proprietà il cui primo segmento del nome
-    (separato da trattini) corrisponde a uno dei `prefixes` di un gruppo vengono estratte,
+    Gruppi nominati di custom properties. Le proprietà il cui nome inizia con uno dei
+    `prefixes` di un gruppo (per segmenti interi, es. 'line-height') vengono estratte,
     etichettate con il `name` del gruppo e collocate all'inizio del file CSS
     di output, nell'ordine in cui i gruppi sono elencati qui.
     Valori di default: comment-anchors-default.mjs (in dev-tools/design-tokens-builder/),
     applicati anche senza questa chiave. I gruppi del progetto si aggiungono ai default:
     vengono prima e sostituiscono il gruppo di default con lo stesso `name`;
     `prefixes: null` toglie il gruppo di default, es. `{ name: 'UI', prefixes: null }`.
+
+    File con le impostazioni di default (percorso relativo a app/css):
+    -> node_modules/@massimo-cassandro/minimo/dev-tools/design-tokens-builder/comment-anchors-default.mjs
   */
   // customPropsGroups: [],
 

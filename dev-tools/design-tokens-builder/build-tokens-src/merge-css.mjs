@@ -26,25 +26,73 @@
        dentro il `@media (prefers-color-scheme: <modalità>) { ... }` di quella modalità),
        così che lo stesso nome di custom property definito con valori diversi tra le
        modalità non venga mai confuso.
+
+  Proprietà commentate: i commenti a inizio riga in cui subito dopo l'apertura c'è il nome
+  di una custom property (es. `/* --font-size-sm: 1rem; *\/`) vengono conservati così come sono,
+  separatamente dalle proprietà attive e a prescindere dai sorgenti indicati in
+  `mergeCustomProps`. Vedi parseCommentedProps() e getCommentedProps(); vengono riscritti
+  da buildCssBlock() (formats/css.mjs).
 */
 
 import { existsSync, readFileSync } from 'node:fs';
 
 const CUSTOM_PROP_RE = /^\s*--([\w-]+):\s*(.+)$/gm;
 
+/*
+  Stringhe (saltate, perché possono contenere i delimitatori dei commenti) oppure uno o più
+  commenti consecutivi, separati solo da spazi sulla stessa riga.
+*/
+const STRING_OR_COMMENTS_RE = /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\/\*[\s\S]*?\*\/(?:[ \t]*\/\*[\s\S]*?\*\/)*/g;
+
+/**
+ * Sostituisce ogni carattere dei commenti con un segnaposto, lasciando gli a capo: lunghezza,
+ * posizioni e numeri di riga restano quelli del testo originale.
+ * @param {string} cssText
+ * @returns {string}
+ */
+export const maskComments = (cssText) => cssText.replace(
+  STRING_OR_COMMENTS_RE,
+  (match) => match.startsWith('/*') ? match.replace(/[^\n]/g, '\0') : match
+);
+
+/**
+ * Estrae le custom properties commentate: i commenti a inizio riga in cui, subito dopo
+ * l'apertura (spazi a parte), c'è `--nome:`. Il testo è conservato così com'è, compresi
+ * gli eventuali altri commenti che seguono sulla stessa riga. Un commento su più righe
+ * è conservato per intero e associato alla prima proprietà che contiene.
+ * @param {string} cssText
+ * @returns {{name: string, text: string}[]} in ordine di comparsa
+ */
+export const parseCommentedProps = (cssText) => {
+  /** @type {{name: string, text: string}[]} */
+  const commented = [];
+  for (const match of cssText.matchAll(STRING_OR_COMMENTS_RE)) {
+    const name = /^\/\*\s*--([\w-]+)\s*:/.exec(match[0])?.[1];
+    if (!name) continue;
+    const lineStart = cssText.lastIndexOf('\n', match.index - 1) + 1;
+    // un commento che segue altro testo sulla riga appartiene alla dichiarazione che lo precede
+    if (match.index > 0 && cssText.slice(lineStart, match.index).trim()) continue;
+    commented.push({ name, text: match[0] });
+  }
+  return commented;
+};
+
 /**
  * Estrae le dichiarazioni `--name: <tail>` da un blocco di testo CSS. <tail> viene
  * catturato così com'è (valore, `;` finale e qualsiasi altra cosa sulla stessa
  * riga, ad es. un commento finale) così da attraversare un merge senza modifiche.
- * Sono supportate solo le dichiarazioni su una riga.
+ * Sono supportate solo le dichiarazioni su una riga. Quelle dentro un commento sono ignorate
+ * (vedi parseCommentedProps()).
  * @param {string} cssText
  * @returns {Record<string,string>} mappa nome → coda della dichiarazione, in ordine di prima comparsa
  */
 export const parseCustomProps = (cssText) => {
   /** @type {Record<string,string>} */
   const map = {};
-  for (const match of cssText.matchAll(CUSTOM_PROP_RE)) {
-    let tail = match[2].trim();
+  for (const match of maskComments(cssText).matchAll(CUSTOM_PROP_RE)) {
+    // la coda va letta dal testo originale, che contiene anche i commenti a fine riga
+    const end = match.index + match[0].length;
+    let tail = cssText.slice(end - match[2].length, end).trim();
     // Un commento su più righe viene troncato a fine riga (vengono lette solo le dichiarazioni
     // su una riga): va chiuso, altrimenti il CSS risultante non sarebbe valido
     if (tail.lastIndexOf('/*') > tail.lastIndexOf('*/')) tail += ' */';
@@ -55,8 +103,9 @@ export const parseCustomProps = (cssText) => {
 
 /*
   Restituisce l'indice della parentesi graffa di chiusura corrispondente alla `{` in openIndex, con un
-  semplice conteggio della profondità. Le graffe dentro commenti/stringhe non sono gestite in modo
-  speciale — non ci si aspetta che compaiano nel CSS delle custom properties generato.
+  semplice conteggio della profondità. Le graffe dentro le stringhe non sono gestite in modo
+  speciale — non ci si aspetta che compaiano nel CSS delle custom properties generato; per
+  ignorare quelle dentro i commenti va passato il testo restituito da maskComments().
 */
 /** @param {string} text @param {number} openIndex */
 const matchBraces = (text, openIndex) => {
@@ -95,9 +144,10 @@ export const findMediaModeBlocks = (cssText) => {
   const MEDIA_RE = /@media\s*\(\s*prefers-color-scheme\s*:\s*([\w-]+)\s*\)\s*\{/g;
   /** @type {{mode:string,start:number,end:number}[]} */
   const mediaBlocks = [];
-  for (const match of cssText.matchAll(MEDIA_RE)) {
+  const masked = maskComments(cssText);
+  for (const match of masked.matchAll(MEDIA_RE)) {
     const openIdx = match.index + match[0].length - 1;
-    const closeIdx = matchBraces(cssText, openIdx);
+    const closeIdx = matchBraces(masked, openIdx);
     if (closeIdx === -1) continue;
     mediaBlocks.push({ mode: match[1], start: openIdx, end: closeIdx });
   }
@@ -123,13 +173,15 @@ const splitModeScopes = (cssText, selector = ':root') => {
 
   // 1. Ogni blocco @media (prefers-color-scheme: <modalità>) { ... } e il corpo
   // <selector> { ... } annidato dentro ciascuno.
+  const masked = maskComments(cssText);
   const mediaBlocks = findMediaModeBlocks(cssText);
   for (const { mode, start, end } of mediaBlocks) {
     const body = cssText.slice(start + 1, end);
-    const rootMatch = selectorRe.exec(body);
+    const maskedBody = masked.slice(start + 1, end);
+    const rootMatch = selectorRe.exec(maskedBody);
     if (rootMatch) {
       const rootOpen = rootMatch.index + rootMatch[0].length - 1;
-      const rootClose = matchBraces(body, rootOpen);
+      const rootClose = matchBraces(maskedBody, rootOpen);
       if (rootClose !== -1) {
         scopes[mode] = body.slice(rootOpen + 1, rootClose);
       }
@@ -139,11 +191,11 @@ const splitModeScopes = (cssText, selector = ':root') => {
   // 2. Il blocco base <selector> { ... }: il primo non annidato dentro
   // nessuno dei blocchi media trovati qui sopra.
   const ROOT_RE = new RegExp(`${escapeRegExp(selector)}\\s*\\{`, 'g');
-  for (const match of cssText.matchAll(ROOT_RE)) {
+  for (const match of masked.matchAll(ROOT_RE)) {
     const openIdx = match.index + match[0].length - 1;
     const insideMedia = mediaBlocks.some((b) => openIdx > b.start && openIdx < b.end);
     if (insideMedia) continue;
-    const closeIdx = matchBraces(cssText, openIdx);
+    const closeIdx = matchBraces(masked, openIdx);
     if (closeIdx === -1) continue;
     scopes.__base__ = cssText.slice(openIdx + 1, closeIdx);
     break;
@@ -189,6 +241,21 @@ let existingCustomProps = null;
 /** @type {Record<string, Record<string,string>>|null} */
 let scopedExistingCustomProps = null;
 
+// Proprietà commentate del file di destinazione (vedi parseCommentedProps()), popolate
+// insieme alle due mappe qui sopra: elenco unico e, per una build sourceModes, per modalità.
+/** @type {{name: string, text: string}[]} */
+let existingCommentedProps = [];
+/** @type {Record<string, {name: string, text: string}[]>} */
+let scopedExistingCommentedProps = {};
+
+/**
+ * Proprietà commentate preesistenti, da riscrivere nel file generato.
+ * @param {string|null} [mode] modalità (build sourceModes); null = build a sorgente singola (default: null)
+ * @returns {{name: string, text: string}[]} elenco vuoto se il merge è disattivato
+ */
+export const getCommentedProps = (mode = null) =>
+  (mode !== null ? scopedExistingCommentedProps[mode] : existingCommentedProps) ?? [];
+
 /**
  * Legge il file CSS di destinazione (se esiste) e memorizza una mappa nome → valore
  * delle sue custom properties attuali per il merge successivo.
@@ -199,9 +266,9 @@ let scopedExistingCustomProps = null;
  */
 export const loadExistingCustomProps = (absDestPath, sources = true) => {
   mergeSources = sources;
-  existingCustomProps = existsSync(absDestPath)
-    ? parseCustomProps(readFileSync(absDestPath, 'utf8'))
-    : null;
+  const cssText = existsSync(absDestPath) ? readFileSync(absDestPath, 'utf8') : null;
+  existingCustomProps = cssText !== null ? parseCustomProps(cssText) : null;
+  existingCommentedProps = cssText !== null ? parseCommentedProps(cssText) : [];
   return existingCustomProps;
 };
 
@@ -259,6 +326,7 @@ const splitLightDarkTail = (tail) => {
  */
 export const loadExistingCustomPropsScoped = (absDestPath, baseMode, sources = true, selector = ':root', modeNames = []) => {
   mergeSources = sources;
+  scopedExistingCommentedProps = {};
   if (!existsSync(absDestPath)) {
     scopedExistingCustomProps = null;
     return scopedExistingCustomProps;
@@ -267,10 +335,12 @@ export const loadExistingCustomPropsScoped = (absDestPath, baseMode, sources = t
   scopedExistingCustomProps = {};
   if (scopes.__base__ !== undefined) {
     scopedExistingCustomProps[baseMode] = parseCustomProps(scopes.__base__);
+    scopedExistingCommentedProps[baseMode] = parseCommentedProps(scopes.__base__);
   }
   for (const [mode, body] of Object.entries(scopes)) {
     if (mode === '__base__') continue;
     scopedExistingCustomProps[mode] = parseCustomProps(body);
+    scopedExistingCommentedProps[mode] = parseCommentedProps(body);
   }
 
   if (modeNames.includes('light') && modeNames.includes('dark')) {

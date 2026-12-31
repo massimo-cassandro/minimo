@@ -1,5 +1,6 @@
 # Changelog
 
+* 1.88 (31 dic 2026) - design tokens builder: conservazione commenti
 * 1.87 (30 dic 2026) - color-set-builder
 * 1.86 (26 dic 2026) - Create favicons upd
 * 1.85 (16 dic 2026) - Implementazione Modern Web Guidance

@@ -31,7 +31,7 @@ export const commentAnchorsDefault = {
     },
     {
       name: 'LAYOUT',
-      prefixes: ['body', 'layout'],
+      prefixes: ['body', 'layout', 'font', 'headings', 'line-height', 'flex'],
     },
     {
       name: 'UI',

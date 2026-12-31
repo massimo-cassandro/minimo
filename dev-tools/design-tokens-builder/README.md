@@ -251,7 +251,7 @@ anchorsMap: [
 ],
 ```
 
-Vale la prima corrispondenza nell'ordine risultante, quindi le chiavi più specifiche vanno messe prima. Prefissi diversi mappati sulla stessa etichetta finiscono in un unico blocco. `anchorsMap` non influisce su `customPropsGroups`, che continua a confrontare il primo segmento del nome.
+Vale la prima corrispondenza nell'ordine risultante, quindi le chiavi più specifiche vanno messe prima. Prefissi diversi mappati sulla stessa etichetta finiscono in un unico blocco. `anchorsMap` non influisce su `customPropsGroups`, che confronta sempre il nome della proprietà con i propri `prefixes`, per segmenti interi e anche composti (es. `'line-height'` per `--line-height-*`).
 
 Anche i `customPropsGroups` del progetto si aggiungono a quelli di default (gruppi `COLORS`, `LAYOUT`, `UI`): vengono prima, sostituiscono il gruppo di default con lo stesso `name`, e `prefixes: null` toglie il gruppo di default con lo stesso nome:
 
@@ -314,6 +314,17 @@ Con `useLightDarkFunc: true` (default) e sia una modalità `light` sia una `dark
 I token di una modalità non base possono referenziare token definiti nella modalità base (ad es. un token dark che usa `{color.1}` definito in light, reso come `var(--color-1)`). I riferimenti ai token di una modalità non base (dalla modalità base o da un'altra modalità non base) falliscono con un errore "reference not defined", perché il target risulterebbe non definito fuori dal proprio blocco `@media`.
 
 `customPropsGroups`, `mergeCustomProps`, `addLayer`, `pxToRem` ecc. si applicano allo stesso modo che con un singolo `source` (`mergeCustomProps` impostato a un array di stringhe/RegExp confronta i file token di ogni modalità). L'output JSON (quando `jsonBuildPath` è impostato) viene prodotto una volta per modalità, con il nome della modalità aggiunto a ogni nome di file (ad es. `tokens-light.jsonc` / `tokens-dark.jsonc`).
+
+#### Proprietà commentate e `mergeCustomProps`
+
+Con `mergeCustomProps` attivo (`true` o array) vengono conservate anche le proprietà commentate presenti nel file di destinazione, cioè i commenti a inizio riga in cui subito dopo `/*` c'è il nome di una proprietà:
+
+```css
+/* --font-size-sm: clamp(.8rem, .5538rem + .3846vw, .9rem); */ /* 64-90rem: https://clamp.font-size.app/... */
+--font-size-sm: .875rem;
+```
+
+La riga resta identica, compresi gli altri commenti che seguono, ed è collocata subito prima della proprietà attiva con lo stesso nome o, se manca, nella posizione che le spetterebbe. Un commento su più righe che inizia con una proprietà è conservato per intero. Con `sourceModes` ogni commento resta nella propria modalità. Gli altri commenti su riga intera vanno persi.
 
 ---
 

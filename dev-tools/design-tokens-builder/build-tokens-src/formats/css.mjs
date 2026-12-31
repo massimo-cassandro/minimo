@@ -9,7 +9,7 @@
 
 import { readFileSync } from 'node:fs';
 import StyleDictionary from 'style-dictionary';
-import { mergeCustomProps, parseCustomProps } from '../merge-css.mjs';
+import { getCommentedProps, mergeCustomProps, parseCustomProps } from '../merge-css.mjs';
 import { commentAnchorsDefault } from '../../comment-anchors-default.mjs';
 import { getCssPropRank } from '../props-sort-order.mjs';
 
@@ -167,6 +167,16 @@ const buildGroupTitle = (name) => {
 const buildAnchorComment = (symbol, label) => `  /* ${symbol} ${label} */`;
 
 /**
+ * Indica se il nome di una custom property inizia con un prefisso, confrontato per segmenti
+ * interi (separatore: trattino): `line-height` corrisponde a `line-height` e `line-height-xs`,
+ * non a `line-heights`.
+ * @param {string} name - Nome della proprietà, senza `--` iniziale
+ * @param {string} prefix - Prefisso di uno o più segmenti
+ * @returns {boolean}
+ */
+const matchesPrefix = (name, prefix) => name === prefix || name.startsWith(`${prefix}-`);
+
+/**
  * Restituisce l'etichetta del blocco a cui appartiene una custom property: il valore della
  * prima voce di anchorsMap corrispondente (stringa: prefisso del nome per segmenti interi,
  * es. `inner-nav` per `inner-nav-*`; RegExp: verificata sul nome completo), altrimenti
@@ -180,7 +190,7 @@ export const getBlockLabel = (name, anchorsMap = []) => {
     if (key instanceof RegExp) {
       key.lastIndex = 0; // le RegExp con flag g/y conservano lo stato tra una chiamata e l'altra
       if (key.test(name)) return label;
-    } else if (name === key || name.startsWith(`${key}-`)) {
+    } else if (matchesPrefix(name, key)) {
       return label;
     }
   }
@@ -462,6 +472,7 @@ export const computeFinalProps = (dictionary, options) => {
  * @param {string|null} [opts.anchorsTag] tag dei commenti anchor; null o stringa vuota = nessun commento (default: '=>>')
  * @param {string} [opts.anchorSuffix] testo accodato all'etichetta di ogni commento anchor, ad es. ' (dark)' (default: '')
  * @param {string} [opts.colorScheme] valore opzionale per una dichiarazione `color-scheme: <valore>;` anteposta al blocco
+ * @param {{name:string,text:string}[]} [opts.commentedProps] proprietà commentate da conservare, vedi getCommentedProps() in ../merge-css.mjs: ognuna è collocata subito prima della proprietà attiva con lo stesso nome o, se manca, nella posizione che le spetterebbe (default: [])
  * @param {{name:string,prefixes:string[]}[]} [opts.customPropsGroups] gruppi nominati di prefissi di nome, spostati in cima al blocco nell'ordine dell'elenco (default: [])
  * @param {Record<string,string>} opts.finalProps  nome → coda della dichiarazione, come restituito da computeFinalProps()
  * @param {string} [opts.selector] selettore CSS che racchiude il blocco (default: ':root')
@@ -471,6 +482,7 @@ export const computeFinalProps = (dictionary, options) => {
  *   finalProps: { 'accent-color': '#123;' },
  *   selector: ':root', // default: ':root'
  *   colorScheme: 'light dark', // default: undefined — nessuna riga color-scheme
+ *   commentedProps: [], // default: []
  *   customPropsGroups: [], // default: []
  *   anchorsMap: [], // default: []
  *   anchorsTag: '=>>', // default: '=>>'
@@ -483,6 +495,7 @@ export const buildCssBlock = ({
   finalProps,
   selector = ':root',
   colorScheme,
+  commentedProps = [],
   customPropsGroups = [],
   anchorsMap = [],
   anchorsTag = commentAnchorsDefault.anchorsTag,
@@ -506,14 +519,19 @@ export const buildCssBlock = ({
     a prescindere dal merge — questo mantiene in ordine anche le proprietà presenti solo
     nel preesistente (da merge-css.mjs) invece di accodarle alla fine.
   */
-  const sortedProps = Object.entries(finalProps)
-    .map(([name, tail]) => ({ name, tail, label: getBlockLabel(name, anchorsMap) }))
+  // Le proprietà commentate vanno per prime: l'ordinamento è stabile, quindi a parità di
+  // nome restano prima di quella attiva e nell'ordine originale.
+  const sortedProps = [
+    ...commentedProps.map(({ name, text }) => ({ name, line: `  ${text}` })),
+    ...Object.entries(finalProps).map(([name, tail]) => ({ name, line: `  --${name}: ${tail}` })),
+  ]
+    .map((entry) => ({ ...entry, label: getBlockLabel(entry.name, anchorsMap) }))
     .sort((a, b) => a.label.localeCompare(b.label, 'en', { numeric: true, sensitivity: 'base' })
       || comparePropNames(a.name, b.name));
 
   /*
-    customPropsGroups: le proprietà il cui primo segmento del nome (separato da trattini)
-    corrisponde a uno dei prefissi di un gruppo vengono estratte, etichettate con il
+    customPropsGroups: le proprietà il cui nome inizia con uno dei prefissi di un gruppo
+    (per segmenti interi, vedi matchesPrefix()) vengono estratte, etichettate con il
     nome di quel gruppo e collocate, nell'ordine dell'elenco dei gruppi, all'inizio del
     file di output. Una proprietà corrisponde al primo gruppo (in ordine di elenco) i cui
     prefissi la includono. All'interno di ogni gruppo i blocchi mantengono l'ordine
@@ -522,8 +540,9 @@ export const buildCssBlock = ({
   const groupedProps = customPropsGroups.map(() => []);
   const restProps = [];
   for (const entry of sortedProps) {
-    const prefix = entry.name.split('-')[0];
-    const groupIndex = customPropsGroups.findIndex((g) => g.prefixes?.includes(prefix));
+    const groupIndex = customPropsGroups.findIndex(
+      (g) => g.prefixes?.some((prefix) => matchesPrefix(entry.name, prefix))
+    );
     if (groupIndex !== -1) {
       groupedProps[groupIndex].push(entry);
     } else {
@@ -544,12 +563,12 @@ export const buildCssBlock = ({
 
   let prevLabel = null;
   const appendBlock = (props) => {
-    for (const { name, tail, label } of props) {
+    for (const { line, label } of props) {
       if (label !== prevLabel) {
         if (prevLabel !== null) outLines.push('');
         if (anchorsTag) outLines.push(buildAnchorComment(anchorsTag, `${label}${anchorSuffix}`));
       }
-      outLines.push(`  --${name}: ${tail}`);
+      outLines.push(line);
       prevLabel = label;
     }
   };
@@ -600,6 +619,7 @@ StyleDictionary.registerFormat({
       finalProps,
       selector: options.selector,
       colorScheme: options.colorScheme,
+      commentedProps: getCommentedProps(options.mode ?? null),
       customPropsGroups: options.customPropsGroups,
       anchorsMap: options.anchorsMap,
       anchorsTag: options.anchorsTag,

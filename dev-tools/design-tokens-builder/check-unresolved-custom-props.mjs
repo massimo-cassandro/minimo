@@ -34,7 +34,7 @@ import {
   TOKEN_RENAME_PREPROCESSOR_NAME,
   registerTokenRenamePreprocessor,
 } from './build-tokens-src/token-rename-parser.mjs';
-import { findMediaModeBlocks } from './build-tokens-src/merge-css.mjs';
+import { findMediaModeBlocks, maskComments } from './build-tokens-src/merge-css.mjs';
 import { LEGACY_TOKENS_PARSER_NAME, registerLegacyTokensParser } from './build-tokens-src/legacy-tokens-parser.mjs';
 
 registerLegacyTokensParser();
@@ -106,6 +106,8 @@ async function run() {
       3. Costruisce l'elenco delle custom properties definite
       ---------------------------------------------------------------------------
     */
+    // le proprietà commentate (conservate da mergeCustomProps) non sono definizioni: la ricerca
+    // avviene sul testo restituito da maskComments(), che mantiene posizioni e numeri di riga
     const definitionRegex = /--([a-z0-9-]+)(?=\s*:)/g;
 
     /*
@@ -141,7 +143,7 @@ async function run() {
       return block ? block.mode : sourceModesBase;
     };
 
-    [...cssContent.matchAll(definitionRegex)].forEach(m => {
+    [...maskComments(cssContent).matchAll(definitionRegex)].forEach(m => {
       const line = cssContent.substring(0, m.index).split('\n').length;
       defined_props.push({ file: custom_prop_relpath, line, prop: `--${m[1]}`, mode: modeAtIndex(m.index) });
     });
@@ -152,7 +154,7 @@ async function run() {
       const extraFilePath = path.resolve(configDir, extraFile);
       const extraContent  = fs.readFileSync(extraFilePath, 'utf-8');
       const extraRelpath  = path.relative(configDir, extraFilePath);
-      [...extraContent.matchAll(definitionRegex)].forEach(m => {
+      [...maskComments(extraContent).matchAll(definitionRegex)].forEach(m => {
         const line = extraContent.substring(0, m.index).split('\n').length;
         defined_props.push({ file: extraRelpath, line, prop: `--${m[1]}`, mode: null });
       });
@@ -171,7 +173,9 @@ async function run() {
     const used_props_set = new Set();
 
     files.forEach(file => {
-      const fileContent = fs.readFileSync(file, 'utf-8');
+      const rawContent  = fs.readFileSync(file, 'utf-8');
+      // nel file dei token, i var() dentro le proprietà commentate non contano come utilizzi
+      const fileContent = path.resolve(file) === custom_prop_file_path ? maskComments(rawContent) : rawContent;
       const filename    = path.relative(configDir, file);
       const matches     = [...fileContent.matchAll(usageRegex)];
 

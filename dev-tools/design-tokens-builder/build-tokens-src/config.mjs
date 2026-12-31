@@ -181,8 +181,8 @@ export const propsSortAliases = (() => {
 })();
 
 /*
-  customPropsGroups: le custom properties il cui primo segmento del nome (separato
-  da trattini) corrisponde a uno dei prefissi di un gruppo vengono estratte, etichettate con
+  customPropsGroups: le custom properties il cui nome inizia con uno dei prefissi di un
+  gruppo (per segmenti interi, es. `line-height` per `line-height-*`) vengono estratte, etichettate con
   il nome del gruppo e spostate all'inizio del file CSS generato, nell'ordine
   dell'elenco dei gruppi (vedi formats/css.mjs). Ogni voce: { name, prefixes }.
   I gruppi di default sono in ../comment-anchors-default.mjs; quelli del progetto si

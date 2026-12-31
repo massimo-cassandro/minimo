@@ -106,8 +106,8 @@ const config = {
 
 
   /*
-    Gruppi nominati di custom properties. Le proprietà il cui primo segmento del nome
-    (separato da trattini) corrisponde a uno dei `prefixes` di un gruppo vengono estratte,
+    Gruppi nominati di custom properties. Le proprietà il cui nome inizia con uno dei
+    `prefixes` di un gruppo (per segmenti interi, es. 'line-height') vengono estratte,
     etichettate con il `name` del gruppo e collocate all'inizio del file CSS
     di output, nell'ordine in cui i gruppi sono elencati qui.
     Valori di default: comment-anchors-default.mjs (in dev-tools/design-tokens-builder/),
