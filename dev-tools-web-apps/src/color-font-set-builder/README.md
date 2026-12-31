@@ -1,8 +1,8 @@
-# Color Set Builder
+# Color & Font Set Builder
 
 Applicazione web per creare scale di colori a partire da un colore base, verificarne il contrasto ed esportarle in CSS, design token e SVG.
 
-Disponibile online: <https://massimo-cassandro.github.io/minimo/tools/color-set-builder/>
+Disponibile online: <https://massimo-cassandro.github.io/minimo/tools/color-font-set-builder/>
 
 È ispirata a [Scale](https://hihayk.github.io/scale/) di [hihayk](https://github.com/hihayk).
 
@@ -39,7 +39,7 @@ Il dettaglio del singolo colore riporta anche il valore APCA, da considerare sol
 
 ## Esportazione
 
-- **CSS**: custom properties in `:root`, con nomi del tipo `--primary-100`
+- **CSS**: custom properties con nomi del tipo `--primary-100`, racchiuse in `:root { … }` se non si disattiva l'opzione
 - **Token JSON** e **Token MJS**: design token con `$value` e `$type`
 - **SVG**: riquadri allineati, con nome e codice di ogni colore
 
@@ -72,9 +72,20 @@ I sorgenti sono in `src/core/` (calcoli, dati, esportazione) e `src/ui/` (interf
 ```bash
 npm run "webpack WEB TOOLS dev"           # server di sviluppo
 npm run "webpack WEB TOOLS prod"          # build in build/
-npm run "build tokens color-set-builder"  # genera custom-properties.css
+npm run "build tokens color-font-set-builder"  # genera custom-properties.css
 ```
 
 L'app ha un proprio set di custom properties, `custom-properties.css`, generato dai token di minimo e da quelli in `design-tokens/`, che li ridefiniscono dove serve (font, tema scuro, asterisco dei campi obbligatori). Il file non va modificato a mano: va rigenerato dopo ogni modifica dei token, anche di quelli di minimo.
 
-Scelte effettuate e punti aperti sono in [TODO.md](TODO.md).
+Le modifiche previste sono in [TODO-font-set.md](TODO-font-set.md).
+
+### Scelte tecniche
+
+- **Struttura**: `src/core/` non dipende dal DOM, tranne `storage.js`, che usa `localStorage`. La build si può aprire anche da `file://`.
+- **Modello di calcolo**: non è selezionabile. Con HSL o RGB le scale avrebbero passi di luminosità irregolari e variazioni di tinta indesiderate, quindi si usa sempre OKLCH, riportando i colori in sRGB. I dati del progetto restano in esadecimale, qualunque sia la notazione scelta.
+- **Ordine dei colori**: nella pagina e nell'SVG vanno dagli scuri (a sinistra) ai chiari (a destra); CSS e token sono in ordine crescente di nome.
+- **Bozza**: un progetto non salvato dall'utente è una bozza, unica, registrata a ogni modifica in una chiave a parte di `localStorage`. *Salva progetto* chiede il nome, assegna l'id e la trasforma in un progetto salvato (una chiave per progetto). *Salva automaticamente modifiche* riguarda solo i progetti salvati. All'accesso si riapre l'ultimo progetto su cui si lavorava.
+- **Conflitti al caricamento di un file**: sono rilevati dall'id, non dal nome.
+- **Esportazione parziale**: la selezione dei set non è salvata nel progetto ed è applicata dopo l'assegnazione dei nomi: con due set `primary`, il secondo resta `primary-2` anche se esportato da solo.
+- **Importazione da CSS**: i valori originali sono conservati in `hex`, nelle regolazioni dei singoli colori (`tweaks`), perché non sono ricavabili con esattezza dal colore base.
+- **Font dell'interfaccia**: JetBrains Mono è caricato da Google Fonts e non è incluso nella build; senza rete si usa un font monospace di sistema.

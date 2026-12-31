@@ -64,12 +64,14 @@ function resolveSets(project, { digits, fgSuffix, includeFg }) {
   });
 }
 
-const toCss = sets => `:root {\n${
-  sets.map(({ ident, tokens }) => [
-    `  /* =>> ${ident} */`,
-    ...tokens.map(token => `  --${ident}-${token.ident}: ${token.value};`)
-  ].join('\n')).join('\n\n')
-}\n}\n`;
+function toCss(sets, { includeRoot }) {
+  const indent = includeRoot ? '  ' : '';
+  const css = sets.map(({ ident, tokens }) => [
+    `${indent}/* =>> ${ident} */`,
+    ...tokens.map(token => `${indent}--${ident}-${token.ident}: ${token.value};`)
+  ].join('\n')).join('\n\n');
+  return includeRoot ? `:root {\n${css}\n}\n` : `${css}\n`;
+}
 
 /*
   Negli oggetti JS le chiavi intere (`100`) precedono sempre le altre (`050`, `100-fg`): il prefisso `~`,
@@ -120,12 +122,12 @@ function getFilename(project, sets) {
   return [name, ...(sets.length > MAX_SETS_IN_FILENAME ? ['parziale'] : sets.map(({ ident }) => ident))].join('-');
 }
 
-/** formati di esportazione disponibili (`hasFg`: può includere i colori del testo) */
+/** formati di esportazione disponibili (`hasFg`: può includere i colori del testo, `hasRoot`: può includere `:root`) */
 export const EXPORT_FORMATS = [
-  { key: 'css', label: 'CSS', build: toCss, extension: '.css', hasFg: true, mime: 'text/css' },
-  { key: 'json', label: 'Token JSON', build: toJson, extension: '.tokens.json', hasFg: true, mime: 'application/json' },
-  { key: 'mjs', label: 'Token MJS', build: toMjs, extension: '.tokens.mjs', hasFg: true, mime: 'text/javascript' },
-  { key: 'svg', label: 'SVG', build: toSvg, extension: '.svg', hasFg: false, mime: 'image/svg+xml' }
+  { key: 'css', label: 'CSS', build: toCss, extension: '.css', hasFg: true, hasRoot: true, mime: 'text/css' },
+  { key: 'json', label: 'Token JSON', build: toJson, extension: '.tokens.json', hasFg: true, hasRoot: false, mime: 'application/json' },
+  { key: 'mjs', label: 'Token MJS', build: toMjs, extension: '.tokens.mjs', hasFg: true, hasRoot: false, mime: 'text/javascript' },
+  { key: 'svg', label: 'SVG', build: toSvg, extension: '.svg', hasFg: false, hasRoot: false, mime: 'image/svg+xml' }
 ];
 
 /**
@@ -138,6 +140,8 @@ export const EXPORT_FORMATS = [
  * @param {string} [options.fgSuffix='-fg'] - suffisso dei nomi dei colori del testo (default: '-fg')
  * @param {boolean} [options.includeFg=false] - aggiunge a ogni colore quello del testo: il più contrastato tra
  *   i colori del testo del progetto, bianco o nero se non ce ne sono; ignorato con `svg` (default: false)
+ * @param {boolean} [options.includeRoot=true] - racchiude le custom properties in `:root { … }`; riguarda solo
+ *   `css` (default: true)
  * @param {string[] | null} [options.setIds=null] - id dei set da esportare, null per tutti (default: null)
  * @returns {{content: string, filename: string, mime: string}} `content` è vuoto se non c'è alcun set da esportare
  *
@@ -150,6 +154,7 @@ export const EXPORT_FORMATS = [
  *     digits: null, // cifre dei nomi numerici, null per lasciarli invariati, FAC
  *     fgSuffix: '-fg', // suffisso dei colori del testo, FAC
  *     includeFg: false, // aggiunge i colori del testo, FAC
+ *     includeRoot: true, // racchiude il css in `:root { … }`, FAC
  *     setIds: null, // id dei set da esportare, null per tutti, FAC
  *   }
  * );
@@ -158,14 +163,14 @@ export const EXPORT_FORMATS = [
  * exportProject(project, 'css', { setIds: [project.sets[0].id] }); // solo il primo set
  */
 export function exportProject(project, formatKey, {
-  digits = null, fgSuffix = DEFAULT_FG_SUFFIX, includeFg = false, setIds = null
+  digits = null, fgSuffix = DEFAULT_FG_SUFFIX, includeFg = false, includeRoot = true, setIds = null
 } = {}) {
   const { build, extension, hasFg, mime } = EXPORT_FORMATS.find(({ key }) => key === formatKey) ?? EXPORT_FORMATS[0];
   // la selezione segue l'assegnazione dei nomi, che restano gli stessi dell'esportazione completa
   const sets = resolveSets(project, { digits, fgSuffix, includeFg: hasFg && includeFg })
     .filter(({ id }) => !setIds || setIds.includes(id));
   return {
-    content: sets.length ? build(sets) : '',
+    content: sets.length ? build(sets, { includeRoot }) : '',
     filename: `${getFilename(project, sets)}${extension}`,
     mime
   };

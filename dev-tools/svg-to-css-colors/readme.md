@@ -2,7 +2,7 @@
 
 Estrae un set di custom properties CSS dall'SVG generato da [Scale](https://hihayk.github.io/scale/).
 
-> Per creare nuove scale è preferibile [Color Set Builder](https://massimo-cassandro.github.io/minimo/tools/color-set-builder/), che genera i colori ed esporta direttamente CSS, design token e SVG. Questo script resta utile per convertire SVG già esistenti.
+> Per creare nuove scale è preferibile [Color & Font Set Builder](https://massimo-cassandro.github.io/minimo/tools/color-font-set-builder/), che genera i colori ed esporta direttamente CSS, design token e SVG. Questo script resta utile per convertire SVG già esistenti.
 
 ## Uso
 

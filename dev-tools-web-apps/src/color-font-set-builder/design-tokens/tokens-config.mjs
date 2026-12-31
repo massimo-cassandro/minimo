@@ -1,12 +1,12 @@
-// Set di custom properties di color-set-builder: token di minimo + token propri dell'app.
+// Set di custom properties di color-font-set-builder: token di minimo + token propri dell'app.
 // Tutti i percorsi sono relativi a questo file di configurazione (non alla CWD).
 
-const minimo_path = '../../..';
+const minimo_path = '../../../..';
 
 const config = {
   stylelintConfigPath: `${minimo_path}/stylelint.config.mjs`,
 
-  // file generato: color-set-builder/custom-properties.css
+  // file generato: color-font-set-builder/custom-properties.css
   buildPath: '../',
   destFile: 'custom-properties.css',
 

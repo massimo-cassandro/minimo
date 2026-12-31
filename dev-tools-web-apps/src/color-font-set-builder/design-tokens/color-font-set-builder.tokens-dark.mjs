@@ -1,5 +1,5 @@
 /*
-  Token di color-set-builder per il tema scuro: comprendono quelli
+  Token di color-font-set-builder per il tema scuro: comprendono quelli
   di minimo privi di una propria variante scura
 */
 const color = value => ({ $type: 'color', $value: value });

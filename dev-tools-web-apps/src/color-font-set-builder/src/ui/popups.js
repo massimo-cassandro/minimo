@@ -137,22 +137,24 @@ export function openExportPopup(project, triggerElement) {
   const name = randomId();
   let format = EXPORT_FORMATS[0].key;
   let includeFg = false;
+  let includeRoot = true;
   let fgSuffix = DEFAULT_FG_SUFFIX;
   let hasDigits = false;
   let digits = DEFAULT_DIGITS;
-  let fgFields, output, status, toggleBtn;
+  let fgFields, output, rootInput, status, toggleBtn;
   const selectedIds = new Set(project.sets.map(({ id }) => id));
   const setInputs = [];
   const actionBtns = [];
 
   const isAllSelected = () => selectedIds.size === project.sets.length;
   const getResult = () => exportProject(project, format, {
-    digits: hasDigits ? digits : null, fgSuffix, includeFg, setIds: [...selectedIds]
+    digits: hasDigits ? digits : null, fgSuffix, includeFg, includeRoot, setIds: [...selectedIds]
   });
   const update = () => {
     output.value = getResult().content;
-    const { hasFg } = EXPORT_FORMATS.find(({ key }) => key === format);
+    const { hasFg, hasRoot } = EXPORT_FORMATS.find(({ key }) => key === format);
     fgFields.querySelectorAll('input').forEach(el => { el.disabled = !hasFg; });
+    rootInput.disabled = !hasRoot;
     actionBtns.forEach(btn => { btn.disabled = !selectedIds.size; });
     status.textContent = selectedIds.size ? '' : 'Seleziona almeno un set';
     if (toggleBtn) {
@@ -205,6 +207,10 @@ export function openExportPopup(project, triggerElement) {
         ]
       },
       { tag: 'p', className: styles.exportStatus, attrs: { role: 'status' }, callback: el => { status = el; } },
+      checkField('Racchiudi le custom properties in <code>:root</code>', includeRoot, checked => {
+        includeRoot = checked;
+        update();
+      }, el => { rootInput = el; }),
       {
         className: styles.exportOption,
         callback: el => { fgFields = el; },

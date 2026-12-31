@@ -16,9 +16,9 @@ domBuilder([
           {
             tag: 'a',
             attrs: {
-              href: './color-set-builder/index.html'
+              href: './color-font-set-builder/index.html'
             },
-            content: 'Color Set Builder'
+            content: 'Color & Font Set Builder'
           }
         ]
       }

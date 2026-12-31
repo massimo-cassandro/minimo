@@ -407,7 +407,7 @@ export function initApp(root) {
       tag: 'header',
       className: styles.header,
       children: [
-        { tag: 'h1', content: 'Color Set Builder' },
+        { tag: 'h1', content: 'Color & Font Set Builder' },
         {
           className: styles.actions,
           children: [

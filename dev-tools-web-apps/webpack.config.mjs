@@ -34,27 +34,27 @@ const __filename = fileURLToPath(import.meta.url)
 // =>> entries
 // NB: percorsi dalla root del progetto
 const entries = {
-  'index': './index.css',
-  'home': './home/home.js',
-  'color-set-builder': './color-set-builder/index.js',
+  'index': './src/index.css',
+  'home': './src/home/home.js',
+  'color-font-set-builder': './src/color-font-set-builder/index.js',
 
 };
 
 const htmlWebpackPluginsItems = [
   {
     filename: 'index.html',
-    template: path.resolve(__dirname, './index.ejs'),
+    template: path.resolve(__dirname, './src/index.ejs'),
     inject: 'body',
     title: 'Home | Minimo Web Tools',
     minify: !isDevelopment,
     chunks: ['index', 'home']
   },
   {
-    filename: 'color-set-builder/index.html',
-    template: path.resolve(__dirname, './color-set-builder/index.ejs'),
+    filename: 'color-font-set-builder/index.html',
+    template: path.resolve(__dirname, './src/color-font-set-builder/index.ejs'),
     inject: 'body',
     minify: !isDevelopment,
-    chunks: ['color-set-builder']
+    chunks: ['color-font-set-builder']
   }
 ];
 
@@ -182,12 +182,12 @@ const devServerPort = 5702
 
   /*
     entry con un proprio set di custom properties: `{ nome entry: file con le definizioni }`.
-    Ogni web app ha il suo, generato dai token in `<app>/design-tokens/`
+    Ogni web app ha il suo, generato dai token in `src/<app>/design-tokens/`
     (`npm run "build tokens <app>"`), e il suo css riceve le definizioni solo da quel file.
     Le entry non elencate usano `customPropsFile`
   */
   ,appsCustomPropsFiles = {
-    'color-set-builder': path.resolve(__dirname, './color-set-builder/custom-properties.css')
+    'color-font-set-builder': path.resolve(__dirname, './src/color-font-set-builder/custom-properties.css')
   }
 
   /*
@@ -594,9 +594,9 @@ const config = {
         // SOLO file che generano markup o classi (twig, php, js);
         // i file di stile vengono comunque scartati dal plugin
         contentGlobs: [
-          path.resolve(__dirname, './index.ejs'), // template html di webpack
-          path.resolve(__dirname, './home/**/*.{js,mjs}'),
-          path.resolve(__dirname, './color-set-builder/**/*.{ejs,js,mjs}'),
+          path.resolve(__dirname, './src/index.ejs'), // template html di webpack
+          path.resolve(__dirname, './src/home/**/*.{js,mjs}'),
+          path.resolve(__dirname, './src/color-font-set-builder/**/*.{ejs,js,mjs}'),
           // il js di minimo genera markup con classi proprie (snackbar, unsplash-page, ecc.)
           `${minimo_path}/src/**/*.{js,mjs}`,
         ],

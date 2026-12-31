@@ -1,6 +1,6 @@
 /*
-  Token propri di color-set-builder: ridefiniscono quelli di minimo con lo stesso nome.
-  I valori per il tema scuro sono in color-set-builder.tokens-dark.mjs
+  Token propri di color-font-set-builder: ridefiniscono quelli di minimo con lo stesso nome.
+  I valori per il tema scuro sono in color-font-set-builder.tokens-dark.mjs
 */
 export default {
   font: {

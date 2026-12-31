@@ -5,8 +5,8 @@
   "scripts": {
     "webpack WEB TOOLS dev": "NODE_ENV=development webpack serve --config ./webpack.config.mjs",
     "webpack WEB TOOLS prod": "NODE_ENV=production webpack --config ./webpack.config.mjs",
-    "build tokens color-set-builder": "cd .. && node ./dev-tools/design-tokens-builder/build-tokens.mjs --config ./dev-tools-web-apps/color-set-builder/design-tokens/tokens-config.mjs",
-    "check unresolved props color-set-builder": "cd .. && node ./dev-tools/design-tokens-builder/check-unresolved-custom-props.mjs --config ./dev-tools-web-apps/color-set-builder/design-tokens/tokens-config.mjs"
+    "build tokens color-font-set-builder": "cd .. && node ./dev-tools/design-tokens-builder/build-tokens.mjs --config ./dev-tools-web-apps/src/color-font-set-builder/design-tokens/tokens-config.mjs",
+    "check unresolved props color-font-set-builder": "cd .. && node ./dev-tools/design-tokens-builder/check-unresolved-custom-props.mjs --config ./dev-tools-web-apps/src/color-font-set-builder/design-tokens/tokens-config.mjs"
   },
   "devDependencies": {
     "@babel/core": "^8.1.9",

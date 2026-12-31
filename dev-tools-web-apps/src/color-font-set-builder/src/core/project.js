@@ -1,4 +1,4 @@
-import { randomId } from '../../../../src/utilities/random-id.js';
+import { randomId } from '../../../../../src/utilities/random-id.js';
 import { clamp, normalizeHex } from './color-utils.js';
 import { NOTATIONS } from './notation.js';
 import { getLightNames } from './scale.js';
@@ -178,7 +178,7 @@ export function parseProjectFile(content) {
     throw new Error('Il file non contiene un JSON valido.');
   }
   if (data?.app !== APP_ID || !Array.isArray(data.sets)) {
-    throw new Error('Il file non è una configurazione di Color Set Builder.');
+    throw new Error('Il file non è una configurazione di Color & Font Set Builder.');
   }
   if (data.version > DATA_VERSION) {
     throw new Error('Il file è stato creato con una versione più recente dell\'applicazione.');
