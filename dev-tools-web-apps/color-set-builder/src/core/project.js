@@ -1,20 +1,23 @@
 import { randomId } from '../../../../src/utilities/random-id.js';
 import { clamp, normalizeHex } from './color-utils.js';
 import { NOTATIONS } from './notation.js';
+import { getLightNames } from './scale.js';
 
 /** identifica i file di configurazione dell'applicazione */
 export const APP_ID = 'minimo-color-set-builder';
 /** versione della struttura dei dati salvati */
-const DATA_VERSION = 1;
+const DATA_VERSION = 2;
 
 /** nome dei progetti non ancora salvati */
 export const DEFAULT_NAME = 'Progetto senza nome';
 
 export const MAX_COLORS = 20;
+/** valore massimo del nome dell'ultimo colore chiaro */
+export const MAX_LAST_NAME = 100000;
 /** numero massimo di colori di sfondo (almeno uno è sempre presente) */
 export const MAX_BACKGROUNDS = 2;
 
-const DEFAULT_LIGHT = { count: 6, hue: 0, lum: 92, sat: 0, step: 10 };
+const DEFAULT_LIGHT = { count: 9, hue: 0, last: 10, lum: 92, sat: 0 };
 const DEFAULT_DARK = { count: 4, hue: 0, lum: 70, sat: 0, step: 50 };
 
 const number = (value, min, max, fallback) => {
@@ -38,8 +41,19 @@ const normalizeSide = (side, defaults) => ({
   count: Math.round(number(side?.count, 0, MAX_COLORS, defaults.count)),
   hue: number(side?.hue, -180, 180, defaults.hue),
   lum: number(side?.lum, 0, 100, defaults.lum),
-  sat: number(side?.sat, -100, 100, defaults.sat),
-  step: Math.round(number(side?.step, 1, 1000, defaults.step))
+  sat: number(side?.sat, -100, 100, defaults.sat)
+});
+
+const normalizeStep = (side, fallback) => Math.round(number(side?.step, 1, 1000, fallback));
+
+const normalizeDark = side => ({
+  ...normalizeSide(side, DEFAULT_DARK),
+  step: normalizeStep(side, DEFAULT_DARK.step)
+});
+
+const normalizeLight = side => ({
+  ...normalizeSide(side, DEFAULT_LIGHT),
+  last: Math.round(number(side?.last, 1, MAX_LAST_NAME, DEFAULT_LIGHT.last))
 });
 
 /**
@@ -70,23 +84,50 @@ function normalizeTweaks(tweaks) {
   return result;
 }
 
+/*
+  Dati della versione 1: i nomi dei colori chiari dipendevano da un incremento (`light.step`) e non
+  dal nome dell'ultimo colore. Quelli che cambierebbero sono conservati come nomi propri
+*/
+function convertLightStep(set, step) {
+  const { baseName, light, tweaks } = set;
+  const isNumeric = /^\d+$/.test(baseName);
+  const getOldName = i => isNumeric ? String(Number(baseName) - step * i) : `light-${step * i}`;
+
+  if (isNumeric && light.count) {
+    light.last = clamp(Number(baseName) - step * light.count, 1, MAX_LAST_NAME);
+  }
+  getLightNames(baseName, light).forEach((name, index) => {
+    const pos = -(index + 1);
+    const oldName = getOldName(index + 1);
+    if (name !== oldName && !tweaks[pos]?.name) {
+      tweaks[pos] = { h: 0, hex: null, l: 0, s: 0, ...tweaks[pos], name: oldName };
+    }
+  });
+}
+
 /**
  * Set di colori completo e valido, a partire da dati parziali o provenienti dall'esterno.
  * @param {Object} [set={}] (default: {})
  * @returns {Object}
  */
-export const normalizeSet = (set = {}) => ({
-  base: normalizeHex(set?.base) ?? '#2f6fde',
-  baseName: text(set?.baseName, '100', 40),
-  dark: normalizeSide(set?.dark, DEFAULT_DARK),
-  id: id(set?.id),
-  light: normalizeSide(set?.light, DEFAULT_LIGHT),
-  mids: [...new Set(list(set?.mids))].filter(pos =>
-    typeof pos === 'number' && Number.isFinite(pos) && !Number.isInteger(pos) && Math.abs(pos) < MAX_COLORS
-  ),
-  name: text(set?.name, 'primary'),
-  tweaks: normalizeTweaks(set?.tweaks)
-});
+export function normalizeSet(set = {}) {
+  const result = {
+    base: normalizeHex(set?.base) ?? '#2f6fde',
+    baseName: text(set?.baseName, '100', 40),
+    dark: normalizeDark(set?.dark),
+    id: id(set?.id),
+    light: normalizeLight(set?.light),
+    mids: [...new Set(list(set?.mids))].filter(pos =>
+      typeof pos === 'number' && Number.isFinite(pos) && !Number.isInteger(pos) && Math.abs(pos) < MAX_COLORS
+    ),
+    name: text(set?.name, 'primary'),
+    tweaks: normalizeTweaks(set?.tweaks)
+  };
+  if (set?.light?.step !== undefined && set.light.last === undefined) {
+    convertLightStep(result, normalizeStep(set.light, 10));
+  }
+  return result;
+}
 
 /**
  * Progetto completo e valido, a partire da dati parziali o provenienti dall'esterno

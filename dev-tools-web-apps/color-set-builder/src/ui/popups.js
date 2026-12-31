@@ -1,5 +1,5 @@
 import { domBuilder, escapeHTML, modalPopup, randomId } from '@minimoSrc/index.js';
-import { DEFAULT_FG_SUFFIX, EXPORT_FORMATS, exportProject } from '../core/exporters.js';
+import { DEFAULT_DIGITS, DEFAULT_FG_SUFFIX, EXPORT_FORMATS, exportProject, MAX_DIGITS } from '../core/exporters.js';
 import { button, checkField, confirmAction, copyButton, downloadFile, field, formatDate, textNode } from './helpers.js';
 import * as styles from './app.module.css';
 
@@ -138,13 +138,17 @@ export function openExportPopup(project, triggerElement) {
   let format = EXPORT_FORMATS[0].key;
   let includeFg = false;
   let fgSuffix = DEFAULT_FG_SUFFIX;
+  let hasDigits = false;
+  let digits = DEFAULT_DIGITS;
   let fgFields, output, status, toggleBtn;
   const selectedIds = new Set(project.sets.map(({ id }) => id));
   const setInputs = [];
   const actionBtns = [];
 
   const isAllSelected = () => selectedIds.size === project.sets.length;
-  const getResult = () => exportProject(project, format, includeFg, [...selectedIds], fgSuffix);
+  const getResult = () => exportProject(project, format, {
+    digits: hasDigits ? digits : null, fgSuffix, includeFg, setIds: [...selectedIds]
+  });
   const update = () => {
     output.value = getResult().content;
     const { hasFg } = EXPORT_FORMATS.find(({ key }) => key === format);
@@ -202,7 +206,7 @@ export function openExportPopup(project, triggerElement) {
       },
       { tag: 'p', className: styles.exportStatus, attrs: { role: 'status' }, callback: el => { status = el; } },
       {
-        className: styles.exportFg,
+        className: styles.exportOption,
         callback: el => { fgFields = el; },
         children: [
           checkField('Aggiungi il colore del testo per ogni colore', includeFg, checked => {
@@ -214,6 +218,22 @@ export function openExportPopup(project, triggerElement) {
             label: 'Suffisso',
             onInput: value => { fgSuffix = value; update(); },
             value: fgSuffix
+          })
+        ]
+      },
+      {
+        className: styles.exportOption,
+        children: [
+          checkField('Usa un numero fisso di cifre nei nomi numerici (es. 050)', hasDigits, checked => {
+            hasDigits = checked;
+            update();
+          }),
+          field({
+            attrs: { min: 2, max: MAX_DIGITS, step: 1 },
+            label: 'Cifre',
+            onInput: value => { digits = value; update(); },
+            type: 'number',
+            value: digits
           })
         ]
       },

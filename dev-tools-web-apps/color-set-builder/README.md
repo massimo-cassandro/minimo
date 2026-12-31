@@ -17,7 +17,12 @@ Un **progetto** contiene uno o più **set**, cioè scale di colori con un propri
 
 ### Nomi dei colori
 
-Se il nome del colore base è un numero, gli altri sono calcolati con i due incrementi del set: con i valori predefiniti (base `100`, incremento 10 per i chiari e 50 per gli scuri) si ottengono `90`, `80`, `70`… per i chiari e `150`, `200`, `250`… per gli scuri. Se non è un numero, i nomi sono del tipo `light-10` e `dark-50`.
+Se il nome del colore base è un numero, lo sono anche gli altri:
+
+- **chiari**: si indica il nome dell'ultimo colore (predefinito `10`) e gli altri sono distribuiti a distanze uguali tra questo e il colore base, arrotondati a multipli di 5. Con base `100` e 9 colori si ottengono `90`, `80`, `70`… `10`; con 6 colori `85`, `70`, `55`, `40`, `25`, `10`. Se i colori sono troppi per i multipli di 5 disponibili, i nomi sono arrotondati all'unità
+- **scuri**: si indica l'incremento (predefinito 50): `150`, `200`, `250`…
+
+Se il nome del colore base non è un numero, gli altri sono del tipo `light-10` e `dark-50`.
 
 ### Notazione dei colori
 
@@ -39,6 +44,8 @@ Il dettaglio del singolo colore riporta anche il valore APCA, da considerare sol
 - **SVG**: riquadri allineati, con nome e codice di ogni colore
 
 Nei formati CSS e token si può aggiungere a ogni colore quello da usare per il testo (es. `--primary-100-fg`): è il più contrastato tra i colori del testo del progetto, oppure il bianco o il nero se non ne è impostato nessuno. Il suffisso `-fg` è modificabile; se si lascia vuoto, viene usato comunque `-fg`.
+
+In tutti i formati si può usare un numero fisso di cifre nei nomi numerici (3, se non modificato), aggiungendo gli zeri iniziali: `--primary-050` invece di `--primary-50`.
 
 Se il progetto ha più set, si può scegliere quali esportare (all'inizio sono tutti selezionati), ad esempio solo `primary`. I nomi dei colori restano gli stessi dell'esportazione completa; al nome del file si aggiungono i nomi dei set scelti, o `-parziale` se sono più di tre.
 

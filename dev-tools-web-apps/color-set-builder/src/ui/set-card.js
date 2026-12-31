@@ -1,6 +1,6 @@
 import { classnames, domBuilder, escapeHTML, randomId } from '@minimoSrc/index.js';
 import { formatRatio, readableColor, wcagContrast, wcagLevel } from '../core/color-utils.js';
-import { hasTweak, MAX_COLORS } from '../core/project.js';
+import { hasTweak, MAX_COLORS, MAX_LAST_NAME } from '../core/project.js';
 import { buildScale, getNameWarnings } from '../core/scale.js';
 import { buildColorEditor } from './color-editor.js';
 import { colorField } from './color-field.js';
@@ -52,7 +52,7 @@ export function createSetCard({ format, getBackgrounds, getCompare, onChange, on
   };
 
   /*
-    esito di un accostamento, con un campione reale. Con `bandName` (nome del colore) il campione è una
+    esito di un accostamento, con un campione reale; il rapporto di contrasto è nel `title`. Con `bandName` (nome del colore) il campione è una
     fascia a tutta larghezza con un riquadro pieno
   */
   const buildContrast = (foreground, background, label, bandName = null) => {
@@ -61,7 +61,7 @@ export function createSetCard({ format, getBackgrounds, getCompare, onChange, on
     const level = wcagLevel(ratio);
     return {
       tag: 'li',
-      attrs: { title: `${label}: ${level.description}` },
+      attrs: { title: `${label}: ${formatRatio(ratio)}, ${level.description}` },
       children: [
         {
           tag: 'span',
@@ -69,9 +69,8 @@ export function createSetCard({ format, getBackgrounds, getCompare, onChange, on
           attrs: { style: `background-color: ${background}; color: ${foreground}`, 'aria-hidden': 'true' },
           children: [{ tag: 'span', className: styles.block, condition: isBand }, { text: 'Aa' }]
         },
-        { tag: 'span', className: 'visually-hidden', content: textNode(`${label}:`) },
+        { tag: 'span', className: 'visually-hidden', content: textNode(`${label}: ${formatRatio(ratio)}`) },
         { tag: 'span', className: styles.bandName, condition: isBand, attrs: { 'aria-hidden': 'true' }, content: textNode(bandName ?? '') },
-        { tag: 'span', content: formatRatio(ratio) },
         { tag: 'span', className: classnames(styles.level, styles[level.key]), content: level.label }
       ]
     };
@@ -153,7 +152,7 @@ export function createSetCard({ format, getBackgrounds, getCompare, onChange, on
       inputs.forEach(input => { input.disabled = isDisabled; });
     });
 
-    const messages = getNameWarnings(colors);
+    const messages = getNameWarnings(colors, set);
     warnings.hidden = !messages.length;
     warnings.replaceChildren(...messages.map(message => domBuilder([{ tag: 'p', content: textNode(message) }])));
 
@@ -196,13 +195,21 @@ export function createSetCard({ format, getBackgrounds, getCompare, onChange, on
             type: 'number',
             value: set[side].count
           }),
-          field({
-            attrs: { min: 1, max: 1000, step: 1 },
-            label: 'Incremento nomi',
-            onInput: value => { set[side].step = value; change(); },
-            type: 'number',
-            value: set[side].step
-          })
+          side === 'light'
+            ? field({
+              attrs: { min: 1, max: MAX_LAST_NAME, step: 1 },
+              label: 'Nome dell\'ultimo',
+              onInput: value => { set.light.last = value; change(); },
+              type: 'number',
+              value: set.light.last
+            })
+            : field({
+              attrs: { min: 1, max: 1000, step: 1 },
+              label: 'Incremento nomi',
+              onInput: value => { set.dark.step = value; change(); },
+              type: 'number',
+              value: set.dark.step
+            })
         ]
       },
       rangeField({
@@ -279,7 +286,7 @@ export function createSetCard({ format, getBackgrounds, getCompare, onChange, on
               colorField('Colore base', set.base, hex => { set.base = hex; change(); }, format, setValue => { setBaseValue = setValue; }),
               field({
                 attrs: { maxlength: 40 },
-                help: 'Se è un numero, i nomi degli altri colori sono calcolati con gli incrementi.',
+                help: 'Se è un numero, i nomi degli altri colori sono calcolati di conseguenza.',
                 label: 'Nome del colore base',
                 onInput: value => { set.baseName = value.trim() || '100'; change(); },
                 value: set.baseName

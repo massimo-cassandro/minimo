@@ -20,6 +20,9 @@ const MIN_GAP = 1 / 16;
  * @property {number} pos - posizione rispetto al colore base
  */
 
+/** incremento dei nomi dei colori chiari, se il nome del colore base non è un numero */
+const LIGHT_NAME_STEP = 10;
+
 const isNumeric = name => /^\d+$/.test(name);
 
 /* regolazione del singolo colore */
@@ -56,15 +59,31 @@ function getSideColor(base, side, { hue, lum, sat }, t) {
   return { l, c, h };
 }
 
-function getAutoName(set, pos) {
-  if (pos === 0) {
-    return set.baseName;
+/**
+ * Nomi automatici dei colori chiari, dal più vicino al colore base all'ultimo. Se il nome del colore
+ * base è un numero, sono equidistanti tra questo e l'ultimo e arrotondati a multipli di 5, o all'unità
+ * se i colori sono troppi per avere nomi tutti diversi.
+ * @param {string} baseName
+ * @param {{count: number, last: number}} light
+ * @returns {string[]}
+ */
+export function getLightNames(baseName, { count, last }) {
+  const positions = Array.from({ length: count }, (_, i) => i + 1);
+  if (!isNumeric(baseName)) {
+    return positions.map(i => `light-${LIGHT_NAME_STEP * i}`);
   }
-  const side = pos < 0 ? 'light' : 'dark';
-  const offset = set[side].step * Math.abs(pos);
-  return isNumeric(set.baseName)
-    ? String(Number(set.baseName) + (side === 'light' ? -offset : offset))
-    : `${side}-${offset}`;
+  const base = Number(baseName);
+  const getNumbers = unit => positions.map(i =>
+    i === count ? last : Math.round((base + (last - base) * i / count) / unit) * unit
+  );
+  const rounded = getNumbers(5);
+  const isValid = new Set([base, ...rounded]).size > count && rounded.every(number => number > 0);
+  return (isValid ? rounded : getNumbers(1)).map(String);
+}
+
+function getDarkName({ baseName, dark }, pos) {
+  const offset = dark.step * pos;
+  return isNumeric(baseName) ? String(Number(baseName) + offset) : `dark-${offset}`;
 }
 
 function getMidName(before, after) {
@@ -86,6 +105,7 @@ export function buildScale(set) {
   const base = hexToOklch(set.base);
   /** @type {ScaleColor[]} */
   const colors = [];
+  const lightNames = getLightNames(set.baseName, set.light);
 
   const getItem = (pos, color, autoName, isMid = false) => {
     const tweak = set.tweaks[pos];
@@ -101,14 +121,14 @@ export function buildScale(set) {
   };
 
   for (let i = set.light.count; i > 0; i--) {
-    colors.push(getItem(-i, getSideColor(base, 'light', set.light, i / set.light.count), getAutoName(set, -i)));
+    colors.push(getItem(-i, getSideColor(base, 'light', set.light, i / set.light.count), lightNames[i - 1]));
   }
 
   // il colore base resta identico a quello indicato dall'utente, senza passare dalle conversioni
   colors.push({ autoName: set.baseName, hex: set.base, isFixed: false, isMid: false, isTuned: false, name: set.baseName, pos: 0 });
 
   for (let i = 1; i <= set.dark.count; i++) {
-    colors.push(getItem(i, getSideColor(base, 'dark', set.dark, i / set.dark.count), getAutoName(set, i)));
+    colors.push(getItem(i, getSideColor(base, 'dark', set.dark, i / set.dark.count), getDarkName(set, i)));
   }
 
   /*
@@ -144,19 +164,26 @@ export const getMidPosition = (posA, posB) =>
 /**
  * Problemi nei nomi dei colori di un set.
  * @param {ScaleColor[]} colors
+ * @param {Object} set - set normalizzato
  * @returns {string[]}
  */
-export function getNameWarnings(colors) {
+export function getNameWarnings(colors, { baseName, light }) {
   const names = colors.map(color => color.name);
   const duplicates = [...new Set(names.filter((name, i) => names.indexOf(name) !== i))];
   const negatives = names.filter(name => /^-?\d+$/.test(name) && Number(name) <= 0);
+  // non riguarda le serie importate in ordine inverso, i cui nomi non sono automatici
+  const isLastInvalid = isNumeric(baseName) && light.last >= Number(baseName)
+    && colors.some(({ autoName, isMid, name, pos }) => pos < 0 && !isMid && name === autoName);
 
   return [
+    ...(isLastInvalid
+      ? [`Il nome dell'ultimo colore chiaro (${light.last}) deve essere minore di quello del colore base (${baseName}).`]
+      : []),
     ...(duplicates.length
       ? [`Nomi ripetuti: ${duplicates.join(', ')}. Nell'esportazione viene aggiunto un suffisso numerico.`]
       : []),
     ...(negatives.length
-      ? [`Nomi pari a zero o negativi: ${negatives.join(', ')}. Ridurre l'incremento o il numero dei colori chiari, oppure aumentare il nome del colore base.`]
+      ? [`Nomi pari a zero o negativi: ${negatives.join(', ')}. Modificare i nomi indicati.`]
       : [])
   ];
 }

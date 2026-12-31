@@ -324,7 +324,7 @@ export const getBaseOptions = ({ colors }) =>
 
 /**
  * Trasforma una serie in un set. I colori mantengono il valore originale (`hex` in `tweaks`); luminosità
- * e incrementi sono ricavati dalla serie, per avere una scala simile se si passa ai colori calcolati.
+ * e valori per i nomi sono ricavati dalla serie, per avere una scala simile se si passa ai colori calcolati.
  * @param {ColorSeries} series
  * @param {number} [baseIndex=series.baseIndex] (default: series.baseIndex)
  * @returns {Object} set normalizzato
@@ -337,6 +337,8 @@ export function seriesToSet(series, baseIndex = series.baseIndex) {
   const baseL = lightness(base.hex);
 
   const getStep = neighbor => Math.abs(Number(neighbor?.name) - Number(base.name)) || undefined;
+  // nelle serie in ordine inverso (nomi crescenti verso i chiari) resta il valore predefinito
+  const getLastName = () => index && Number(colors[0].name) < Number(base.name) ? Number(colors[0].name) : undefined;
   const getLum = (last, range) => range > .001
     ? Math.round(Math.min(1, Math.abs(lightness(last.hex) - baseL) / range) * 100)
     : 0;
@@ -345,7 +347,7 @@ export function seriesToSet(series, baseIndex = series.baseIndex) {
     base: base.hex,
     baseName: base.name,
     dark: { count: colors.length - 1 - index, lum: getLum(colors.at(-1), baseL), step: getStep(colors[index + 1]) },
-    light: { count: index, lum: getLum(colors[0], 1 - baseL), step: getStep(colors[index - 1]) },
+    light: { count: index, last: getLastName(), lum: getLum(colors[0], 1 - baseL) },
     name,
     tweaks: Object.fromEntries(colors.map(({ hex }, i) => [i - index, { hex }]))
   });

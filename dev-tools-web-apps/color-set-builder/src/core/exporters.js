@@ -7,6 +7,10 @@ const MAX_SETS_IN_FILENAME = 3;
 /** suffisso predefinito dei colori del testo */
 export const DEFAULT_FG_SUFFIX = '-fg';
 
+/** numero predefinito e massimo di cifre dei nomi numerici, se è fisso */
+export const DEFAULT_DIGITS = 3;
+export const MAX_DIGITS = 6;
+
 /**
  * Trasforma un nome in un identificatore utilizzabile in custom properties, token e nomi di file.
  * @param {string} name
@@ -33,14 +37,18 @@ function createUniquifier() {
   };
 }
 
-function resolveSets(project, includeFg, fgSuffix) {
+/* aggiunge gli zeri iniziali alle parti numeriche di un nome: `50` → `050`, `light-10` → `light-010` */
+const padNumbers = (ident, digits) =>
+  digits ? ident.replace(/(?<![^-])\d+(?![^-])/g, number => number.padStart(digits, '0')) : ident;
+
+function resolveSets(project, { digits, fgSuffix, includeFg }) {
   const uniqueSet = createUniquifier();
   const format = getFormatter(project.notation);
   // senza caratteri utilizzabili il nome coinciderebbe con quello del colore
   const suffix = /[a-z0-9]/i.test(fgSuffix) ? fgSuffix : DEFAULT_FG_SUFFIX;
   return project.sets.map(set => {
     const uniqueColor = createUniquifier();
-    const colors = buildScale(set).map(({ hex, name }) => ({ hex, ident: uniqueColor(toIdent(name)) }));
+    const colors = buildScale(set).map(({ hex, name }) => ({ hex, ident: uniqueColor(padNumbers(toIdent(name), digits)) }));
     return {
       id: set.id,
       ident: uniqueSet(toIdent(set.name, 'set')),
@@ -63,16 +71,20 @@ const toCss = sets => `:root {\n${
   ].join('\n')).join('\n\n')
 }\n}\n`;
 
-const toTokens = sets => Object.fromEntries(sets.map(({ ident, tokens }) => [
-  ident,
-  Object.fromEntries(tokens.map(token => [token.ident, { $value: token.value, $type: 'color' }]))
-]));
+/*
+  Negli oggetti JS le chiavi intere (`100`) precedono sempre le altre (`050`, `100-fg`): il prefisso `~`,
+  mai presente negli identificatori e tolto alla fine, mantiene l'ordine della scala
+*/
+const stringifyTokens = sets => JSON.stringify(Object.fromEntries(sets.map(({ ident, tokens }) => [
+  `~${ident}`,
+  Object.fromEntries(tokens.map(token => [`~${token.ident}`, { $value: token.value, $type: 'color' }]))
+])), null, 2).replaceAll('"~', '"');
 
-const toJson = sets => `${JSON.stringify(toTokens(sets), null, 2)}\n`;
+const toJson = sets => `${stringifyTokens(sets)}\n`;
 
 /* stesso stile dei file in design-tokens/_src: chiavi senza virgolette dove possibile */
 const toMjs = sets => `export default ${
-  JSON.stringify(toTokens(sets), null, 2)
+  stringifyTokens(sets)
     .replace(/"([^"]*)"(:?)/g, (_, value, colon) =>
       colon && /^([a-z_$][\w$]*|0|[1-9]\d*)$/i.test(value) ? `${value}:` : `'${value}'${colon}`
     )
@@ -120,10 +132,13 @@ export const EXPORT_FORMATS = [
  * Esporta i colori di un progetto, nella notazione del progetto (SVG: sempre esadecimale).
  * @param {Object} project
  * @param {string} formatKey - `css`, `json`, `mjs` o `svg`
- * @param {boolean} [includeFg=false] - aggiunge a ogni colore quello del testo: il più contrastato tra i colori
- *   del testo del progetto, bianco o nero se non ce ne sono; ignorato con `svg` (default: false)
- * @param {string[] | null} [setIds=null] - id dei set da esportare, null per tutti (default: null)
- * @param {string} [fgSuffix='-fg'] - suffisso dei nomi dei colori del testo (default: '-fg')
+ * @param {Object} [options={}] (default: {})
+ * @param {number | null} [options.digits=null] - numero minimo di cifre dei nomi numerici, ottenuto con zeri
+ *   iniziali (es. `050`), null per lasciarli invariati (default: null)
+ * @param {string} [options.fgSuffix='-fg'] - suffisso dei nomi dei colori del testo (default: '-fg')
+ * @param {boolean} [options.includeFg=false] - aggiunge a ogni colore quello del testo: il più contrastato tra
+ *   i colori del testo del progetto, bianco o nero se non ce ne sono; ignorato con `svg` (default: false)
+ * @param {string[] | null} [options.setIds=null] - id dei set da esportare, null per tutti (default: null)
  * @returns {{content: string, filename: string, mime: string}} `content` è vuoto se non c'è alcun set da esportare
  *
  * @example
@@ -131,18 +146,24 @@ export const EXPORT_FORMATS = [
  * exportProject(
  *   project, // progetto, OBBL
  *   'css', // formato, OBBL
- *   false, // aggiunge i colori del testo, FAC
- *   null, // id dei set da esportare, null per tutti, FAC
- *   '-fg', // suffisso dei colori del testo, FAC
+ *   {
+ *     digits: null, // cifre dei nomi numerici, null per lasciarli invariati, FAC
+ *     fgSuffix: '-fg', // suffisso dei colori del testo, FAC
+ *     includeFg: false, // aggiunge i colori del testo, FAC
+ *     setIds: null, // id dei set da esportare, null per tutti, FAC
+ *   }
  * );
  *
  * @example
- * exportProject(project, 'css', false, [project.sets[0].id]); // solo il primo
+ * exportProject(project, 'css', { setIds: [project.sets[0].id] }); // solo il primo set
  */
-export function exportProject(project, formatKey, includeFg = false, setIds = null, fgSuffix = DEFAULT_FG_SUFFIX) {
+export function exportProject(project, formatKey, {
+  digits = null, fgSuffix = DEFAULT_FG_SUFFIX, includeFg = false, setIds = null
+} = {}) {
   const { build, extension, hasFg, mime } = EXPORT_FORMATS.find(({ key }) => key === formatKey) ?? EXPORT_FORMATS[0];
   // la selezione segue l'assegnazione dei nomi, che restano gli stessi dell'esportazione completa
-  const sets = resolveSets(project, hasFg && includeFg, fgSuffix).filter(({ id }) => !setIds || setIds.includes(id));
+  const sets = resolveSets(project, { digits, fgSuffix, includeFg: hasFg && includeFg })
+    .filter(({ id }) => !setIds || setIds.includes(id));
   return {
     content: sets.length ? build(sets) : '',
     filename: `${getFilename(project, sets)}${extension}`,
