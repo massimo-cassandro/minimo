@@ -3,8 +3,8 @@
 
   /* SECTION COLORS */
   /* =>> accent */
-  --accent: #567d0d;
-  --accent-fg: #fff;
+  --accent: var(--primary-100);
+  --accent-fg: var(--primary-100-fg);
 
   /* =>> neutral */
   --neutral-100: #666;

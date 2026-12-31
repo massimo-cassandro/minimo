@@ -7,10 +7,10 @@
 {
   "accent": {
     "$type": "color",
-    "$value": "#567d0d"
+    "$value": "{primary.100}"
   },
   "accent-fg": {
     "$type": "color",
-    "$value": "#fff"
+    "$value": "{primary.100-fg}"
   }
 }
