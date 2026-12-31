@@ -456,6 +456,25 @@
   font-size: var(--font-size-sm);
 }
 
+.exportFg {
+  display: flex;
+  flex-flow: row wrap;
+  gap: 0 var(--size-lg);
+  align-items: baseline;
+
+  :global(.form-group) {
+    display: flex;
+    flex-direction: row;
+    gap: var(--size-xs);
+    align-items: baseline;
+    margin-block: 0;
+  }
+
+  input[type='text'] {
+    inline-size: 8rem;
+  }
+}
+
 textarea.code {
   margin-block: var(--size-sm);
   font-family: var(--font-family-mono);

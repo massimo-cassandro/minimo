@@ -38,7 +38,7 @@ Il dettaglio del singolo colore riporta anche il valore APCA, da considerare sol
 - **Token JSON** e **Token MJS**: design token con `$value` e `$type`
 - **SVG**: riquadri allineati, con nome e codice di ogni colore
 
-Nei formati CSS e token si può aggiungere a ogni colore il relativo `-fg` (es. `--primary-100-fg`), cioè il bianco o il nero da usare per il testo su quel colore.
+Nei formati CSS e token si può aggiungere a ogni colore quello da usare per il testo (es. `--primary-100-fg`): è il più contrastato tra i colori del testo del progetto, oppure il bianco o il nero se non ne è impostato nessuno. Il suffisso `-fg` è modificabile; se si lascia vuoto, viene usato comunque `-fg`.
 
 Se il progetto ha più set, si può scegliere quali esportare (all'inizio sono tutti selezionati), ad esempio solo `primary`. I nomi dei colori restano gli stessi dell'esportazione completa; al nome del file si aggiungono i nomi dei set scelti, o `-parziale` se sono più di tre.
 

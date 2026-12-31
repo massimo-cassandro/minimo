@@ -204,9 +204,13 @@ export function apcaContrast(textHex, backgroundHex) {
 }
 
 /**
- * Bianco o nero, secondo il contrasto maggiore con lo sfondo.
+ * Colore del testo con il contrasto WCAG 2 maggiore sullo sfondo indicato.
  * @param {string} backgroundHex
- * @returns {'#ffffff' | '#000000'}
+ * @param {string[]} [textColors=['#ffffff', '#000000']] - colori tra cui scegliere, in esadecimale;
+ *   se l'elenco è vuoto si usano bianco e nero (default: ['#ffffff', '#000000'])
+ * @returns {string}
  */
-export const readableColor = backgroundHex =>
-  wcagContrast(backgroundHex, '#ffffff') >= wcagContrast(backgroundHex, '#000000') ? '#ffffff' : '#000000';
+export const readableColor = (backgroundHex, textColors = []) =>
+  (textColors.length ? textColors : ['#ffffff', '#000000']).reduce((best, color) =>
+    wcagContrast(backgroundHex, color) > wcagContrast(backgroundHex, best) ? color : best
+  );

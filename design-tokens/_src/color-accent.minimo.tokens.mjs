@@ -1,10 +1,10 @@
 export default {
   accent: {
-    $value: '#567d0d',
+    $value: '{primary.100}',
     $type: 'color'
   },
   'accent-fg': {
-    $value: '#fff',
+    $value: '{primary.100-fg}',
     $type: 'color'
   }
 };

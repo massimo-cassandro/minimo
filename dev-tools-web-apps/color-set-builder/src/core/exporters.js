@@ -4,6 +4,9 @@ import { buildScale } from './scale.js';
 
 const MAX_SETS_IN_FILENAME = 3;
 
+/** suffisso predefinito dei colori del testo */
+export const DEFAULT_FG_SUFFIX = '-fg';
+
 /**
  * Trasforma un nome in un identificatore utilizzabile in custom properties, token e nomi di file.
  * @param {string} name
@@ -30,9 +33,11 @@ function createUniquifier() {
   };
 }
 
-function resolveSets(project, includeFg) {
+function resolveSets(project, includeFg, fgSuffix) {
   const uniqueSet = createUniquifier();
   const format = getFormatter(project.notation);
+  // senza caratteri utilizzabili il nome coinciderebbe con quello del colore
+  const suffix = /[a-z0-9]/i.test(fgSuffix) ? fgSuffix : DEFAULT_FG_SUFFIX;
   return project.sets.map(set => {
     const uniqueColor = createUniquifier();
     const colors = buildScale(set).map(({ hex, name }) => ({ hex, ident: uniqueColor(toIdent(name)) }));
@@ -42,7 +47,10 @@ function resolveSets(project, includeFg) {
       swatches: colors,
       tokens: colors.flatMap(({ hex, ident }) => [
         { ident, value: format(hex) },
-        ...(includeFg ? [{ ident: uniqueColor(`${ident}-fg`), value: format(readableColor(hex)) }] : [])
+        ...(includeFg ? [{
+          ident: uniqueColor(toIdent(`${ident}${suffix}`)),
+          value: format(readableColor(hex, project.compare))
+        }] : [])
       ])
     };
   });
@@ -100,30 +108,41 @@ function getFilename(project, sets) {
   return [name, ...(sets.length > MAX_SETS_IN_FILENAME ? ['parziale'] : sets.map(({ ident }) => ident))].join('-');
 }
 
-/** formati di esportazione disponibili */
+/** formati di esportazione disponibili (`hasFg`: può includere i colori del testo) */
 export const EXPORT_FORMATS = [
-  { key: 'css', label: 'CSS', build: toCss, extension: '.css', mime: 'text/css' },
-  { key: 'json', label: 'Token JSON', build: toJson, extension: '.tokens.json', mime: 'application/json' },
-  { key: 'mjs', label: 'Token MJS', build: toMjs, extension: '.tokens.mjs', mime: 'text/javascript' },
-  { key: 'svg', label: 'SVG', build: toSvg, extension: '.svg', mime: 'image/svg+xml' }
+  { key: 'css', label: 'CSS', build: toCss, extension: '.css', hasFg: true, mime: 'text/css' },
+  { key: 'json', label: 'Token JSON', build: toJson, extension: '.tokens.json', hasFg: true, mime: 'application/json' },
+  { key: 'mjs', label: 'Token MJS', build: toMjs, extension: '.tokens.mjs', hasFg: true, mime: 'text/javascript' },
+  { key: 'svg', label: 'SVG', build: toSvg, extension: '.svg', hasFg: false, mime: 'image/svg+xml' }
 ];
 
 /**
  * Esporta i colori di un progetto, nella notazione del progetto (SVG: sempre esadecimale).
  * @param {Object} project
  * @param {string} formatKey - `css`, `json`, `mjs` o `svg`
- * @param {boolean} [includeFg=false] - aggiunge a ogni colore il relativo `-fg`, bianco o nero (default: false)
+ * @param {boolean} [includeFg=false] - aggiunge a ogni colore quello del testo: il più contrastato tra i colori
+ *   del testo del progetto, bianco o nero se non ce ne sono; ignorato con `svg` (default: false)
  * @param {string[] | null} [setIds=null] - id dei set da esportare, null per tutti (default: null)
+ * @param {string} [fgSuffix='-fg'] - suffisso dei nomi dei colori del testo (default: '-fg')
  * @returns {{content: string, filename: string, mime: string}} `content` è vuoto se non c'è alcun set da esportare
  *
  * @example
- * exportProject(project, 'css', false, null); // tutti i set
+ * // Tutti i parametri (valori di default dove previsti):
+ * exportProject(
+ *   project, // progetto, OBBL
+ *   'css', // formato, OBBL
+ *   false, // aggiunge i colori del testo, FAC
+ *   null, // id dei set da esportare, null per tutti, FAC
+ *   '-fg', // suffisso dei colori del testo, FAC
+ * );
+ *
+ * @example
  * exportProject(project, 'css', false, [project.sets[0].id]); // solo il primo
  */
-export function exportProject(project, formatKey, includeFg = false, setIds = null) {
-  const { build, extension, mime } = EXPORT_FORMATS.find(({ key }) => key === formatKey) ?? EXPORT_FORMATS[0];
+export function exportProject(project, formatKey, includeFg = false, setIds = null, fgSuffix = DEFAULT_FG_SUFFIX) {
+  const { build, extension, hasFg, mime } = EXPORT_FORMATS.find(({ key }) => key === formatKey) ?? EXPORT_FORMATS[0];
   // la selezione segue l'assegnazione dei nomi, che restano gli stessi dell'esportazione completa
-  const sets = resolveSets(project, includeFg).filter(({ id }) => !setIds || setIds.includes(id));
+  const sets = resolveSets(project, hasFg && includeFg, fgSuffix).filter(({ id }) => !setIds || setIds.includes(id));
   return {
     content: sets.length ? build(sets) : '',
     filename: `${getFilename(project, sets)}${extension}`,

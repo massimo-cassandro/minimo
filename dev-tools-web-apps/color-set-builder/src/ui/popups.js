@@ -1,5 +1,5 @@
 import { domBuilder, escapeHTML, modalPopup, randomId } from '@minimoSrc/index.js';
-import { EXPORT_FORMATS, exportProject } from '../core/exporters.js';
+import { DEFAULT_FG_SUFFIX, EXPORT_FORMATS, exportProject } from '../core/exporters.js';
 import { button, checkField, confirmAction, copyButton, downloadFile, field, formatDate, textNode } from './helpers.js';
 import * as styles from './app.module.css';
 
@@ -137,15 +137,18 @@ export function openExportPopup(project, triggerElement) {
   const name = randomId();
   let format = EXPORT_FORMATS[0].key;
   let includeFg = false;
-  let output, status, toggleBtn;
+  let fgSuffix = DEFAULT_FG_SUFFIX;
+  let fgFields, output, status, toggleBtn;
   const selectedIds = new Set(project.sets.map(({ id }) => id));
   const setInputs = [];
   const actionBtns = [];
 
   const isAllSelected = () => selectedIds.size === project.sets.length;
-  const getResult = () => exportProject(project, format, includeFg, [...selectedIds]);
+  const getResult = () => exportProject(project, format, includeFg, [...selectedIds], fgSuffix);
   const update = () => {
     output.value = getResult().content;
+    const { hasFg } = EXPORT_FORMATS.find(({ key }) => key === format);
+    fgFields.querySelectorAll('input').forEach(el => { el.disabled = !hasFg; });
     actionBtns.forEach(btn => { btn.disabled = !selectedIds.size; });
     status.textContent = selectedIds.size ? '' : 'Seleziona almeno un set';
     if (toggleBtn) {
@@ -198,10 +201,22 @@ export function openExportPopup(project, triggerElement) {
         ]
       },
       { tag: 'p', className: styles.exportStatus, attrs: { role: 'status' }, callback: el => { status = el; } },
-      checkField('Aggiungi il colore del testo per ogni colore (-fg, bianco o nero; non incluso in SVG)', includeFg, checked => {
-        includeFg = checked;
-        update();
-      }),
+      {
+        className: styles.exportFg,
+        callback: el => { fgFields = el; },
+        children: [
+          checkField('Aggiungi il colore del testo per ogni colore', includeFg, checked => {
+            includeFg = checked;
+            update();
+          }),
+          field({
+            attrs: { autocomplete: 'off', maxlength: 40, spellcheck: 'false' },
+            label: 'Suffisso',
+            onInput: value => { fgSuffix = value; update(); },
+            value: fgSuffix
+          })
+        ]
+      },
       {
         tag: 'textarea',
         className: `form-control ${styles.code}`,
