@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="it">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <%= require('../../demo/favicons/output/favicons.incl.ejs')({}) %>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <%= require('./shared/favicons/output/favicons.incl.ejs')({}) %>
     <title>Minimo Web Tools</title>
+    <!-- TODO reindirizzare a theme-builder quando la nuova app sarà completa (vedi TODO.md, 7.1) -->
+    <meta http-equiv="refresh" content="0; url=./color-font-set-builder/index.html">
   </head>
   <body>
-    <div id="root" class="container"><div class="spinner"></div></div>
+    <p><a href="./color-font-set-builder/index.html">Color &amp; Font Set Builder</a></p>
   </body>
 </html>

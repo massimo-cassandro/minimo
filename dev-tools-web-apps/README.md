@@ -6,4 +6,4 @@ Raccolta di utilità da utilizzare nel browser, raggiungibili online da https://
 
 La build (`npm run "webpack WEB TOOLS prod"`) va eseguita prima del commit: il workflow di GitHub Pages pubblica il contenuto di `build/` così com'è. Tutti i percorsi sono relativi, quindi le pagine funzionano anche aprendo i file di `build/` direttamente dal disco.
 
-Ogni web app usa un proprio set di custom properties, generato dai token in `src/<app>/design-tokens/` e indicato in `appsCustomPropsFiles` di [webpack.config.mjs](webpack.config.mjs). La pagina iniziale usa quello di minimo.
+Ogni web app usa un proprio set di custom properties, generato dai token in `src/<app>/design-tokens/` e indicato in `appsCustomPropsFiles` di [webpack.config.mjs](webpack.config.mjs). La pagina iniziale reindirizza soltanto a un'app e non ha css.

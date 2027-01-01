@@ -1,6 +1,6 @@
 // @ts-nocheck
 // webpack.config.mjs __project_name__
-// v.3.9
+// v.3.11
 import path from 'path';
 import { fileURLToPath } from 'url';
 import webpack from 'webpack';
@@ -34,10 +34,8 @@ const __filename = fileURLToPath(import.meta.url)
 // =>> entries
 // NB: percorsi dalla root del progetto
 const entries = {
-  'index': './src/index.css',
-  'home': './src/home/home.js',
   'color-font-set-builder': './src/color-font-set-builder/index.js',
-
+  'theme-builder': './src/theme-builder/index.js',
 };
 
 const htmlWebpackPluginsItems = [
@@ -45,9 +43,8 @@ const htmlWebpackPluginsItems = [
     filename: 'index.html',
     template: path.resolve(__dirname, './src/index.ejs'),
     inject: 'body',
-    title: 'Home | Minimo Web Tools',
     minify: !isDevelopment,
-    chunks: ['index', 'home']
+    chunks: [] // solo reindirizzamento, nessun js o css
   },
   {
     filename: 'color-font-set-builder/index.html',
@@ -55,6 +52,13 @@ const htmlWebpackPluginsItems = [
     inject: 'body',
     minify: !isDevelopment,
     chunks: ['color-font-set-builder']
+  },
+  {
+    filename: 'theme-builder/index.html',
+    template: path.resolve(__dirname, './src/theme-builder/index.ejs'),
+    inject: 'body',
+    minify: !isDevelopment,
+    chunks: ['theme-builder']
   }
 ];
 
@@ -137,11 +141,8 @@ const devServerPort = 5702
   // sottodirectory, './build' se webpack.config.mjs è nella root del progetto)
   ,output_dir = path.resolve(__dirname, './build')
 
-  // dir delle favicons generate da `npx create-favicons` (vedi package.json):
-  // il path assoluto serve a CopyWebpackPlugin/HtmlWebpackPlugin (i path
-  // relativi sarebbero risolti dal cwd, non da questo file), mentre la regexp
-  // resta relativa perché viene confrontata con i path dei moduli
-  ,favicons_path = path.resolve(__dirname, '../demo/favicons/output') // commentare se non usato
+  // le favicons sono generate da `create-favicons` in src/shared/favicons/output: la regexp
+  // viene confrontata con i path dei moduli
   ,favicons_path_regexp = /favicons\/output/ // source pattern per le favicons (regexp o null)
 
 
@@ -187,7 +188,9 @@ const devServerPort = 5702
     Le entry non elencate usano `customPropsFile`
   */
   ,appsCustomPropsFiles = {
-    'color-font-set-builder': path.resolve(__dirname, './src/color-font-set-builder/custom-properties.css')
+    'color-font-set-builder': path.resolve(__dirname, './src/color-font-set-builder/custom-properties.css'),
+    // TODO sostituire con ./src/theme-builder/custom-properties.css quando ci saranno i token dell'app
+    'theme-builder': customPropsFile
   }
 
   /*
@@ -203,9 +206,10 @@ const devServerPort = 5702
   ,useSharedChunk = false
   /*
     entry principale, sempre caricata: con `useSharedChunk: false` riceve le
-    definizioni delle custom properties per tutti i css delle altre entry
+    definizioni delle custom properties per tutti i css delle altre entry.
+    null se ogni entry ha un proprio set in `appsCustomPropsFiles`
   */
-  ,mainEntry = 'index'
+  ,mainEntry = null
   /*
     solo con `useSharedChunk: false`: entry NON `.critical` che non caricano il css
     di `mainEntry`. Restano fuori dal set principale del plugin custom properties
@@ -306,12 +310,15 @@ const parsedEntries = (useCustomPropsPlugin && isDevelopment && !purgeCssInDev)
   : entries;
 
 
-// regexp per gli asset css compilati di una entry: corrisponde a `nome.css` (dev con
-// WEBPACK_SERVE, senza hash) e a `nome.<hash>.css`, ma NON a `nome.critical.<hash>.css`
+// regexp per gli asset css compilati di una entry, che si trovano nella cartella con lo
+// stesso nome: corrisponde a `nome/nome.css` (dev con WEBPACK_SERVE, senza hash) e a
+// `nome/nome.<hash>.css`, ma NON a `nome.critical/nome.critical.<hash>.css`
 // (il wildcard `*` di una stringa, invece, non corrisponde a `nome.css` e corrisponde
 // anche a `nome.critical.<hash>.css`)
-const cssAssetRegexp = (entryName) =>
-  new RegExp(`^${entryName.replace(/[.+?^${}()|[\]\\]/g, '\\$&')}(\\.[^./]+)?\\.css$`);
+const cssAssetRegexp = (entryName) => {
+  const name = entryName.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`^${name}/${name}(\\.[^./]+)?\\.css$`);
+};
 
 // set del CustomPropsPurgeCssPlugin (vedi `sets` nei `plugins`). L'elenco delle entry
 // css è derivato da `entries`: aggiungere una entry lì è sufficiente
@@ -332,10 +339,10 @@ const cssEntries = Object.keys(entries).filter(name => !/\.critical/.test(name))
       // senza shared: le definizioni sono iniettate solo nel css di `mainEntry`
       // (sempre caricato); le entry che non lo caricano hanno un set proprio
       : [
-        {
+        ...(mainEntry ? [{
           sources: cssEntries.filter(name => !standaloneEntries.includes(name) && !(name in appsCustomPropsFiles)).map(cssAssetRegexp),
           target: cssAssetRegexp(mainEntry)
-        },
+        }] : []),
         ...standaloneEntries.map(name => ({ sources: [cssAssetRegexp(name)] }))
       ]
     )
@@ -374,8 +381,9 @@ const config = {
 
   output: {
     path: output_dir,
+    // ogni entry nella propria cartella, insieme alla pagina html
     // contenthash solo se non si usa Dev Server
-    filename: process.env.WEBPACK_SERVE ? '[name].js' : '[name].[contenthash].js',
+    filename: process.env.WEBPACK_SERVE ? '[name]/[name].js' : '[name]/[name].[contenthash].js',
     // produzione: 'auto' = percorsi relativi a ogni pagina, anche nelle sottodirectory. La build
     // funziona così in qualsiasi posizione (GitHub Pages in /minimo/tools/, localhost, file://)
     publicPath: isDevelopment? '/' : 'auto',
@@ -421,7 +429,15 @@ const config = {
           }
         },
       }
-      : {})
+      // in dev, con il css iniettato da style-loader, ogni entry css (es. `layout.critical`)
+      // diventa un bundle js caricato nella pagina insieme alla entry principale, ognuno
+      // col proprio runtime: tutti registrano lo stesso callback globale
+      // `webpackHotUpdate<uniqueName>` e l'HMR fallisce con "Cannot set properties of
+      // undefined". Un runtime unico evita il conflitto (HtmlWebpackPlugin inietta
+      // runtime.js automaticamente). Con il css estratto (es. setup symfony, che non
+      // linka runtime.js senza chunk condiviso) le entry css non producono js e il
+      // problema non si presenta
+      : (isDevelopment && inlineCssInDevMode && !purgeCssInDev) ? { runtimeChunk: 'single' } : {})
   },
 
   // =>> performance
@@ -494,7 +510,7 @@ const config = {
     // =>> plugins: MiniCssExtractPlugin
     // contenthash solo se non si usa Dev Server
     new MiniCssExtractPlugin({
-      filename: process.env.WEBPACK_SERVE ? '[name].css' : '[name].[contenthash].css',
+      filename: process.env.WEBPACK_SERVE ? '[name]/[name].css' : '[name]/[name].[contenthash].css',
       chunkFilename: process.env.WEBPACK_SERVE ? '[id].css' : '[id].[contenthash].css',
       ignoreOrder: true
     }),
@@ -505,14 +521,6 @@ const config = {
     //   ? []
     //   : [new InlineCriticalCssPlugin({ match: (href) => href?.includes('.critical') })]
     // ),
-
-    // =>> plugins: HtmlWebpackPlugin (manifest)
-    new HtmlWebpackPlugin({
-      filename: 'manifest.webmanifest',
-      template: path.resolve(favicons_path, './manifest.webmanifest.ejs'),
-      inject: false,
-      minify: false //!isDevelopment
-    }),
 
     // =>> plugins: HtmlWebpackPlugin
     ...htmlWebpackPluginsItems.map( item => new HtmlWebpackPlugin(item)),
@@ -595,8 +603,8 @@ const config = {
         // i file di stile vengono comunque scartati dal plugin
         contentGlobs: [
           path.resolve(__dirname, './src/index.ejs'), // template html di webpack
-          path.resolve(__dirname, './src/home/**/*.{js,mjs}'),
           path.resolve(__dirname, './src/color-font-set-builder/**/*.{ejs,js,mjs}'),
+          path.resolve(__dirname, './src/theme-builder/**/*.{ejs,js,mjs}'),
           // il js di minimo genera markup con classi proprie (snackbar, unsplash-page, ecc.)
           `${minimo_path}/src/**/*.{js,mjs}`,
         ],
@@ -779,9 +787,30 @@ const config = {
         favicons_path_regexp: favicons_path_regexp?? null
       }),
 
-      // =>> rules: Images / pdf
+      // =>> rules: pdf
+      // nella dir di output di js e css (root dell'output, nomi delle entry senza dir)
       {
-        test: /\.(?:gif|png|jpg|jpeg|webp|avif|pdf)$/i,
+        test: /\.pdf$/i,
+        type: 'asset/resource',
+        generator: {
+          filename: '[name].[contenthash][ext]'
+
+          // in alternativa, con entry raggruppate in dir per pagina
+          // (es. `'pagina/script': './app/pages/pagina/script.js'`, output `pagina/script.[hash].js`),
+          // nella dir della pagina che li importa: primo livello sotto app/pages,
+          // es. app/pages/pagina/docs/x.pdf => pagina/x.[hash].pdf; fuori da app/pages nella root.
+          // pathData.filename è il percorso del sorgente relativo al `context`
+          // (non impostato: la root del progetto)
+          // filename: pathData => {
+          //   const pageDir = pathData.filename.match(/^app\/pages\/([^/]+)\//)?.[1];
+          //   return (pageDir? `${pageDir}/` : '') + '[name].[contenthash][ext]';
+          // }
+        }
+      },
+
+      // =>> rules: Images
+      {
+        test: /\.(?:gif|png|jpg|jpeg|webp|avif)$/i,
         oneOf: [
 
           // './img.jpg?metadata'
@@ -803,7 +832,8 @@ const config = {
           //         esModule: true,
 
           //         // Manteniamo i nomi file consistenti
-          //         name: '[name].[contenthash][ext]',
+          //         // responsive-loader: [ext] senza punto (diverso dagli asset module)
+          //         name: '[name].[contenthash].[ext]',
           //         outputPath: 'imgs',
           //         publicPath: path.join((isDevelopment? '/_dev/' : '/build/'), 'imgs')
           //       },

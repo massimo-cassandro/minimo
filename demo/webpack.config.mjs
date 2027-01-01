@@ -199,14 +199,6 @@ const config = {
       chunkFilename: '[id].[contenthash].css'
     }),
 
-    // =>> plugins: HtmlWebpackPlugin (manifest)
-    new HtmlWebpackPlugin({
-      filename: 'manifest.webmanifest',
-      template: path.resolve(__dirname, './favicons/output/manifest.webmanifest.ejs'),
-      inject: false,
-      minify: false //!isDevelopment
-    }),
-
     // =>> plugins: HtmlWebpackPlugin
     new HtmlWebpackPlugin({
       filename: 'index.html',

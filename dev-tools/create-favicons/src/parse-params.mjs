@@ -21,8 +21,11 @@ export function parseParams(config_params = null, work_dir = process.cwd()) {
 
     // ejs overrides
     if(params.snippet_language === 'ejs') {
-      params.manifest_file_name = 'manifest.webmanifest.ejs';
-      params.webmanifest_add_hash_to_files = false;
+      // con `webmanifest_ejs_require` il manifest è un file statico, non un template
+      if(!params.webmanifest_ejs_require) {
+        params.manifest_file_name = 'manifest.webmanifest.ejs';
+        params.webmanifest_add_hash_to_files = false;
+      }
       params.create_snippet = true;
       params.snippet_name = 'favicons.incl.ejs';
       params.snippet_target_file = null;

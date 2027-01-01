@@ -48,6 +48,13 @@ export const default_params = {
   // '?_=[hash]'
   webmanifest_add_hash_to_files: true,
 
+  // solo con `snippet_language: 'ejs'`:
+  // false = viene generato il template 'manifest.webmanifest.ejs', da elaborare con
+  //   HtmlWebpackPlugin; nello snippet il percorso del manifest è fisso ('./manifest.webmanifest')
+  // true = viene generato 'manifest.webmanifest', richiamato nello snippet con `require`
+  //   come le altre immagini. Nel config webpack va tolto l'HtmlWebpackPlugin del manifest
+  webmanifest_ejs_require: false,
+
 
   // SNIPPET
   //****************************************************************************

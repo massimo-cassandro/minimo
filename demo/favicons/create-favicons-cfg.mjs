@@ -53,6 +53,10 @@ const params = [{
   // '?_=[hash]'
   webmanifest_add_hash_to_files: true,
 
+  // true = viene generato 'manifest.webmanifest' (non il template .ejs), richiamato
+  // nello snippet con `require` come le altre immagini (solo con `snippet_language: 'ejs'`)
+  webmanifest_ejs_require: true,
+
 
   // SNIPPET
   //****************************************************************************

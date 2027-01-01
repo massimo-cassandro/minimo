@@ -81,6 +81,31 @@ Per verificare che il soggetto non venga tagliato, si può provare `icon-mask.pn
 
 Le icone PNG sono sempre quadrate: se la sorgente non lo è, viene centrata senza deformarla.
 
+## Snippet EJS e manifest
+
+Con `snippet_language: 'ejs'` i percorsi delle immagini nello snippet sono risolti da webpack tramite `require`. Per il manifest ci sono due modalità, scelte con il parametro `webmanifest_ejs_require`:
+
+- `false` (default): viene generato il template `manifest.webmanifest.ejs`, da elaborare con un `HtmlWebpackPlugin` dedicato. Nello snippet il percorso è fisso (`./manifest.webmanifest`) e quindi va corretto a mano nelle pagine in sottodirectory
+- `true`: viene generato il file `manifest.webmanifest`, richiamato nello snippet con `require`, con il percorso corretto in ogni pagina
+
+Con `true`, nel config webpack:
+
+- va tolto l'`HtmlWebpackPlugin` che genera `manifest.webmanifest`
+- la regola delle favicon deve comprendere l'estensione `webmanifest` e lasciare invariati i nomi dei file, perché il manifest cita le icone con il nome originale, nella sua stessa directory:
+
+```javascript
+{
+  test: /\.(?:ico|png|svg|webmanifest)$/i,
+  type: 'asset/resource',
+  include: /favicons\/output/,
+  generator: {
+    filename: '[name][ext]?_=[contenthash]'
+  }
+}
+```
+
+Se si passa da una modalità all'altra, il manifest generato in precedenza va eliminato a mano dalla directory di output.
+
 ## Esecuzione
 
 Lo script produce le varie immagini png e svg, il file `manifest.webmanifest` e uno snippet HTML (o nel linguaggio indicato nel parametro `snippet_language`).

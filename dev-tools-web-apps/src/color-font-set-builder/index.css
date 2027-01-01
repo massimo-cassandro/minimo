@@ -1,5 +1,9 @@
-/* css di minimo e stili comuni alle web app; le custom properties sono in custom-properties.css (vedi design-tokens/) */
-@import '../index.css';
+/* css di minimo; le custom properties sono in custom-properties.css (vedi design-tokens/) */
+@import '@minimoSrc/minimo.css';
+
+.container {
+  padding-block: var(--size-md);
+}
 
 body {
   font-style: normal;

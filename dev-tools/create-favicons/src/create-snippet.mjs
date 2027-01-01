@@ -9,12 +9,22 @@ export async function createSnippet(params) {
 
     if (params.snippet_language === 'ejs') {
 
-      snippet_content = '<link rel="icon" href="<%= require(\'./favicon.ico\') %>" sizes="32x32"/>\n' +
+      // con `webmanifest_ejs_require` le icone sono citate solo nel manifest, che webpack
+      // copia senza analizzarlo: i `require` senza output servono a emetterle nella build
+      const manifest_icons = params.webmanifest_ejs_require
+        ? '<% ' +
+          ['icon-192.png', 'icon-mask.png', 'icon-512.png'].map(file => `require('./${file}');`).join(' ') +
+          ' %>\n'
+        : '';
+
+      snippet_content = manifest_icons +
+        '<link rel="icon" href="<%= require(\'./favicon.ico\') %>" sizes="32x32"/>\n' +
         (params.generate_svg_favicon? '<link rel="icon" href="<%= require(\'./favicon.svg\') %>" type="image/svg+xml"/>\n' : '') +
         '<link rel="apple-touch-icon" href="<%= require(\'./apple-touch-icon.png\') %>"/>\n' +
-        '<link rel="manifest" href="./manifest.webmanifest"/>';
-
-        //'\n<!-- <link rel="manifest" href="<%= require(\'./manifest.webmanifest.ejs\')() %>"/> -->';
+        (params.webmanifest_ejs_require
+          ? '<link rel="manifest" href="<%= require(\'./manifest.webmanifest\') %>"/>'
+          : '<link rel="manifest" href="./manifest.webmanifest"/>'
+        );
 
     } else {
 

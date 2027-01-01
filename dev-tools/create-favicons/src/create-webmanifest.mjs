@@ -29,7 +29,7 @@ export async function createWebmanifest(params) {
   let files = {};
   for (const { file } of icons) {
 
-    if(params.snippet_language === 'ejs') {
+    if(params.snippet_language === 'ejs' && !params.webmanifest_ejs_require) {
       files[file] = `<%= require('./${file}') %>`;
 
     } else if(params.webmanifest_add_hash_to_files) {
